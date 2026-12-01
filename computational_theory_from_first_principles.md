@@ -44,34 +44,42 @@ Before assembling the 3D space, we define each fundamental concept independently
 
 ### 1.2 Assembling the 3D Conceptual Space
 
+We combine the three orthogonal axes into a single coordinate framework:
+* **X-Axis (Meaning):** Runs horizontally from **Form (Syntax)** on the left to **Meaning (Semantics)** on the right.
+* **Y-Axis (Causality):** Runs front-to-back from **Statics (Passive State)** to **Dynamics (Active Execution)**.
+* **Z-Axis (Expression):** Climbs vertically from **Level 0 (Pure Passive State)** up to **Level 9 (Turing-Complete Computation)**.
+
 ```text
-                       Z-AXIS: EXPRESSION (Expressive Power)
-                                  Level 9 (Turing-Complete)
-                                     ▲
-                                     │
-                                     │
-            (Statics × Meaning)      │      (Dynamics × Meaning)
-            Mathematical Worlds      │      Runtime Evaluation & Truth (|=)
-                   ┌─────────────────┼─────────────────┐
-                  /                  │                /
-                 /                   │               /
-  FORM ◄────────┼────────────────────┼──────────────┼────────► MEANING
- (Syntax)       │         (Origin: Level 0)         │       (Semantics)
-               /                     │             /
-              /                      │            /
-             └───────────────────────┼───────────┘
-      (Statics × Form)               │          (Dynamics × Form)
-      Passive Syntax & Types         │          Proof Rules & Rewriting (|-)
-                                     ▼
-                       Y-AXIS: CAUSALITY (Statics <---> Dynamics)
+                           Z-AXIS: EXPRESSION (Expressive Power)
+                                 Level 9: Turing-Complete
+                                            ▲
+                                            │
+                                            │   Y-AXIS: CAUSALITY
+                                            │   (Statics: Passive)
+                                            │          ▲
+                                            │         /
+                       ┌────────────────────┼────────/────────────┐
+                      /  Statics × Form     │       /             │
+                     /  (Passive Syntax)    │      /  Statics ×   │
+                    /                       │     /   Meaning     │
+                   /                        │    /  (Math Worlds) │
+   FORM ◄─────────┼─────────────────────────┼───┼─────────────────┼─────────► MEANING
+ (Syntax)         │                         │  /  (Origin: Lvl 0) │         (Semantics)
+                  │  Dynamics × Form        │ /                   │
+                  │  (Proof Rules / |-)     │/   Dynamics ×       │
+                  │                        /     Meaning          │
+                  │                       /   (Evaluation / |=)   │
+                  └──────────────────────/────────────────────────┘
+                                        ▼
+                            (Dynamics: Active Execution)
 ```
 
-Slicing this 3D space horizontally at any fixed **Expression** level produces a **2D Coordinate Plane** spanned by **Meaning (X)** and **Causality (Y)**:
+Slicing this 3D space horizontally at any fixed **Expression** level produces a **2D Coordinate Plane** spanned by **Meaning (X-Axis)** and **Causality (Y-Axis)**:
 
-| | **Form (Syntax)** | **Meaning (Semantics)** |
+| Causality \ Meaning | **Form (Syntax)** | **Meaning (Semantics)** |
 | :--- | :--- | :--- |
 | **Statics (Passive)** | **Passive Syntax & Types**<br>*(ASTs, formulas, type signatures at rest)* | **Mathematical Ontology / Domain**<br>*(State sets $Q$, $\mathbb{N}$, topological open sets)* |
-| **Dynamics (Active)** | **Proof Theory & Rewriting (`|-`)**<br>*(Inference rules, $\beta$-reduction, compiler checks)* | **Runtime Evaluation & Entailment (`|=`)**<br>*(State transitions $\delta$, truth preservation)* |
+| **Dynamics (Active)** | **Proof Theory & Rewriting (`\|-`)**<br>*(Inference rules, $\beta$-reduction, compiler checks)* | **Runtime Evaluation & Entailment (`\|=`)**<br>*(State transitions $\delta$, truth preservation)* |
 
 ---
 
@@ -158,7 +166,7 @@ The Tortoise paradox sharpens the distinction between four closely related conce
 | **Material Implication** | $A \to B$ | **Statics × Form** *(Object-Level Syntax)* | A passive formula or boolean truth-table operator (`!A \|\| B`). Like Premise C in the Tortoise's notebook, it is inert data that cannot produce $B$ on its own. |
 | **Logical Implication** | $A \vdash B$ | **Dynamics × Form** *(Meta-Level Deduction)* | An active syntactic transition judgment asserting that a mechanical proof engine can derive $B$ from $A$ via inference rules. |
 | **Semantic Entailment** | $A \models B$ | **Dynamics × Meaning** *(Model-Theoretic Truth)* | A semantic guarantee asserting that in **every mathematical world** where $A$ holds true, $B$ is forced to be true as well. |
-| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Statics $\to$ Dynamics** *(Directed Elimination)* | The one-way operational rule that lets Logical Implication (`|-`) consume a passive Material Implication (`->`) to materialize $B$. Cannot run backward. |
+| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Statics $\to$ Dynamics** *(Directed Elimination)* | The one-way operational rule that lets Logical Implication (`\|-`) consume a passive Material Implication (`->`) to materialize $B$. Cannot run backward. |
 | **Algebraic Replacement** | $X = Y$ | **Bidirectional Rewrite** *(Equational Dynamics)* | An undirected, context-free substitution rule (`<->`). Unlike Modus Ponens, equals can replace equals symmetrically inside any nested sub-expression. |
 
 ---
