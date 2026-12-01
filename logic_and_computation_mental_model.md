@@ -1,357 +1,316 @@
-# From First Principles to Turing Completeness: A Mental Model of Logic & Computation
+# From Bedrock to Turing Completeness: A First-Principles Mental Model of Logic and Computation
 
-This guide builds a unified mental model of formal logic and computation from absolute first principles. Rather than starting with complex boolean truth tables or arbitrary logical axioms, it starts at the bare minimum required for anything to exist (**Level 0: Pure Passive State**) and adds one structural capability at a time up to general-purpose computation (**Level 9**).
-
-Every system in mathematics, logic, and software engineering sits on two **orthogonal axes**:
-
-1. **Axis 1 — Statics vs. Dynamics (Passive State vs. Active Execution):** Separates *what exists at rest* (states, types, formulas, data structures) from *what happens over time* (meta-level transitions $\delta$, inference engines $\vdash$, $\beta$-reduction, and evaluation).
-2. **Axis 2 — Form vs. Meaning (Syntax vs. Semantics):** Separates *symbolic structure and mechanical manipulation* (grammars, proof theory, ASTs, rewrite rules) from *interpretation and truth in mathematical worlds* (model theory, sets, $\mathbb{N}$, topological open sets, and runtime behavior).
+This guide constructs a complete mental model of formal logic and computation from first principles—starting with pure passive state at rest (`Level 0`) and climbing step-by-step up to Turing-complete languages (`Level 9`).
 
 ---
 
-## Part 1: The Two Orthogonal Axes & The Irreducible Bedrock
+## Part 1: The Irreducible Bedrock & The 3D Conceptual Space
 
-### 1.1 The Two Orthogonal Axes (2×2 Mental Map)
+### 1.1 The Three Orthogonal Axes (3D Conceptual Space)
+To understand how logic, proof theory, and computer science fit together without conflating separate concepts, organize the domain as a **3-dimensional conceptual space** spanned by **three orthogonal axes**:
 
-A common source of confusion in logic and computer science is collapsing **Syntax vs. Semantics (Form vs. Meaning)** and **Statics vs. Dynamics (Passive vs. Active)** onto a single line—treating "syntax" as static and "semantics" as active execution. In reality, **both Form and Meaning have a Static side and a Dynamic side**:
+* **X-Axis — The Form–Meaning Axis (Syntax $\longleftrightarrow$ Semantics):**
+  * **Form (Syntax):** Mechanical symbol manipulation, grammar rules, type signatures, and formal proof steps ($\Gamma \vdash \varphi$)—computed without knowing what the symbols *mean*.
+  * **Meaning (Semantics):** Mathematical worlds, truth values, sets, topological open sets, and runtime behavior ($\Gamma \models \varphi$)—what the symbols actually *denote* or *do*.
+* **Y-Axis — The Statics–Dynamics Axis (Passive $\longleftrightarrow$ Active):**
+  * **Statics (Passive):** Structures at rest—types, state schemas, ASTs, propositions, and mathematical sets before any step occurs.
+  * **Dynamics (Active):** State transitions, evaluation steps ($\beta$-reduction), and inference rules that move the system from one configuration to the next.
+* **Z-Axis — The Expressive Power Axis (Level 0 $\longrightarrow$ Level 9):**
+  * The vertical ladder of axioms and memory structures—tracking how adding expressive power trades away algorithmic decidability.
 
-| | **Form (Syntax / Proof Theory)**<br>*Symbols, structural rules, & mechanical manipulation* | **Meaning (Semantics / Model Theory)**<br>*Worlds, truth conditions, & denotational values* |
+#### Horizontal Slice: The 2D Coordinate Plane (At a Fixed Expressive Level)
+Slicing horizontally at any fixed level on the Z-axis yields a single **2D plane** divided into four distinct quadrants:
+
+| | **Form (Syntax / Proof Theory)** | **Meaning (Semantics / Model Theory)** |
 | :--- | :--- | :--- |
-| **Statics**<br>*(Passive State at Rest)* | **Syntactic Statics (Well-Formed Form)**<br>• Grammar rules & ASTs<br>• Type annotations (`A -> B`)<br>• Written axioms & propositions (`P ∨ ¬P`)<br>• Premise strings sitting in a notebook | **Semantic Statics (Ontology & Domain)**<br>• Mathematical worlds & sets ($Q$, $\mathbb{N}$, $\mathbb{R}$)<br>• Topological open sets & Kripke worlds<br>• Truth values (`true` / `false`)<br>• Passive data values in memory |
-| **Dynamics**<br>*(Active Execution & Inference)* | **Syntactic Dynamics (Proof & Operational Rules)**<br>• Meta-level turnstile transitions ($\Gamma \vdash \varphi$)<br>• Modus Ponens & Resolution cancellation<br>• $\beta$-reduction (`((x) => e)(a) -> e[x := a]`)<br>• String/term rewriting (`State₁ ⊢ State₂`) | **Semantic Dynamics (Evaluation & Entailment)**<br>• Semantic entailment ($\Gamma \models \varphi$)<br>• State machine transitions ($\delta: Q \times \Sigma \to Q$)<br>• Denotational evaluation of functions<br>• Physical runtime state mutation |
+| **Statics (Passive at Rest)** | **Syntactic Statics**<br>Grammars, type signatures, ASTs, passive formulas (`A → B`) | **Semantic Statics**<br>State spaces ($Q$), mathematical worlds ($\mathbb{N}$), truth tables, open sets |
+| **Dynamics (Active Execution)** | **Syntactic Dynamics**<br>Turnstile inference rules (`⊢`), $\beta$-reduction, string rewriting, compilers | **Semantic Dynamics**<br>State transitions ($\delta$), operational runtime evaluation, model satisfaction (`⊨`) |
 
-#### How Soundness and Completeness Bridge the Form–Meaning Axis
-Because **Form** and **Meaning** are independent dimensions, every logical system needs a guarantee that its syntactic dynamics match its semantic dynamics:
-* **Soundness ($\Gamma \vdash \varphi \implies \Gamma \models \varphi$):** Your syntactic engine never proves a lie. Every conclusion derived by mechanical symbol rules is genuinely true in the semantic world.
-* **Completeness ($\Gamma \models \varphi \implies \Gamma \vdash \varphi$):** Your syntactic engine is strong enough to prove every truth. Anything true across all semantic models can be reached by a finite syntactic proof.
-* **Gödel's Incompleteness (The Limit at Level 7):** Once a system's **Semantic Statics** include the natural numbers $\mathbb{N}$ with addition and multiplication, no consistent **Syntactic Dynamics** can ever be both sound and complete—semantic truth permanently outruns syntactic provability.
+> **Why Soundness and Completeness Bridge the Plane:**
+> * **Soundness (`⊢` implies `⊨`):** Every transition produced by **Syntactic Dynamics** preserves truth in **Semantic Meaning** (your compiler/proof rules never invent false conclusions).
+> * **Completeness (`⊨` implies `⊢`):** Every truth in **Semantic Meaning** can be reached by a finite path in **Syntactic Dynamics**.
 
 ---
 
-### 1.2 Lewis Carroll's Tortoise & Achilles: Why Dynamics Cannot Be Reduced to Statics
+### 1.2 Lewis Carroll's Tortoise & Achilles: Why Statics Alone Cannot Execute
+In his 1895 dialogue *"What the Tortoise Said to Achilles"*, Lewis Carroll exposed what happens when you try to collapse **Dynamics** into **Statics** on the Form side of the plane.
 
-In his 1895 dialogue *"What the Tortoise Said to Achilles,"* Lewis Carroll proved that **Dynamics cannot be flattened into Statics**—you can never replace an active transition engine with passive written rules.
+Achilles and the Tortoise examine a classic Euclidean deduction:
+* **Premise A:** Things that are equal to the same are equal to each other.
+* **Premise B:** The two sides of this Triangle are things that are equal to the same.
+* **Therefore (Conclusion Z):** The two sides of this Triangle are equal to each other.
 
-#### The Setup: Initial State ($S_0$) vs. Materialized Object ($Z$)
-Achilles and the Tortoise examine a two-step Euclidean deduction. At the start of the dialogue, their notebook is at **Syntactic Static State $S_0 = \{A, B\}$**:
-* **Premise $A$:** Things that are equal to the same are equal to each other.
-* **Premise $B$:** The two sides of this Triangle are things that are equal to the same.
-* **Therefore (Conclusion $Z$):** The two sides of this Triangle are equal to each other.
+#### The Core Conflict: Materializing `Z` as a New Object
+At the start of the conversation, the notebook holds an initial passive state in **Syntactic Statics**:
+$$S_0 = \{A, B\}$$
 
-Notice that **$Z$ is not yet in the notebook**. Achilles is asking the Tortoise to execute a **Dynamic Transition**: take the static state $\{A, B\}$, fire the inference engine ($\vdash$), and **materialize $Z$ as a brand-new standalone object** in the notebook ($S_1 = \{A, B, Z\}$).
+Notice that **`Z` does not yet exist** as an object in the notebook. Achilles wants the Tortoise to execute a **Syntactic Dynamics** step: take $\{A, B\}$, apply an active inference rule, and **materialize `Z` as a brand-new verified fact** ($S_1 = \{A, B, Z\}$).
 
-#### The Tortoise's Delay Tactic (Infinite Regress)
-The Tortoise accepts $A$ and $B$ as static entries, yet refuses to execute the transition to materialize $Z$:
-1. Achilles insists: *"If you accept $A$ and $B$, you must accept $Z$!"*
-2. The Tortoise replies: *"That is a hypothetical rule! Write it down as **Premise $C$**: 'If $A$ and $B$ are true, then $Z$ must be true' ($(A \land B) \to Z$). I accept $C$ as well."*
-3. Now the notebook holds $S_1 = \{A, B, C\}$—and **$Z$ is still missing**. Premise $C$ is merely a passive **Syntactic Static** string (a material implication). To actually extract $Z$ from $\{A, B, C\}$, the Tortoise must invoke **Modus Ponens** (a **Syntactic Dynamic** inference step).
-4. Instead of firing Modus Ponens, the Tortoise asks Achilles to write down **Premise $D$**: *"If $A$, $B$, and $C$ are true, then $Z$ must be true."* This repeats infinitely ($C, D, E, \dots$). By trapping every rule inside **Statics**, the Tortoise prevents **Dynamics** from ever running.
+The Tortoise refuses to execute the transition. Instead, he traps Achilles inside **Syntactic Statics**:
+1. **The Tortoise's Delay Tactic:** *"I accept $A$ and $B$, but not $Z$. Write down a new rule **Premise C**: 'If $A$ and $B$ are true, therefore $Z$ must be true.' I will accept $C$ as well."*
+2. **State Remains Inert:** The notebook now holds $S_1 = \{A, B, C\}$. Because Premise $C$ is just another passive string in **Syntactic Statics**, **`Z` is still unmaterialized**—it sits inside $C$ as an unevaluated conditional thunk.
+3. **Infinite Regress:** Every time Achilles demands $Z$, the Tortoise appends another static premise ($D$: *"If $A, B, C$, then $Z$"*, $E$, $F$, ...) without ever firing the transition engine.
 
 #### Tautologies and Context-Free Truth
-Premise $C$ ($(A \land B) \to Z$) highlights a crucial property of **Form (Syntax)**:
-* **Context-Free Truth (Syntactic Validity):** Regardless of whether $A$, $B$, or $Z$ talk about triangles, numbers, or unicorns, the *shape* of the conditional rule $(A \land (A \to Z)) \to Z$ is a **tautology**—it holds purely by structural form without inspecting semantic context.
-* **Why Form Alone Still Needs Dynamics:** Even when a conditional is a tautology, **Syntactic Statics** cannot self-execute. In software terms, the Tortoise keeps appending unevaluated closures (`() => Z`) to an array while refusing to call `.eval()` to materialize `Z`.
+Premise $C$—written formally as $(A \land B) \to Z$—introduces two foundational ideas:
+* **Tautology:** A formula whose structural shape guarantees truth under *every* possible truth assignment, regardless of what $A$, $B$, or $Z$ stand for.
+* **Context-Free Truth (Syntactic Validity):** Because a tautology holds purely by its syntactic form, a mechanical engine can validate it without inspecting real-world context (geometry, physics, or word meanings).
 
 ```typescript
-// ============================================================================
-// PART 1.2 CODE: The Tortoise's Static Trap vs. Achilles' Dynamic Execution
-// ============================================================================
+// Demonstrating the Tortoise's Infinite Regress vs. Meta-Level Execution
 
 type Fact = string;
 
 interface NotebookState {
   readonly facts: ReadonlySet<Fact>;
-  readonly rules: ReadonlyArray<{
-    readonly name: string;
-    readonly premises: readonly Fact[];
-    readonly conclusion: Fact;
-  }>;
 }
 
-// THE TORTOISE (Stuck in Syntactic Statics):
-// Appends material implications (C, D, E...) as passive data.
-// Notice that "Z" is NEVER materialized into `state.facts`.
-function tortoiseAppendRule(state: NotebookState, target: Fact): NotebookState {
-  const currentFacts = Array.from(state.facts);
-  const nextRuleName = `Rule_${state.rules.length + 1}`;
-  const newRule = {
-    name: nextRuleName,
-    premises: currentFacts,
-    conclusion: target,
-  };
-  return {
-    facts: state.facts, // Unchanged! Z is still missing.
-    rules: [...state.rules, newRule],
-  };
+// 1. THE TORTOISE (Stuck in Syntactic Statics):
+// Appends new conditional strings without ever materializing "Z".
+function tortoiseAppendRule(state: NotebookState, step: number): NotebookState {
+  const premiseChain = Array.from(state.facts).join(" AND ");
+  const newRule: Fact = `Rule_${step}: IF (${premiseChain}) THEN Z`;
+  const nextFacts = new Set(state.facts);
+  nextFacts.add(newRule);
+  return { facts: nextFacts }; // "Z" is NEVER added to facts!
 }
 
-// ACHILLES (Firing Syntactic Dynamics — Modus Ponens):
-// Hardcoded meta-level transition engine that inspects state and materializes Z.
+// 2. ACHILLES (Firing Syntactic Dynamics / Meta-Level Transition):
+// The hardcoded engine inspects the static state and materializes "Z".
 function achillesExecuteStep(state: NotebookState): NotebookState {
   const nextFacts = new Set(state.facts);
-  for (const rule of state.rules) {
-    const allPremisesHold = rule.premises.every((p) => nextFacts.has(p));
-    if (allPremisesHold) {
-      nextFacts.add(rule.conclusion); // Materializes Z as a standalone object!
-    }
+  if (nextFacts.has("A") && nextFacts.has("B")) {
+    nextFacts.add("Z"); // Transition fires: "Z" is now a first-class fact!
   }
-  return { ...state, facts: nextFacts };
+  return { facts: nextFacts };
 }
 
-// Demonstration:
-let notebook: NotebookState = {
-  facts: new Set(["A", "B"]),
-  rules: [{ name: "Premise_C", premises: ["A", "B"], conclusion: "Z" }],
-};
-
-// Tortoise keeps adding rules D, E, F... Z never appears in `facts`:
-notebook = tortoiseAppendRule(notebook, "Z");
-notebook = tortoiseAppendRule(notebook, "Z");
-console.log("After Tortoise (Z materialized?):", notebook.facts.has("Z")); // false
-
-// Achilles fires the meta-level transition once -> Z is materialized:
-notebook = achillesExecuteStep(notebook);
-console.log("After Achilles (Z materialized?):", notebook.facts.has("Z")); // true
+let notebook: NotebookState = { facts: new Set(["A", "B"]) };
+notebook = tortoiseAppendRule(notebook, 1); // { "A", "B", "Rule_1: IF (A AND B) THEN Z" }
+notebook = tortoiseAppendRule(notebook, 2); // Infinite regress: "Z" still missing!
+notebook = achillesExecuteStep(notebook);   // { ..., "Z" } -> Materialized!
 ```
 
 ---
 
-### 1.3 Four Distinct Concepts That Bridge the Axes
+### 1.3 Mapping the Four Implication & Replacement Concepts onto the 2D Plane
+Four closely related concepts sit at distinct coordinates on the **Form–Meaning** and **Statics–Dynamics** axes:
 
-To keep the two axes crisp, separate four mechanisms that everyday language often blurs together:
-
-| Concept | Position on Axes | Symbol | Role & Direction |
-| :--- | :--- | :--- | :--- |
-| **1. Material Implication** | **Form + Statics** *(Object-Level)* | `A → B` | **Passive conditional syntax / truth table** (`¬A ∨ B`). A static value or function type sitting in memory; inert on its own. |
-| **2. Logical Implication** | **Form + Dynamics** ($\vdash$)<br>**Meaning + Dynamics** ($\models$) | `A ⊢ B` / `A ⊨ B` | **Meta-level consequence.** Asserts that `B` follows from `A` via valid syntactic transitions ($\vdash$) or across all semantic worlds ($\models$). |
-| **3. Modus Ponens** | **Form + Dynamics** *(Bridge Rule)* | `A, A → B ⊢ B` | **Directed one-way eliminator.** Consumes a static fact `A` and a static material implication `A → B` to materialize `B`. Cannot run backward. |
-| **4. Algebraic Replacement** | **Form + Dynamics** *(Equational)* | `X = Y` | **Bidirectional, context-free substitution.** Replaces `X` with `Y` (or `Y` with `X`) inside any sub-expression without directional restriction. |
+| Concept | Notation | 2D Plane Coordinate | Directionality & Scope | Role in the Mental Model |
+| :--- | :--- | :--- | :--- | :--- |
+| **Material Implication** | $A \to B$ | **Syntactic Statics** *(Form × Statics)* | **One-way** ($A$ to $B$); local truth-functional (`!A || B`) | A passive object-level formula or function type (`(a: A) => B`). Inert until invoked. |
+| **Logical Implication** | $A \vdash B$ | **Syntactic Dynamics** *(Form × Dynamics)* | **One-way**; structural meta-level derivability | The compiler/proof-system verdict that $B$ is reachable from $A$ via valid inference steps. |
+| **Semantic Entailment** | $A \models B$ | **Semantic Dynamics** *(Meaning × Dynamics)* | **One-way**; universal across all models | Asserts that in *every* mathematical world where $A$ holds, $B$ is guaranteed to hold. |
+| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Statics $\to$ Dynamics** *(Form)* | **One-way**; consumes `(A, A → B)` to emit `B` | The directed operational rule that unpacks a passive `A → B` formula into an active step. |
+| **Algebraic Replacement** | $X = Y$ | **Syntactic & Semantic Dynamics** | **Two-way** ($X \leftrightarrow Y$); context-free | Bidirectional substitution: replaces equals with equals anywhere inside an expression tree. |
 
 ---
 
-### 1.4 TypeScript Demonstration: Form ($\vdash$) vs. Meaning ($\models$)
-
-To see why **Form (Syntax)** and **Meaning (Semantics)** are genuinely orthogonal, we can build two completely independent engines in TypeScript for pure implicational logic (`P → Q`) and verify the tautology `P → P`:
-
-1. **The Semantic Engine (`⊨`):** Knows nothing about proof rules or axioms. It builds a truth-table **Semantic World** and checks whether a formula evaluates to `true` under every possible assignment of boolean meanings.
-2. **The Syntactic Engine (`⊢`):** Knows nothing about `true`, `false`, or truth tables. It manipulates AST strings purely by **Syntactic Statics** (Axioms `K` and `S`) and **Syntactic Dynamics** (`Modus Ponens`).
+### 1.4 TypeScript Demonstration: Form (`⊢`) vs. Meaning (`⊨`)
+To make the **Form–Meaning axis** concrete, the code below implements two completely isolated engines for propositional logic:
+1. **Meaning Engine (`semanticallyValid` / `⊨`):** Evaluates formulas across all boolean truth-table worlds without knowing any proof rules.
+2. **Form Engine (`verifyProof` / `⊢`):** Verifies step-by-step Hilbert proofs using only symbol pattern-matching (`K`, `S`, and `Modus Ponens`) without knowing what `true` or `false` mean.
 
 ```typescript
 // ============================================================================
-// PART 1.4 CODE: Dual-Engine Demonstration — Syntax (⊢) vs. Semantics (⊨)
+// SHARED AST (Syntactic Statics)
 // ============================================================================
-
 type Prop =
-  | { readonly kind: "Var"; readonly name: string }
-  | { readonly kind: "Imp"; readonly from: Prop; readonly to: Prop };
+  | { readonly kind: "Atom"; readonly name: string }
+  | { readonly kind: "Imp"; readonly left: Prop; readonly right: Prop };
 
-const V = (name: string): Prop => ({ kind: "Var", name });
-const Imp = (from: Prop, to: Prop): Prop => ({ kind: "Imp", from, to });
+const Atom = (name: string): Prop => ({ kind: "Atom", name });
+const Imp = (left: Prop, right: Prop): Prop => ({ kind: "Imp", left, right });
 
 function propEquals(a: Prop, b: Prop): boolean {
-  if (a.kind !== b.kind) return false;
-  if (a.kind === "Var" && b.kind === "Var") return a.name === b.name;
+  if (a.kind === "Atom" && b.kind === "Atom") return a.name === b.name;
   if (a.kind === "Imp" && b.kind === "Imp") {
-    return propEquals(a.from, b.from) && propEquals(a.to, b.to);
+    return propEquals(a.left, b.left) && propEquals(a.right, b.right);
   }
   return false;
 }
 
-// ----------------------------------------------------------------------------
-// ENGINE A: SEMANTICS (Meaning / Model Theory — Γ ⊨ φ)
-// Evaluates truth inside a mathematical world. Zero awareness of axioms.
-// ----------------------------------------------------------------------------
+// ============================================================================
+// 1. MEANING AXIS (Semantics: Γ ⊨ φ via Truth-Table Worlds)
+// ============================================================================
 type Valuation = Record<string, boolean>;
 
-function evalSemantics(p: Prop, world: Valuation): boolean {
+function evalSemantics(p: Prop, env: Valuation): boolean {
   switch (p.kind) {
-    case "Var":
-      return world[p.name] ?? false;
+    case "Atom":
+      return env[p.name] ?? false;
     case "Imp":
-      // Material implication truth condition in Boolean semantics:
-      return !evalSemantics(p.from, world) || evalSemantics(p.to, world);
+      // Material implication semantics: !left || right
+      return !evalSemantics(p.left, env) || evalSemantics(p.right, env);
   }
 }
 
-function semanticallyValid(p: Prop, vars: string[]): boolean {
-  const totalWorlds = 1 << vars.length;
+function collectAtoms(p: Prop, acc = new Set<string>()): Set<string> {
+  if (p.kind === "Atom") acc.add(p.name);
+  else {
+    collectAtoms(p.left, acc);
+    collectAtoms(p.right, acc);
+  }
+  return acc;
+}
+
+// Semantic Entailment (⊨ φ): True in ALL possible boolean worlds
+function semanticallyValid(formula: Prop): boolean {
+  const atoms = Array.from(collectAtoms(formula));
+  const totalWorlds = 1 << atoms.length;
+
   for (let mask = 0; mask < totalWorlds; mask++) {
-    const world: Valuation = {};
-    vars.forEach((v, idx) => {
-      world[v] = Boolean((mask >> idx) & 1);
+    const env: Valuation = {};
+    atoms.forEach((atom, idx) => {
+      env[atom] = Boolean((mask >> idx) & 1);
     });
-    if (!evalSemantics(p, world)) return false; // Countermodel found!
+    if (!evalSemantics(formula, env)) return false; // Counterexample world found!
   }
-  return true; // Holds in all semantic worlds (⊨ p)
+  return true;
 }
 
-// ----------------------------------------------------------------------------
-// ENGINE B: SYNTAX (Form / Proof Theory — Γ ⊢ φ)
-// Pure symbol manipulation. Zero awareness of booleans or truth values.
-// ----------------------------------------------------------------------------
-
-// Syntactic Static Schema K: A -> (B -> A)
+// ============================================================================
+// 2. FORM AXIS (Syntax: ⊢ φ via Hilbert Axioms + Modus Ponens)
+// ============================================================================
+// Axiom K: A → (B → A)
 function isAxiomK(p: Prop): boolean {
-  if (p.kind !== "Imp" || p.to.kind !== "Imp") return false;
-  return propEquals(p.from, p.to.to);
+  if (p.kind !== "Imp" || p.right.kind !== "Imp") return false;
+  return propEquals(p.left, p.right.right);
 }
 
-// Syntactic Static Schema S: (A -> (B -> C)) -> ((A -> B) -> (A -> C))
+// Axiom S: (A → (B → C)) → ((A → B) → (A → C))
 function isAxiomS(p: Prop): boolean {
-  if (p.kind !== "Imp" || p.from.kind !== "Imp" || p.from.to.kind !== "Imp") return false;
-  if (p.to.kind !== "Imp" || p.to.from.kind !== "Imp" || p.to.to.kind !== "Imp") return false;
-  const [A, B, C] = [p.from.from, p.from.to.from, p.from.to.to];
+  if (p.kind !== "Imp" || p.left.kind !== "Imp" || p.right.kind !== "Imp") return false;
+  const lhs = p.left;
+  const rhs = p.right;
+  if (lhs.right.kind !== "Imp" || rhs.left.kind !== "Imp" || rhs.right.kind !== "Imp") {
+    return false;
+  }
+  const A = lhs.left;
+  const B = lhs.right.left;
+  const C = lhs.right.right;
   return (
-    propEquals(p.to.from.from, A) &&
-    propEquals(p.to.from.to, B) &&
-    propEquals(p.to.to.from, A) &&
-    propEquals(p.to.to.to, C)
+    propEquals(rhs.left.left, A) &&
+    propEquals(rhs.left.right, B) &&
+    propEquals(rhs.right.left, A) &&
+    propEquals(rhs.right.right, C)
   );
 }
 
-type ProofStep =
-  | { readonly kind: "Axiom"; readonly formula: Prop }
-  | { readonly kind: "MP"; readonly formula: Prop; readonly premiseIdx: number; readonly impIdx: number };
+// Syntactic Proof Checker (⊢): Pure symbol manipulation, zero truth tables!
+function verifyProof(steps: readonly Prop[], goal: Prop): boolean {
+  const proven: Prop[] = [];
 
-// Syntactic Dynamic Verifier (⊢): checks each step using K, S, and Modus Ponens
-function verifyProof(steps: ProofStep[]): Prop | null {
-  const verified: Prop[] = [];
   for (const step of steps) {
-    if (step.kind === "Axiom") {
-      if (!isAxiomK(step.formula) && !isAxiomS(step.formula)) return null;
-      verified.push(step.formula);
-    } else {
-      const premise = verified[step.premiseIdx];
-      const imp = verified[step.impIdx];
-      if (!premise || !imp || imp.kind !== "Imp") return null;
-      if (!propEquals(imp.from, premise) || !propEquals(imp.to, step.formula)) return null;
-      verified.push(step.formula);
-    }
+    const byAxiom = isAxiomK(step) || isAxiomS(step);
+    // Modus Ponens: Check if proven already contains X and (X → step)
+    const byModusPonens = proven.some(
+      (imp) =>
+        imp.kind === "Imp" &&
+        propEquals(imp.right, step) &&
+        proven.some((antecedent) => propEquals(antecedent, imp.left))
+    );
+
+    if (!byAxiom && !byModusPonens) return false; // Illegal syntactic jump!
+    proven.push(step);
   }
-  return verified[verified.length - 1] ?? null;
+  return proven.some((p) => propEquals(p, goal));
 }
 
-// Classic 5-line Hilbert proof of P -> P (using zero truth tables!):
-const P = V("P");
-const P_to_P = Imp(P, P);
+// ============================================================================
+// DEMONSTRATION: Proving Identity (P → P) on Both Axes Independently
+// ============================================================================
+const P = Atom("P");
+const pImpliesP = Imp(P, P);
 
-const step0 = Imp(P, Imp(P_to_P, P)); // K: P -> ((P -> P) -> P)
-const step1 = Imp(
-  Imp(P, Imp(P_to_P, P)),
-  Imp(Imp(P, P_to_P), Imp(P, P))
-); // S: (P -> ((P -> P) -> P)) -> ((P -> (P -> P)) -> (P -> P))
-const step2 = Imp(Imp(P, P_to_P), P_to_P); // MP(0, 1)
-const step3 = Imp(P, P_to_P); // K: P -> (P -> P)
-const step4 = P_to_P; // MP(3, 2): P -> P!
+// Classic 5-line Hilbert derivation of P → P using only K, S, and Modus Ponens:
+const step1 = Imp(P, Imp(pImpliesP, P));                                     // Axiom K
+const step2 = Imp(Imp(P, Imp(pImpliesP, P)), Imp(Imp(P, pImpliesP), Imp(P, P))); // Axiom S
+const step3 = Imp(Imp(P, pImpliesP), Imp(P, P));                             // MP(step1, step2)
+const step4 = Imp(P, pImpliesP);                                             // Axiom K
+const step5 = Imp(P, P);                                                     // MP(step4, step3)
 
-const proved = verifyProof([
-  { kind: "Axiom", formula: step0 },
-  { kind: "Axiom", formula: step1 },
-  { kind: "MP", formula: step2, premiseIdx: 0, impIdx: 1 },
-  { kind: "Axiom", formula: step3 },
-  { kind: "MP", formula: step4, premiseIdx: 3, impIdx: 2 },
-]);
-
-console.log("Syntactic Proof (⊢ P -> P):", proved !== null); // true
-console.log("Semantic Truth  (⊨ P -> P):", semanticallyValid(P_to_P, ["P"])); // true
+console.log("Semantic Validity (⊨ P → P):", semanticallyValid(pImpliesP));           // true
+console.log("Syntactic Proof   (⊢ P → P):", verifyProof([step1, step2, step3, step4, step5], pImpliesP)); // true
 ```
 
 ---
 
-## Part 2: Step-by-Step Construction (Levels 0 to 9)
+## Part 2: Climbing the Z-Axis — Step-by-Step Construction (Levels 0 to 9)
 
-Each level below specifies:
-1. **What Changes on Both Axes:** The exact delta in **Statics vs. Dynamics** and **Form vs. Meaning**.
-2. **Concepts & Decidability:** What becomes expressible and what automated verification guarantees remain intact.
-3. **TypeScript Implementation:** How that rung looks in executable code.
+Every rung up the **Expressive Power axis (Z-axis)** introduces a new structural capability across **Statics**, **Dynamics**, **Form**, and **Meaning**—trading away automated decidability in exchange for richer expressiveness.
 
 ---
 
-### Level 0: Pure Passive State Ontology (Static Existence at $t = 0$)
-
-* **Position on Axes:** Pure **Statics** (both Form and Meaning at rest). Zero **Dynamics**.
-* **Form (Syntax) & Meaning (Semantics):**
-  * **Form:** A vocabulary of distinct symbols $Q = \{s_0, s_1, \dots\}$ and an initial marker $q_0$.
-  * **Meaning:** A discrete ontology of valid configurations at $t = 0$. Existence precedes interaction: before any input signal arrives or any inference fires, an initial state $q_0 \in Q$ must already exist in memory.
-* **Decidability:** Trivially decidable ($O(1)$ identity check: $s_1 = s_2$).
-* **Why This Comes First:** Modeling state with explicit discriminated unions collapses an exponential $2^n$ space of tangled boolean flags into the exact set of legal configurations $Q$.
+### Level 0: Pure Passive State Ontology (The Ground Floor)
+* **Statics vs. Dynamics:** Pure **Statics** ($t = 0$). There are zero transitions, zero inputs, and zero rules of inference—only the existence of a valid state space $Q$ and an initial state $q_0 \in Q$.
+* **Form vs. Meaning:**
+  * **Form:** Distinct type constructors / state labels (`"idle"`, `"loading"`, `"success"`, `"error"`).
+  * **Meaning:** A discrete set of mutually exclusive configurations where illegal states are unrepresentable.
+* **Required Axioms:** Existence of initial state ($q_0 \in Q$) and Reflexive Identity ($s = s$).
+* **Decidability:** Trivially decidable in $O(1)$ time (static schema inspection).
 
 ```typescript
-// ============================================================================
-// LEVEL 0: Pure Passive State Ontology (Statics Only, t = 0)
-// ============================================================================
-
+// Level 0: Pure Passive State at t = 0 (Zero transitions yet)
 interface User {
   readonly id: string;
   readonly name: string;
 }
 
-// Explicit State Space Q: Only 4 states exist in the universe.
-// Illegal combinations (e.g., loading AND error simultaneously) are unrepresentable.
+// Explicit discriminated union eliminates impossible boolean combinations
 type FetchState =
   | { readonly status: "idle" }
   | { readonly status: "loading" }
   | { readonly status: "success"; readonly data: User }
-  | { readonly status: "error"; readonly message: string };
+  | { readonly status: "error"; readonly error: string };
 
-// Initial State q0 ∈ Q: Must exist before any input signal can arrive.
+// Initial state q0 exists before any input signal arrives
 const initialState: FetchState = { status: "idle" };
 ```
 
 ---
 
-### Level 1: Meta-Level Transition Systems (Automata & Rewriting)
-
-* **Axiom & Rule Delta (Introducing Dynamics):**
-  * **+ Semantic Dynamics (State Transition Function):** $\delta : Q \times \Sigma \to Q$ (Deterministic Finite Automaton / DFA).
-  * **+ Syntactic Dynamics (String & Algebraic Rewriting):** Pattern-match and replace rules ($u \to v$ in Semi-Thue systems; bidirectional $X = Y$ in equational logic).
+### Level 1: Meta-Level Transition Systems (DFA & Term Rewriting)
+* **Axiom / Rule Delta:** Introduces **Syntactic & Semantic Dynamics** via an external meta-level transition function $\delta : Q \times \Sigma \to Q$ (for Deterministic Finite Automata) or bidirectional **Algebraic Replacement** ($X = Y$).
+* **Why State Comes First:** An external signal $\sigma \in \Sigma$ has no meaning in a vacuum; the current state $q \in Q$ sits in memory and dictates how incoming signals are interpreted (`switch (state.status)`).
 * **Form vs. Meaning:**
-  * **Form:** String grammars (Chomsky hierarchy) and rewrite rules operating purely on symbol sequences.
-  * **Meaning:** State trajectories over finite memory ($O(1)$ space). Because the current state determines how incoming signals are interpreted, state-first dispatch (`switch (state.status)`) directly mirrors the mathematical definition $\delta(q, \sigma)$.
-* **Decidability:** **Decidable in $O(n)$** for DFAs; **Undecidable** for unrestricted string rewriting (Post's Word Problem).
+  * **Form:** State transition tables, Semi-Thue string rewrite rules ($u \to v$), and algebraic identities.
+  * **Meaning:** Deterministic trajectories through state space; regular languages recognized by finite memory ($O(1)$ space).
+* **Decidability:** Decidable in linear time $O(n)$ for DFAs; undecidable in general for unrestricted string rewriting (Post's Word Problem).
 
 ```typescript
-// ============================================================================
-// LEVEL 1: Meta-Level Transition Systems (DFA & Term Rewriting)
-// ============================================================================
-
+// Level 1: State-First Transition Function δ : Q × Σ → Q
 type FetchEvent =
   | { readonly type: "FETCH" }
   | { readonly type: "RESOLVE"; readonly data: User }
-  | { readonly type: "REJECT"; readonly message: string }
-  | { readonly type: "RESET" };
+  | { readonly type: "REJECT"; readonly error: string };
 
-// Semantic Dynamics δ(state, event) -> nextState:
-// State-first dispatch reflects that existing state interprets incoming signals.
 function transition(state: FetchState, event: FetchEvent): FetchState {
+  // Current state interprets the incoming signal
   switch (state.status) {
     case "idle":
       return event.type === "FETCH" ? { status: "loading" } : state;
-
     case "loading":
       if (event.type === "RESOLVE") return { status: "success", data: event.data };
-      if (event.type === "REJECT") return { status: "error", message: event.message };
+      if (event.type === "REJECT") return { status: "error", error: event.error };
       return state;
-
     case "success":
     case "error":
-      if (event.type === "RESET") return { status: "idle" };
-      if (event.type === "FETCH") return { status: "loading" };
-      return state;
+      return event.type === "FETCH" ? { status: "loading" } : state;
   }
 }
 
-// Syntactic Dynamics (Bidirectional Algebraic Rewriting):
+// Bidirectional Algebraic Replacement (X = Y) via AST Rewriting
 type Expr =
   | { readonly kind: "Num"; readonly val: number }
   | { readonly kind: "Var"; readonly name: string }
   | { readonly kind: "Add"; readonly left: Expr; readonly right: Expr };
 
-// Replaces (x + 0) <-> x anywhere inside an AST:
-function simplifyZero(expr: Expr): Expr {
-  if (expr.kind !== "Add") return expr;
-  const left = simplifyZero(expr.left);
-  const right = simplifyZero(expr.right);
+function simplifyAlgebra(e: Expr): Expr {
+  if (e.kind !== "Add") return e;
+  const left = simplifyAlgebra(e.left);
+  const right = simplifyAlgebra(e.right);
+  // Identity replacement rules: x + 0 = x and 0 + x = x
   if (right.kind === "Num" && right.val === 0) return left;
   if (left.kind === "Num" && left.val === 0) return right;
   return { kind: "Add", left, right };
@@ -361,71 +320,55 @@ function simplifyZero(expr: Expr): Expr {
 ---
 
 ### Level 2: Pure Implicational Logic & Simply Typed $\lambda$-Calculus
-
-* **Axiom & Rule Delta (Internalizing Dynamics into Statics):**
-  * **+ Syntactic Statics (Material Implication):** $A \to B$ turns a meta-level transition ($A \vdash B$) into a first-class noun inside the language.
-  * **+ Combinator / Abstraction Schemas:** Identity ($I: A \to A$), Weakening ($K: A \to (B \to A)$), Distribution ($S: (A \to (B \to C)) \to ((A \to B) \to (A \to C))$).
-  * **+ Syntactic Dynamics ($\beta$-Reduction / Modus Ponens):** `((\x. body) a) ->β body[x := a]`.
+* **Axiom / Rule Delta:** Internalizes transitions into **Syntactic Statics** as first-class object-level types ($A \to B$), paired with **Combinators** (`K`, `S`) and **$\beta$-reduction / Modus Ponens** as the execution rule. Zero negation or booleans exist yet.
 * **Form vs. Meaning:**
-  * **Form:** Simply typed $\lambda$-terms and implicational proof trees.
-  * **Meaning:** **Cartesian Closed Categories (CCCs)** and pure mathematical functions ($B^A$). You still need **zero booleans, zero negation, and zero contrapositives** to compute or deduce.
-* **Decidability:** **Decidable** (Linear-time type checking; PSPACE-complete inhabitation/provability).
+  * **Form:** Function types (`A -> B`), lambda abstractions (`(x) => body`), and substitution (`body[x := a]`).
+  * **Meaning:** Mathematical functions between sets (Cartesian Closed Categories).
+* **Decidability:** Type checking is linear $O(n)$; propositional implicational provability is PSPACE-complete.
 
 ```typescript
-// ============================================================================
-// LEVEL 2: Pure Implicational Logic & SKI Combinators (No Booleans Needed)
-// ============================================================================
+// Level 2: Internalized Implication (A → B) and SKI Combinators
+type Fn<A, B> = (a: A) => B;
 
-// K Combinator (Weakening: A -> (B -> A))
-const K = <A, B>(a: A) => (_b: B): A => a;
+// Axiom K (Weakening): A → (B → A)
+const K = <A, B>(a: A): Fn<B, A> => (_b: B) => a;
 
-// S Combinator (Distribution: (A -> (B -> C)) -> ((A -> B) -> (A -> C)))
+// Axiom S (Distribution): (A → (B → C)) → ((A → B) → (A → C))
 const S =
-  <A, B, C>(f: (a: A) => (b: B) => C) =>
-  (g: (a: A) => B) =>
+  <A, B, C>(f: Fn<A, Fn<B, C>>) =>
+  (g: Fn<A, B>) =>
   (a: A): C =>
     f(a)(g(a));
 
-// Identity derived purely from S and K: I = S K K
-const I = <A>(a: A): A => S<A, (a: A) => A, A>(K)(K)(a);
+// Identity derived purely from S and K: I = S K K : A → A
+const I = <A>(a: A): A => S<A, Fn<A, A>, A>(K)(K)(a);
 
-// Currying & Uncurrying: ((A, B) -> C) <=> (A -> (B -> C))
+// Currying proves ((A × B) → C) ↔ (A → (B → C))
 const curry =
-  <A, B, C>(fn: (a: A, b: B) => C) =>
+  <A, B, C>(fn: (pair: readonly [A, B]) => C): Fn<A, Fn<B, C>> =>
   (a: A) =>
-  (b: B): C =>
-    fn(a, b);
-
-const uncurry =
-  <A, B, C>(fn: (a: A) => (b: B) => C) =>
-  (a: A, b: B): C =>
-    fn(a)(b);
+  (b: B) =>
+    fn([a, b]);
 ```
 
 ---
 
-### Level 3: Positive Horn Logic (Forward Chaining & Relational Joins)
-
-* **Axiom & Rule Delta:**
-  * **+ Conjunction ($\land$):** Intro ($A, B \vdash A \land B$) and Elimination ($A \land B \vdash A$, $A \land B \vdash B$), enabling multi-premise rules $(A_1 \land \dots \land A_k) \to B$.
+### Level 3: Positive Horn Logic (Prolog / Datalog Core)
+* **Axiom / Rule Delta:** Adds **Conjunction** ($A \land B$) to combine multiple premises into multi-input rules: $(A \land B) \to C$.
 * **Form vs. Meaning:**
-  * **Form:** Definite Horn clauses (at most one positive literal per clause).
-  * **Meaning:** **Least Fixed Points (Minimal Models)** over relational databases. Every Horn theory has a *unique* minimal semantic model computed purely by forward chaining—still with zero negation.
-* **Decidability:** **Decidable in Linear Time** ($O(N)$ via forward unit propagation).
+  * **Form:** Horn clauses with at most one positive conclusion literal; forward-chaining unit propagation.
+  * **Meaning:** Least fixed-point models (minimal sets of derived facts over relational databases).
+* **Decidability:** Decidable in linear/polynomial time $O(N)$ for propositional Horn-SAT.
 
 ```typescript
-// ============================================================================
-// LEVEL 3: Positive Horn Logic (Linear-Time Forward Chaining Engine)
-// ============================================================================
-
-interface HornRule {
-  readonly premises: readonly string[];
-  readonly conclusion: string;
+// Level 3: Linear-Time Forward-Chaining Horn-SAT Engine
+interface HornClause {
+  readonly premises: readonly string[]; // A ∧ B ∧ ...
+  readonly conclusion: string;          // → C
 }
 
-// Computes the unique minimal semantic model in O(N) time:
-function solveHorn(initialFacts: string[], rules: HornRule[]): Set<string> {
-  const derived = new Set<string>(initialFacts);
+function solveHornSat(facts: readonly string[], rules: readonly HornClause[]): Set<string> {
+  const derived = new Set<string>(facts);
   let changed = true;
 
   while (changed) {
@@ -439,95 +382,53 @@ function solveHorn(initialFacts: string[], rules: HornRule[]): Set<string> {
   }
   return derived;
 }
-
-const reachable = solveHorn(
-  ["edge_a_b", "edge_b_c"],
-  [
-    { premises: ["edge_a_b", "edge_b_c"], conclusion: "path_a_c" },
-    { premises: ["path_a_c"], conclusion: "connected" },
-  ]
-);
-console.log("Derived minimal model:", Array.from(reachable));
 ```
 
 ---
 
-### Level 4: Minimal & Intuitionistic Logic (Constructive Proof & Witnesses)
-
-* **Axiom & Rule Delta:**
-  * **+ Disjunction ($\lor$):** Tagged sum types (`Left(a) | Right(b)`), demanding an **eager upfront witness** of which branch holds.
-  * **+ Falsity ($\bot$ / `never`):** Defines negation constructively as **$\neg A \equiv (A \to \bot)$** (*"assuming $A$ leads to a contradiction"*).
-  * **+ Ex Falso Quodlibet:** $\bot \to A$ (a contradiction proves anything).
-  * **− Classical Shortcuts Blocked:** Rejects Law of Excluded Middle ($A \lor \neg A$) and Double Negation Elimination ($\neg\neg A \to A$).
+### Level 4: Minimal & Intuitionistic Logic (Constructive Proof Theory)
+* **Axiom / Rule Delta:** Adds **Disjunction** ($A \lor B$, eager tagged unions) and **Absurdity** ($\bot$, `never`), defining negation as $\neg A \equiv (A \to \bot)$ plus *Ex Falso Quodlibet* ($\bot \to A$). Explicitly **omits** the Law of Excluded Middle ($A \lor \neg A$).
 * **Form vs. Meaning:**
-  * **Form:** Intuitionistic Natural Deduction / Sequent Calculus.
-  * **Meaning:** **Topological Open Sets & Heyting Algebras** (and Kripke branching worlds of growing knowledge). In topological semantics, a proposition is an open set $U \subseteq \mathbb{R}$, negation $\neg U$ is the interior of the complement, and boundary points (like $x = 0$ between $x > 0$ and $x < 0$) explain why $P \lor \neg P$ does not cover the whole space.
-* **Decidability:** **Decidable** for propositional intuitionistic logic (PSPACE-complete).
+  * **Form:** Tagged union constructors (`Left`/`Right`) and contradiction functions (`(a: A) => never`).
+  * **Meaning:** **Topological open sets** (Heyting algebras) and computable witnesses—where boundary points can remain undecided without breaking truth.
+* **Decidability:** Propositional intuitionistic validity is decidable (PSPACE-complete).
 
 ```typescript
-// ============================================================================
-// LEVEL 4: Intuitionistic Logic (Constructive Witnesses & Curried NAND)
-// ============================================================================
-
+// Level 4: Constructive Logic & NAND Symmetry Without Double Negation Elimination
 type Not<A> = (a: A) => never;
 
-type Or<A, B> =
-  | { readonly side: "left"; readonly value: A }
-  | { readonly side: "right"; readonly value: B };
+type Either<A, B> =
+  | { readonly tag: "left"; readonly value: A }
+  | { readonly tag: "right"; readonly value: B };
 
-// 1. Forward Contrapositive HOLDS constructively via function composition:
-//    (A -> B) -> ((B -> never) -> (A -> never))
-const constructiveContrapositive =
-  <A, B>(f: (a: A) => B) =>
-  (notB: Not<B>): Not<A> =>
+// Constructive Forward Contrapositive: (A → B) → (¬B → ¬A)
+// Implemented purely via function composition—no classical axioms needed!
+const contrapositive =
+  <A, B>(f: (a: A) => B): ((notB: Not<B>) => Not<A>) =>
+  (notB: Not<B>) =>
   (a: A): never =>
     notB(f(a));
 
-// 2. NAND as negated conjunction: (A, B) -> never
-//    Directly equivalent to BOTH symmetric implications via currying,
-//    without ever needing De Morgan's Law (Not<A> | Not<B>):
+// NAND defined as ¬(A ∧ B) ≡ (A, B) → never
 type Nand<A, B> = (a: A, b: B) => never;
 
-const nandToForwardImp =
-  <A, B>(nand: Nand<A, B>) =>
-  (a: A): Not<B> =>
-  (b: B): never =>
-    nand(a, b);
-
-const nandToContrapositiveImp =
-  <A, B>(nand: Nand<A, B>) =>
-  (b: B): Not<A> =>
-  (a: A): never =>
-    nand(a, b);
-
-// 3. Double Negation Introduction (A -> Not<Not<A>>) HOLDS constructively:
-const doubleNegIntro =
-  <A>(a: A): Not<Not<A>> =>
-  (notA: Not<A>): never =>
-    notA(a);
+// Constructively equivalent to BOTH symmetric implications (A → ¬B) and (B → ¬A)
+const nandToForward = <A, B>(nand: Nand<A, B>): ((a: A) => Not<B>) => (a) => (b) => nand(a, b);
+const nandToReverse = <A, B>(nand: Nand<A, B>): ((b: B) => Not<A>) => (b) => (a) => nand(a, b);
 ```
 
 ---
 
 ### Level 5: Classical Propositional Logic (2-SAT $\to$ Full SAT)
-
-* **Axiom & Rule Delta:**
-  * **+ Law of Excluded Middle (LEM):** $A \lor \neg A$ (forces every proposition to snap to `true` or `false`, erasing topological boundary points).
-  * **+ Double Negation Elimination:** $\neg\neg A \to A$ (unlocks proof by contradiction, the reverse contrapositive $(\neg B \to \neg A) \to (A \to B)$, and full De Morgan's Laws $\neg(A \land B) \leftrightarrow (\neg A \lor \neg B)$).
-  * **+ General Resolution:** Arbitrary clause lengths ($A \lor B \lor C$).
+* **Axiom / Rule Delta:** Adds the **Law of Excluded Middle** ($A \lor \neg A$) and **Double Negation Elimination** ($\neg\neg A \to A$), unlocking full De Morgan's Laws and bidirectional contrapositives.
 * **Form vs. Meaning:**
-  * **Form:** Conjunctive Normal Form (CNF) clauses and Resolution proofs.
-  * **Meaning:** **Two-Valued Boolean Algebras** ($\{0, 1\}^n$ truth assignments).
-* **Decidability:**
-  * **2-SAT (Krom Fragment):** **Decidable in Linear Time $O(V + E)$** via Strongly Connected Components (SCCs) in the skew-symmetric implication graph.
-  * **Full SAT (3-SAT+):** **Decidable, NP-Complete** (Schaefer's Dichotomy Theorem).
+  * **Form:** Conjunctive Normal Form (CNF) clauses, resolution cut rules, and Strongly Connected Components (SCCs) in implication graphs.
+  * **Meaning:** Discrete two-valued Boolean algebras (`{true, false}`).
+* **Decidability:** **2-SAT** is decidable in linear time $O(V + E)$; **Full SAT (3-SAT+)** is decidable but **NP-Complete**.
 
 ```typescript
-// ============================================================================
-// LEVEL 5: Classical Propositional Logic — Linear-Time 2-SAT Solver (SCCs)
-// ============================================================================
-
-class TwoSATSolver {
+// Level 5: O(V + E) 2-SAT Solver Using Kosaraju's Strongly Connected Components
+class TwoSatSolver {
   private readonly n: number;
   private readonly adj: number[][];
   private readonly revAdj: number[][];
@@ -538,13 +439,26 @@ class TwoSATSolver {
     this.revAdj = Array.from({ length: 2 * numVars }, () => []);
   }
 
-  // Variable v (0..n-1): true literal = 2*v, false literal (¬v) = 2*v + 1
-  private litNode(v: number, isTrue: boolean): number {
-    return isTrue ? 2 * v : 2 * v + 1;
+  // Literal encoding: +x -> 2*x, -x -> 2*x + 1
+  private litNode(v: number, isNeg: boolean): number {
+    return 2 * v + (isNeg ? 1 : 0);
   }
 
   private negNode(node: number): number {
     return node ^ 1;
+  }
+
+  // Adds clause (A ∨ B) as two symmetric implications: (¬A → B) and (¬B → A)
+  addOr(v1: number, neg1: boolean, v2: number, neg2: boolean): void {
+    const a = this.litNode(v1, neg1);
+    const b = this.litNode(v2, neg2);
+    this.addEdge(this.negNode(a), b);
+    this.addEdge(this.negNode(b), a);
+  }
+
+  // NAND(a, b) is just (¬a ∨ ¬b)
+  addNand(v1: number, v2: number): void {
+    this.addOr(v1, true, v2, true);
   }
 
   private addEdge(u: number, v: number): void {
@@ -552,38 +466,27 @@ class TwoSATSolver {
     this.revAdj[v].push(u);
   }
 
-  // Clause (x ∨ y) splits into two symmetric implications: (¬x -> y) and (¬y -> x)
-  public addClause(v1: number, val1: boolean, v2: number, val2: boolean): void {
-    const a = this.litNode(v1, val1);
-    const b = this.litNode(v2, val2);
-    this.addEdge(this.negNode(a), b);
-    this.addEdge(this.negNode(b), a);
-  }
-
-  // NAND(v1, v2) === (¬v1 ∨ ¬v2) === (v1 -> ¬v2) ∧ (v2 -> ¬v1)
-  public addNand(v1: number, v2: number): void {
-    this.addClause(v1, false, v2, false);
-  }
-
-  // Kosaraju's SCC algorithm: O(V + E)
-  public solve(): boolean[] | null {
+  solve(): boolean[] | null {
     const total = 2 * this.n;
-    const visited = new Uint8Array(total);
+    const visited = new Array<boolean>(total).fill(false);
     const order: number[] = [];
 
     const dfs1 = (u: number): void => {
-      visited[u] = 1;
-      for (const w of this.adj[u]) if (!visited[w]) dfs1(w);
+      visited[u] = true;
+      for (const v of this.adj[u]) if (!visited[v]) dfs1(v);
       order.push(u);
     };
+
     for (let i = 0; i < total; i++) if (!visited[i]) dfs1(i);
 
-    const comp = new Int32Array(total).fill(-1);
+    const comp = new Array<number>(total).fill(-1);
     let cid = 0;
+
     const dfs2 = (u: number): void => {
       comp[u] = cid;
-      for (const w of this.revAdj[u]) if (comp[w] === -1) dfs2(w);
+      for (const v of this.revAdj[u]) if (comp[v] === -1) dfs2(v);
     };
+
     for (let i = total - 1; i >= 0; i--) {
       const u = order[i];
       if (comp[u] === -1) {
@@ -592,60 +495,51 @@ class TwoSATSolver {
       }
     }
 
-    // If x and ¬x share an SCC, a contradiction cycle x -> ... -> ¬x -> ... -> x exists
-    const assignment = new Array<boolean>(this.n);
+    const assignment = new Array<boolean>(this.n).fill(false);
     for (let v = 0; v < this.n; v++) {
-      if (comp[2 * v] === comp[2 * v + 1]) return null; // UNSAT
-      assignment[v] = comp[2 * v] > comp[2 * v + 1]; // Reverse topological assignment
+      const pos = this.litNode(v, false);
+      const neg = this.litNode(v, true);
+      // Contradiction cycle x ↔ ¬x detected!
+      if (comp[pos] === comp[neg]) return null;
+      // Topological order determines consistent assignment
+      assignment[v] = comp[pos] > comp[neg];
     }
     return assignment;
   }
 }
-
-const solver = new TwoSATSolver(2); // 0 = a, 1 = b
-solver.addNand(0, 1); // ¬a ∨ ¬b
-solver.addClause(0, true, 0, true); // Force a = true
-console.log("2-SAT Model (a=true forces b=false):", solver.solve()); // [true, false]
 ```
 
 ---
 
 ### Level 6: Quantifier-Free First-Order Theories (Decidable SMT)
-
-* **Axiom & Rule Delta:**
-  * **+ Equality & Congruence:** $x = y \to f(x) = f(y)$.
-  * **+ Domain Theory Axioms (without quantifiers):** Linear integer arithmetic ($x + 0 = x$, $x + S(y) = S(x + y)$, explicitly **excluding non-linear multiplication** $x \cdot y$), arrays, or fixed-width bitvectors.
+* **Axiom / Rule Delta:** Adds **Equality Congruence** ($x = y \to f(x) = f(y)$) and **Linear Arithmetic** ($x + 0 = x$, $x - y \le c$) while explicitly banning non-linear multiplication ($x \cdot y$).
 * **Form vs. Meaning:**
-  * **Form:** Boolean combinations of theory atoms (`(x - y <= 3) ∧ (f(x) != f(y))`).
-  * **Meaning:** **Structured Infinite Domains** ($\mathbb{Z}$, $\mathbb{R}$, algebraic term algebras) checked via Nelson-Oppen theory combination without bit-blasting.
-* **Decidability:** **Decidable** (e.g., Presburger Arithmetic is decidable; Difference Logic $x - y \le c$ solves in $O(V \cdot E)$ via Bellman-Ford).
+  * **Form:** Difference constraints, Simplex tableaux, and Union-Find congruence graphs.
+  * **Meaning:** Unbounded integers ($\mathbb{Z}$), real numbers ($\mathbb{R}$), and fixed-width bitvectors without bit-blasting.
+* **Decidability:** **Decidable** (polynomial for difference logic via Bellman-Ford; double-exponential worst-case for full Presburger arithmetic).
 
 ```typescript
-// ============================================================================
-// LEVEL 6: Decidable SMT Theories — Difference Logic (x - y <= c) & Congruence
-// ============================================================================
-
+// Level 6: Decidable SMT Difference Logic Solver (Constraints of form x - y ≤ weight)
 interface DiffConstraint {
   readonly x: string;
   readonly y: string;
-  readonly c: number; // x - y <= c
+  readonly weight: number; // x - y ≤ weight
 }
 
-// Solves systems of linear inequalities (x - y <= c) over infinite integers Z:
 function solveDifferenceLogic(
-  vars: string[],
-  constraints: DiffConstraint[]
+  vars: readonly string[],
+  constraints: readonly DiffConstraint[]
 ): Record<string, number> | null {
   const dist: Record<string, number> = {};
   for (const v of vars) dist[v] = 0;
 
-  // Bellman-Ford relaxation: negative cycle === UNSAT inequality system
+  // Bellman-Ford relaxation detects negative cycles (unsatisfiable inequalities)
   for (let i = 0; i < vars.length; i++) {
     let updated = false;
-    for (const { x, y, c } of constraints) {
-      if (dist[y] + c < dist[x]) {
-        if (i === vars.length - 1) return null; // Contradictory bounds!
-        dist[x] = dist[y] + c;
+    for (const { x, y, weight } of constraints) {
+      if (dist[y] + weight < dist[x]) {
+        if (i === vars.length - 1) return null; // Negative cycle => UNSAT!
+        dist[x] = dist[y] + weight;
         updated = true;
       }
     }
@@ -653,180 +547,152 @@ function solveDifferenceLogic(
   }
   return dist;
 }
-
-console.log(
-  "SMT Linear Model:",
-  solveDifferenceLogic(["x", "y"], [
-    { x: "x", y: "y", c: 5 },  // x - y <= 5
-    { x: "y", y: "x", c: -2 }, // y - x <= -2  (so x - y >= 2)
-  ])
-);
 ```
 
 ---
 
 ### Level 7: First-Order Predicate Logic (FOL)
-
-* **Axiom & Rule Delta:**
-  * **+ Universal Instantiation:** $(\forall x.\, P(x)) \to P(t)$ for any well-formed term $t$.
-  * **+ Existential Generalization:** $P(t) \to (\exists x.\, P(x))$.
+* **Axiom / Rule Delta:** Adds **Universal Instantiation** ($(\forall x. P(x)) \to P(t)$) and **Existential Generalization** ($P(t) \to (\exists x. P(x))$), allowing quantification over individual elements of an infinite domain.
 * **Form vs. Meaning:**
-  * **Form:** Quantified formulas over predicates, functions, and variables.
-  * **Meaning:** **Tarskian Structures** $\mathcal{M} = (D, I)$ consisting of a non-empty domain set $D$ and an interpretation function $I$ mapping predicates to relations on $D^n$.
-* **Decidability:** **Semi-Decidable (Recursively Enumerable)** — Gödel's Completeness Theorem guarantees every valid FOL formula has a finite proof, but invalid formulas over infinite domains may cause search to run forever (Church's Theorem).
+  * **Form:** Predicate symbols (`Edge(x, y)`), function terms, and quantifier variable binding.
+  * **Meaning:** Tarskian structures—arbitrary graphs, algebraic groups, rings, and relational databases.
+* **Decidability:** **Semi-Decidable** (Gödel's Completeness Theorem: halts if a statement is valid, but may search infinitely if invalid).
 
 ```typescript
-// ============================================================================
-// LEVEL 7: First-Order Logic (Quantifiers ∀, ∃ over a Tarskian Structure)
-// ============================================================================
+// Level 7: First-Order Logic AST & Finite-Model Tarskian Evaluator
+type FolTerm =
+  | { readonly kind: "Var"; readonly name: string }
+  | { readonly kind: "Const"; readonly val: string };
 
-type FOLFormula<T> =
-  | { readonly kind: "Pred"; readonly check: (env: Record<string, T>) => boolean }
-  | { readonly kind: "Imp"; readonly from: FOLFormula<T>; readonly to: FOLFormula<T> }
-  | { readonly kind: "ForAll"; readonly varName: string; readonly body: FOLFormula<T> }
-  | { readonly kind: "Exists"; readonly varName: string; readonly body: FOLFormula<T> };
+type FolFormula =
+  | { readonly kind: "Pred"; readonly name: string; readonly args: readonly FolTerm[] }
+  | { readonly kind: "Not"; readonly inner: FolFormula }
+  | { readonly kind: "Imp"; readonly left: FolFormula; readonly right: FolFormula }
+  | { readonly kind: "ForAll"; readonly variable: string; readonly body: FolFormula }
+  | { readonly kind: "Exists"; readonly variable: string; readonly body: FolFormula };
 
-// Tarskian Model Evaluator over a finite domain D:
-function evalFOL<T>(
-  formula: FOLFormula<T>,
-  domain: readonly T[],
-  env: Record<string, T> = {}
-): boolean {
-  switch (formula.kind) {
-    case "Pred":
-      return formula.check(env);
-    case "Imp":
-      return !evalFOL(formula.from, domain, env) || evalFOL(formula.to, domain, env);
-    case "ForAll":
-      return domain.every((val) => evalFOL(formula.body, domain, { ...env, [formula.varName]: val }));
-    case "Exists":
-      return domain.some((val) => evalFOL(formula.body, domain, { ...env, [formula.varName]: val }));
-  }
+interface FolModel {
+  readonly domain: readonly string[];
+  readonly predicates: Record<string, (args: readonly string[]) => boolean>;
 }
 
-// ∀x. ∃y. (y > x)
-const noMaximum: FOLFormula<number> = {
-  kind: "ForAll",
-  varName: "x",
-  body: {
-    kind: "Exists",
-    varName: "y",
-    body: { kind: "Pred", check: (env) => env["y"] > env["x"] },
-  },
-};
+function evalFol(
+  formula: FolFormula,
+  model: FolModel,
+  env: Record<string, string> = {}
+): boolean {
+  const resolve = (t: FolTerm): string => (t.kind === "Const" ? t.val : env[t.name]);
 
-console.log("Holds in finite domain {1, 2, 3}:", evalFOL(noMaximum, [1, 2, 3])); // false
+  switch (formula.kind) {
+    case "Pred":
+      return model.predicates[formula.name](formula.args.map(resolve));
+    case "Not":
+      return !evalFol(formula.inner, model, env);
+    case "Imp":
+      return !evalFol(formula.left, model, env) || evalFol(formula.right, model, env);
+    case "ForAll":
+      return model.domain.every((d) =>
+        evalFol(formula.body, model, { ...env, [formula.variable]: d })
+      );
+    case "Exists":
+      return model.domain.some((d) =>
+        evalFol(formula.body, model, { ...env, [formula.variable]: d })
+      );
+  }
+}
 ```
 
 ---
 
 ### Level 8: Peano Arithmetic, Higher-Order Logic & Dependent Type Theory
-
-* **Axiom & Rule Delta:**
-  * **+ Non-Linear Multiplication:** $x \cdot 0 = 0$, $x \cdot S(y) = (x \cdot y) + x$.
-  * **+ Mathematical Induction Schema:** $(P(0) \land \forall n.\, (P(n) \to P(n+1))) \to \forall n.\, P(n)$.
-  * **+ Dependent $\Pi$ & $\Sigma$ Types (Type Theory):** Types indexed by runtime values `(x : A) -> B(x)`, paired with **structural termination** (keeping LEM optional).
+* **Axiom / Rule Delta:**
+  * **Peano / HOL:** Adds **Multiplication** ($x \cdot S(y) = (x \cdot y) + x$), **Mathematical Induction** ($P(0) \land \forall n.(P(n) \to P(n+1)) \to \forall n. P(n)$), and **Higher-Order Comprehension** ($\forall P$).
+  * **Dependent Type Theory (Lean / Coq / Agda):** Upgrades quantifiers into **Dependent Function ($\Pi$) and Pair ($\Sigma$) Types** where types depend on runtime values, enforced by **Structural Recursion** (termination checking).
 * **Form vs. Meaning:**
-  * **Form:** Peano axioms, Calculus of Inductive Constructions (Lean / Coq / Agda).
-  * **Meaning:** **The Standard Model $\mathbb{N}$** (plus unintended non-standard models via Löwenheim–Skolem) and **Homotopy / Type Universes**.
-* **Decidability:**
-  * **Arithmetic Truth:** **Undecidable & Incomplete** (Gödel's Incompleteness Theorems; Hilbert's 10th Problem).
-  * **Dependent Type Checking:** **Proof Checking is Decidable** (via structural normalization), while **Proof Search is Undecidable**.
+  * **Form:** Inductive eliminators, universe hierarchies (`Type₀ : Type₁`), and value-indexed types (`Vec<T, N>`).
+  * **Meaning:** The standard model of natural numbers ($\mathbb{N}$), non-standard models, and Homotopy Type Theory spaces.
+* **Decidability:** **Peano/HOL** is **Undecidable & Incomplete** (Gödel's Incompleteness Theorem). In **Dependent Type Theory**, **proof checking** is decidable, while **automated proof search** is undecidable.
 
 ```typescript
-// ============================================================================
-// LEVEL 8: Peano Induction & Type-Level Dependent Length Vectors
-// ============================================================================
-
+// Level 8: Peano Induction & Type-Level Length-Indexed Vectors
 type Nat = { readonly tag: "Zero" } | { readonly tag: "Succ"; readonly prev: Nat };
 
 const Zero: Nat = { tag: "Zero" };
 const Succ = (prev: Nat): Nat => ({ tag: "Succ", prev });
 
-// Peano Structural Induction (Total Recursion over Nat):
-function natInduction<R>(base: R, step: (n: Nat, acc: R) => R, n: Nat): R {
-  if (n.tag === "Zero") return base;
-  return step(n.prev, natInduction(base, step, n.prev));
+// Structural Induction Principle on Nat (Termination Guaranteed)
+function natInduction<T>(base: T, step: (n: Nat, acc: T) => T, target: Nat): T {
+  if (target.tag === "Zero") return base;
+  return step(target.prev, natInduction(base, step, target.prev));
 }
 
-const add = (a: Nat, b: Nat): Nat => natInduction<Nat>(a, (_n, acc) => Succ(acc), b);
-const mult = (a: Nat, b: Nat): Nat => natInduction<Nat>(Zero, (_n, acc) => add(acc, a), b);
+// Addition defined constructively via induction
+const add = (a: Nat, b: Nat): Nat => natInduction(a, (_n, acc) => Succ(acc), b);
 
-// Type-Level Peano Numbers & Length-Indexed Vectors (Dependent Type Pattern):
-type Z = { readonly _nat: "Z" };
-type S<N> = { readonly _nat: "S"; readonly _prev: N };
+// Type-Level Dependent Vector (Length tracked statically in the type)
+type TupleOf<T, N extends number, Acc extends readonly T[] = []> =
+  Acc["length"] extends N ? Acc : TupleOf<T, N, readonly [...Acc, T]>;
 
-type Vec<T, N> = N extends Z
-  ? readonly []
-  : N extends S<infer P>
-  ? readonly [T, ...Vec<T, P>]
-  : never;
-
-// Safe head: Type system statically forbids calling head() on Vec<T, Z>!
-function head<T, N>(vec: Vec<T, S<N>>): T {
-  return vec[0];
+function concatVec<T, A extends readonly T[], B extends readonly T[]>(
+  a: A,
+  b: B
+): readonly [...A, ...B] {
+  return [...a, ...b];
 }
 
-const twoItems: Vec<string, S<S<Z>>> = ["alpha", "beta"];
-console.log("Verified non-empty head:", head(twoItems)); // "alpha"
-// head([] as Vec<string, Z>); // ❌ Compile-time error!
+const v2: TupleOf<number, 2> = [10, 20];
+const v3: TupleOf<number, 3> = [30, 40, 50];
+const v5: TupleOf<number, 5> = concatVec(v2, v3); // Statically verified length 5!
 ```
 
 ---
 
 ### Level 9: Unrestricted Computation (Turing-Complete Languages)
-
-* **Axiom & Rule Delta:**
-  * **− Termination / Totality Restrictions (Dropped):** Removes structural recursion limits.
-  * **+ Unrestricted Fixed-Point Combinator (`fix`):** `fix : (A -> A) -> A`, allowing arbitrary self-referential loops and partial functions.
+* **Axiom / Rule Delta:** Drops type and termination restrictions by adding the **Unrestricted Fixed-Point Combinator (`fix : (A → A) → A`)** or an unbounded read/write tape.
+* **Why Logical Soundness Collapses:** Adding `fix` makes every type inhabited (`fix(id) : never`), meaning any proposition—including `False`—can be "proven" via an infinite loop.
 * **Form vs. Meaning:**
-  * **Form:** Untyped $\lambda$-calculus, Turing machines, TypeScript/Rust/C++ source code.
-  * **Meaning:** **Scott Domains & Partial Recursive Functions** (including $\bot_{\text{div}}$ for non-termination).
-* **Decidability:** **Undecidable for All Non-Trivial Semantic Properties** (Turing's Halting Problem and **Rice's Theorem**). Because `fix(id)` inhabits `never` (`False`), the system ceases to be a sound logic and becomes a general-purpose programming language.
+  * **Form:** Untyped $\lambda$-calculus, Turing machine transition tables, and general-purpose programming languages (TypeScript, Rust, C++).
+  * **Meaning:** Partial computable functions (Scott domains) that may halt with a value or diverge forever ($\bot$).
+* **Decidability:** **Undecidable for All Non-Trivial Semantic Properties** (Turing's Halting Problem and Rice's Theorem).
 
 ```typescript
-// ============================================================================
-// LEVEL 9: Unrestricted Computation (Fixed-Point Combinator & Turing Machine)
-// ============================================================================
+// Level 9: Unrestricted Fixed-Point Combinator (Z-Combinator for Strict Evaluation)
+type SelfApp<A, B> = (self: SelfApp<A, B>) => (x: A) => B;
 
-// The Fixed-Point Combinator (Z-combinator for strict call-by-value evaluation):
-// Unlocks arbitrary general recursion (Turing completeness).
-type RecursiveFn<A, B> = (self: (a: A) => B) => (a: A) => B;
-
-const fix = <A, B>(f: RecursiveFn<A, B>): ((a: A) => B) => {
-  const g = (x: (y: unknown) => (a: A) => B) => f((a: A) => x(x)(a));
-  return g(g as (y: unknown) => (a: A) => B);
+const fix = <A, B>(f: (rec: (x: A) => B) => (x: A) => B): ((x: A) => B) => {
+  const self: SelfApp<A, B> = (s) => (x) => f((y) => s(s)(y))(x);
+  return self(self);
 };
 
-const factorial = fix<number, number>((self) => (n) => (n <= 1 ? 1 : n * self(n - 1)));
-console.log("5! via fix combinator:", factorial(5)); // 120
+// Enables arbitrary unbounded recursion (e.g., factorial)
+const factorial = fix<number, number>((rec) => (n) => (n <= 1 ? 1 : n * rec(n - 1)));
+console.log("5! =", factorial(5)); // 120
 
-// Why Level 9 breaks logical soundness:
-// Passing the identity function into `fix` inhabits `never` (False) via non-termination!
-// const unsoundProofOfFalse = (): never => fix<never, never>((loop) => loop)(undefined as never);
+// Soundness Collapse: `fix` inhabits `never` (False) via non-termination
+const proveFalse = (): never => fix<void, never>((loop) => () => loop())();
 ```
 
 ---
 
-## Part 3: Master Reference Table Across Both Axes
+## Part 3: Master Reference Table Across All Three Axes
 
-| Level | Statics vs. Dynamics Delta | Form (Syntax) vs. Meaning (Semantics) | Concepts Unlocked | Decidability |
+| Level (Z-Axis) | Statics vs. Dynamics Delta | Form (Syntax) vs. Meaning (Semantics) | Decidability | Representative Examples |
 | :--- | :--- | :--- | :--- | :--- |
-| **0. Passive State Ontology** | **Statics only** ($Q$, $q_0 \in Q$ at $t=0$); zero Dynamics | **Form:** State labels<br>**Meaning:** Discrete legal ontology | Explicit state spaces, illegal states unrepresentable | **Decidable** ($O(1)$ identity) |
-| **1. Meta-Level Transitions** | **+ Dynamics:** $\delta: Q \times \Sigma \to Q$ & rewrite rules | **Form:** Grammars & AST rewrites<br>**Meaning:** State trajectories | DFAs, algebraic replacement ($X = Y$), state-first dispatch | **Decidable $O(n)$** (DFA); **Undecidable** (general Thue) |
-| **2. Pure Implicational / $\lambda$-Core** | **+ Internalized Statics:** $A \to B$ & $\beta$-reduction | **Form:** $S, K, I$ & $\lambda$-terms<br>**Meaning:** Cartesian Closed Categories | Currying, higher-order functions, forward pipelines | **Decidable** (PSPACE-complete provability) |
-| **3. Positive Horn Logic** | **+ Conjunction ($\land$)** for multi-premise rules | **Form:** Definite Horn clauses<br>**Meaning:** Unique minimal models | Relational joins, Datalog, type inference | **Decidable in Linear Time** ($O(N)$) |
-| **4. Intuitionistic Logic** | **+ Disjunction ($\lor$) & $\bot$** (`never`); $\neg A \equiv A \to \bot$ | **Form:** Constructive proofs<br>**Meaning:** Topological open sets / Heyting algebras | Eager witnesses, constructive contrapositive, curried NAND | **Decidable** (PSPACE-complete propositional) |
-| **5. Classical Propositional SAT** | **+ LEM ($A \lor \neg A$)** & $\neg\neg A \to A$ | **Form:** CNF & Resolution<br>**Meaning:** Two-valued Boolean algebras | Two-way 2-SAT implication graphs, full De Morgan's Laws | **$O(V+E)$** (2-SAT); **NP-Complete** (3-SAT+) |
-| **6. Decidable SMT Theories** | **+ Congruence & Linear Arithmetic** (no multiplication) | **Form:** Quantifier-free theory atoms<br>**Meaning:** Structured $\mathbb{Z}, \mathbb{R}$, arrays | Unbounded linear bounds without bit-blasting | **Decidable** (Presburger / Difference Logic) |
-| **7. First-Order Logic (FOL)** | **+ Quantifiers ($\forall, \exists$)** & instantiation rules | **Form:** Predicate calculus<br>**Meaning:** Tarskian structures $(D, I)$ | Infinite relational structures, groups, rings, SQL | **Semi-Decidable** (Complete, not decidable) |
-| **8. Peano & Dependent Types** | **+ Multiplication, Induction & $\Pi/\Sigma$ types** | **Form:** Inductive type theory<br>**Meaning:** $\mathbb{N}$ & Type Universes | Standard math, length-indexed `Vec<T, N>`, verified code | **Undecidable Truth** (Gödel); **Decidable Type-Check** |
-| **9. Unrestricted Computation** | **− Termination**; **+ `fix` combinator** | **Form:** Untyped $\lambda$ / Turing code<br>**Meaning:** Scott domains & partial functions | General recursion, OS kernels, universal interpreters | **Undecidable** (Halting Problem & Rice's Theorem) |
+| **0. Passive State Ontology** | **Statics only:** Initial state $q_0 \in Q$, identity $s = s$ | **Form:** Tagged union schemas<br>**Meaning:** Discrete valid states | **Trivial** ($O(1)$) | Initial state $q_0$, TypeScript discriminated unions |
+| **1. Meta-Level Transitions** | **+ Dynamics:** $\delta : Q \times \Sigma \to Q$ and algebraic replacement $X = Y$ | **Form:** Transition tables, rewrite rules<br>**Meaning:** Regular languages, trajectories | **$O(n)$ for DFAs**; Undecidable for general rewriting | Finite State Machines, regex lexers, AST constant folding |
+| **2. Pure Implicational / $\lambda$** | **+ Internalized Statics:** $A \to B$, `K`, `S`, and $\beta$-reduction | **Form:** $\lambda$-terms, currying<br>**Meaning:** Set-theoretic functions | **Type check:** $O(n)$<br>**Provability:** PSPACE | Simply typed $\lambda$-calculus, SKI combinators |
+| **3. Positive Horn Logic** | **+ Multi-premise Statics:** Conjunction $(A \land B) \to C$ | **Form:** Horn clauses, unit propagation<br>**Meaning:** Minimal fixed-point relations | **Decidable in $O(N)$** | Datalog, Prolog core, Hindley-Milner type inference |
+| **4. Intuitionistic Logic** | **+ Eager Unions & $\bot$:** $A \lor B$, $\neg A \equiv A \to \bot$ *(no LEM)* | **Form:** Tagged unions, closures<br>**Meaning:** **Topological open sets** (Heyting) | **Decidable** (PSPACE-complete) | Constructive proofs, NAND closures, Kripke models |
+| **5. Classical Propositional** | **+ Classical Axioms:** LEM ($A \lor \neg A$) & $\neg\neg A \to A$ | **Form:** CNF clauses, SCC graphs<br>**Meaning:** Two-valued Boolean algebra | **2-SAT:** $O(V + E)$<br>**3-SAT+:** NP-Complete | Hardware NAND/NOR gates, 2-SAT solvers, CDCL SAT |
+| **6. Decidable SMT Theories** | **+ Theory Axioms:** Congruence & linear `+` *(no `*`)* | **Form:** Simplex, Bellman-Ford graphs<br>**Meaning:** Infinite $\mathbb{Z}, \mathbb{R}$, bitvectors | **Decidable** (Double-Exp worst-case) | Z3 / CVC5 linear bounds checking, difference logic |
+| **7. First-Order Logic (FOL)** | **+ Quantifiers:** $\forall x. P(x)$ and $\exists x. P(x)$ | **Form:** Predicates, term instantiation<br>**Meaning:** Tarskian structures (groups, graphs) | **Semi-Decidable** (Complete, not decidable) | SQL relational calculus, group theory, Vampire ATP |
+| **8. Peano / HOL / Dependent Types** | **+ Multiplication, Induction & $\Pi/\Sigma$ Types** *(structural recursion)* | **Form:** Inductive eliminators, `Vec<T, N>`<br>**Meaning:** Standard $\mathbb{N}$, HoTT spaces | **PA/HOL:** Undecidable<br>**Type Check:** Decidable | Gödel incompleteness, Lean, Coq, Agda, CompCert |
+| **9. Turing-Complete Languages** | **+ Unrestricted `fix`:** Drops termination/totality checks | **Form:** Untyped $\lambda$, Turing machines<br>**Meaning:** Partial functions (Scott domains) | **Undecidable** (Halting Problem, Rice's Theorem) | TypeScript, Rust, C++, Python, Turing machines |
 
 ---
 
-## Part 4: Practical Engineering Takeaways
+## Part 4: Practical Software Engineering Takeaways
 
-1. **Keep Data and Control Separate (Statics vs. Dynamics):** Whenever you model a workflow, define the **Level 0** passive state union (`Q` and `q0`) first, and isolate all state mutations inside a pure **Level 1** state-first transition function `step(state, event)`.
-2. **Pull Verification Down the Ladder for Decidability:** General **Level 9** code is undecidable (Rice's Theorem). Modeling configuration rules as **Level 3** Horn clauses or **Level 5** 2-SAT graphs buys back guaranteed $O(N)$ verification.
-3. **Separate Syntax Checking from Runtime Meaning (Form vs. Meaning):** TypeScript's type system acts as a **Syntactic Static** verifier that catches structural contradictions at compile time before **Semantic Dynamics** ever execute at runtime—provided you avoid unsound escape hatches (`as any`, `throw`, or infinite loops) that collapse logical soundness.
+1. **Always Separate Statics from Dynamics (`Level 0` before `Level 1`):** Define an explicit, impossible-state-free data schema ($q_0 \in Q$) before writing transition handlers, and structure transitions state-first (`switch (state)`) so the current configuration governs how external inputs are interpreted.
+2. **Pull Systems Down the Z-Axis When Possible:** Every step down the Z-axis buys back automated verification. Modeling workflows as finite state machines (`Level 1`), linear constraints (`Level 6`), or type-level invariants (`Level 8`) catches bugs at compile time instead of leaving them in the undecidable runtime zone (`Level 9`).
+3. **Never Confuse Syntactic Validity (`⊢`) with Semantic Truth (`⊨`):** A type checker or SAT solver guarantees *internal consistency* (no broken constraints), not that your domain assumptions accurately reflect the real world.
