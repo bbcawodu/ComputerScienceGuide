@@ -9,19 +9,19 @@ To build a rigorous mental model of logic and computation from first principles,
 Before assembling the 3D space, we define each fundamental concept independently—separating the poles of each axis, the components that generate Expressive Power, and the relational alignment checks (**Soundness** and **Completeness**).
 
 #### 1. Form (Syntax)
-* **Definition:** Pure structural representation—symbols, characters, abstract syntax trees (ASTs), grammatical rules, and mechanical rewrite steps (`|-`).
+* **Definition:** Pure structural representation—symbols, characters, abstract syntax trees (ASTs), grammatical rules, and mechanical rewrite steps ($\vdash$).
 * **Key Characteristic:** Form is completely blind to truth or real-world reference. It operates strictly by inspecting and rearranging symbol shapes according to deterministic rules, just like gears moving inside a mechanical calculator or a compiler checking AST structure.
 
 #### 2. Meaning (Semantics)
-* **Definition:** Mathematical truth, reference, denotation, and interpretation inside an underlying world or model (`|=`)—such as finite state sets ($Q$), boolean truth tables, the natural numbers ($\mathbb{N}$), or topological spaces.
-* **Key Characteristic:** Meaning exists independently of symbols. Whether `2 + 2 = 4` holds in $\mathbb{N}$ is an objective property of the mathematical structure, regardless of what notation or language we invent to describe it.
+* **Definition:** Mathematical truth, reference, denotation, and interpretation inside an underlying world or model ($\models$)—such as finite state sets ($Q$), boolean truth tables, the natural numbers ($\mathbb{N}$), or topological spaces.
+* **Key Characteristic:** Meaning exists independently of symbols. Whether $2 + 2 = 4$ holds in $\mathbb{N}$ is an objective property of the mathematical structure, regardless of what notation or language we invent to describe it.
 
 #### 3. Statics (Passive State)
 * **Definition:** What exists at rest at $t = 0$—inert configurations, stored values, type signatures, and unexecuted propositions sitting passively in memory or a notebook.
 * **Key Characteristic:** Statics has zero agency. A static state or formula cannot advance itself, fire a rule, or produce a new fact on its own.
 
 #### 4. Dynamics (Active Causality)
-* **Definition:** What happens across logical or computational steps ($t_0 \to t_1 \to t_2$)—the active transition rules ($\delta$), inference steps (`|-`), and evaluation mechanics ($\beta$-reduction) that consume an existing state and materialize a new state.
+* **Definition:** What happens across logical or computational steps ($t_0 \to t_1 \to t_2$)—the active transition rules ($\delta$), inference steps ($\vdash$), and evaluation mechanics ($\beta$-reduction) that consume an existing state and materialize a new state.
 * **Key Characteristic:** Dynamics is the engine of causality. Every step requires a pre-existing static state to act upon, and an external transition rule to drive the change.
 
 #### 5. The Components of Expression (Expressive Power)
@@ -44,42 +44,35 @@ Before assembling the 3D space, we define each fundamental concept independently
 
 ### 1.2 Assembling the 3D Conceptual Space
 
-We combine the three orthogonal axes into a single coordinate framework:
-* **X-Axis (Meaning):** Runs horizontally from **Form (Syntax)** on the left to **Meaning (Semantics)** on the right.
-* **Y-Axis (Causality):** Runs front-to-back from **Statics (Passive State)** to **Dynamics (Active Execution)**.
-* **Z-Axis (Expression):** Climbs vertically from **Level 0 (Pure Passive State)** up to **Level 9 (Turing-Complete Computation)**.
+All three orthogonal axes intersect at a single origin (`+`, representing **Level 0: Passive State at $t = 0$**):
 
 ```text
-                           Z-AXIS: EXPRESSION (Expressive Power)
-                                 Level 9: Turing-Complete
-                                            ▲
-                                            │
-                                            │   Y-AXIS: CAUSALITY
-                                            │   (Statics: Passive)
-                                            │          ▲
-                                            │         /
-                       ┌────────────────────┼────────/────────────┐
-                      /  Statics × Form     │       /             │
-                     /  (Passive Syntax)    │      /  Statics ×   │
-                    /                       │     /   Meaning     │
-                   /                        │    /  (Math Worlds) │
-   FORM ◄─────────┼─────────────────────────┼───┼─────────────────┼─────────► MEANING
- (Syntax)         │                         │  /  (Origin: Lvl 0) │         (Semantics)
-                  │  Dynamics × Form        │ /                   │
-                  │  (Proof Rules / |-)     │/   Dynamics ×       │
-                  │                        /     Meaning          │
-                  │                       /   (Evaluation / |=)   │
-                  └──────────────────────/────────────────────────┘
-                                        ▼
-                            (Dynamics: Active Execution)
+                           Z-AXIS: EXPRESSION
+                           (Expressive Power)
+                       Level 9 (Turing-Complete)
+                                  ▲
+                                  │
+                                  │     Y-AXIS: CAUSALITY (Statics)
+                                  │    /  (Statics × Meaning)
+                                  │   /   Mathematical Worlds
+                                  │  /
+  X-AXIS: MEANING                 │ /                      X-AXIS: MEANING
+  FORM (Syntax)  ◄────────────────+────────────────►  MEANING (Semantics)
+                                 /│
+                                / │
+       (Dynamics × Form)       /  │
+       Proof Rules (|-)       /   │
+                             ▼    │
+            Y-AXIS: CAUSALITY     ▼
+            (Dynamics)       Level 0 (Origin)
 ```
 
-Slicing this 3D space horizontally at any fixed **Expression** level produces a **2D Coordinate Plane** spanned by **Meaning (X-Axis)** and **Causality (Y-Axis)**:
+Slicing this 3D space horizontally at any fixed **Expression** level produces a **2D Coordinate Plane** spanned by **Meaning (X)** and **Causality (Y)**:
 
-| Causality \ Meaning | **Form (Syntax)** | **Meaning (Semantics)** |
+| Causality / Meaning | Form (Syntax) | Meaning (Semantics) |
 | :--- | :--- | :--- |
 | **Statics (Passive)** | **Passive Syntax & Types**<br>*(ASTs, formulas, type signatures at rest)* | **Mathematical Ontology / Domain**<br>*(State sets $Q$, $\mathbb{N}$, topological open sets)* |
-| **Dynamics (Active)** | **Proof Theory & Rewriting (`\|-`)**<br>*(Inference rules, $\beta$-reduction, compiler checks)* | **Runtime Evaluation & Entailment (`\|=`)**<br>*(State transitions $\delta$, truth preservation)* |
+| **Dynamics (Active)** | **Proof Theory & Rewriting ($\vdash$)**<br>*(Inference rules, $\beta$-reduction, compiler checks)* | **Runtime Evaluation & Entailment ($\models$)**<br>*(State transitions $\delta$, truth preservation)* |
 
 ---
 
@@ -99,7 +92,7 @@ Achilles and the Tortoise examine a notebook containing two accepted premises, f
 The Tortoise accepts **A** and **B** as static facts, yet refuses to execute the transition to materialize **Z**:
 1. **Appending Premise C:** The Tortoise offers to write down a third conditional rule as static text:
    * **Premise C:** *"If A and B are true, then Z must be true"* — written formally as $(A \land B) \to Z$.
-2. **State $S_1 = \{A, B, C\}$:** Notice that **Z is still missing** as a standalone fact. Premise C is merely a passive **material implication** ($\to$) sitting in **Statics × Form**—an unevaluated thunk that still requires **Modus Ponens** (Dynamics) to fire.
+2. **State $S_1 = \{A, B, C\}$:** Notice that **Z is still missing** as a standalone fact. Premise C is merely a passive **material implication** ($\to$) sitting in **Statics $\times$ Form**—an unevaluated thunk that still requires **Modus Ponens** (Dynamics) to fire.
 3. **Infinite Regress ($C, D, E, \dots$):** Each time Achilles demands **Z**, the Tortoise appends another conditional rule (**Premise D:** $((A \land B \land C) \to Z)$, **Premise E**, ad infinitum), expanding static data forever while refusing to run the meta-level engine.
 
 #### What This Introduces: Tautologies & Context-Free Truth
@@ -159,24 +152,24 @@ function achillesExecuteStep(state: NotebookState): NotebookState {
 
 ### 1.4 Four Distinct Concepts Plotted on the 2D Plane (Meaning × Causality)
 
-The Tortoise paradox sharpens the distinction between four closely related concepts by placing each in its exact quadrant on the **Meaning × Causality** plane:
+The Tortoise paradox sharpens the distinction between four closely related concepts by placing each in its exact quadrant on the **Meaning $\times$ Causality** plane:
 
 | Concept | Notation | 2D Plane Coordinates | Role & Behavior |
 | :--- | :--- | :--- | :--- |
-| **Material Implication** | $A \to B$ | **Statics × Form** *(Object-Level Syntax)* | A passive formula or boolean truth-table operator (`!A \|\| B`). Like Premise C in the Tortoise's notebook, it is inert data that cannot produce $B$ on its own. |
-| **Logical Implication** | $A \vdash B$ | **Dynamics × Form** *(Meta-Level Deduction)* | An active syntactic transition judgment asserting that a mechanical proof engine can derive $B$ from $A$ via inference rules. |
-| **Semantic Entailment** | $A \models B$ | **Dynamics × Meaning** *(Model-Theoretic Truth)* | A semantic guarantee asserting that in **every mathematical world** where $A$ holds true, $B$ is forced to be true as well. |
-| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Statics $\to$ Dynamics** *(Directed Elimination)* | The one-way operational rule that lets Logical Implication (`\|-`) consume a passive Material Implication (`->`) to materialize $B$. Cannot run backward. |
-| **Algebraic Replacement** | $X = Y$ | **Bidirectional Rewrite** *(Equational Dynamics)* | An undirected, context-free substitution rule (`<->`). Unlike Modus Ponens, equals can replace equals symmetrically inside any nested sub-expression. |
+| **Material Implication** | $A \to B$ | **Statics $\times$ Form** *(Object-Level Syntax)* | A passive formula or boolean truth-table operator (`!A \|\| B`). Like Premise C in the Tortoise's notebook, it is inert data that cannot produce $B$ on its own. |
+| **Logical Implication** | $A \vdash B$ | **Dynamics $\times$ Form** *(Meta-Level Deduction)* | An active syntactic transition judgment asserting that a mechanical proof engine can derive $B$ from $A$ via inference rules. |
+| **Semantic Entailment** | $A \models B$ | **Dynamics $\times$ Meaning** *(Model-Theoretic Truth)* | A semantic guarantee asserting that in **every mathematical world** where $A$ holds true, $B$ is forced to be true as well. |
+| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Statics $\to$ Dynamics** *(Directed Elimination)* | The one-way operational rule that lets Logical Implication ($\vdash$) consume a passive Material Implication ($\to$) to materialize $B$. Cannot run backward. |
+| **Algebraic Replacement** | $X = Y$ | **Bidirectional Rewrite** *(Equational Dynamics)* | An undirected, context-free substitution rule ($\leftrightarrow$). Unlike Modus Ponens, equals can replace equals symmetrically inside any nested sub-expression. |
 
 ---
 
-### 1.5 TypeScript Demonstration: Form (`|-`) vs. Meaning (`|=`)
+### 1.5 TypeScript Demonstration: Form ($\vdash$) vs. Meaning ($\models$)
 
-To see how **Form** and **Meaning** operate independently—and how **Soundness** and **Completeness** verify their alignment—we can build two separate engines in TypeScript for pure implicational logic (`P -> Q`):
+To see how **Form** and **Meaning** operate independently—and how **Soundness** and **Completeness** verify their alignment—we can build two separate engines in TypeScript for pure implicational logic ($P \to Q$):
 
-1. **The Meaning Engine (`semanticallyValid` / `|=`):** Evaluates truth tables across all possible boolean worlds without knowing anything about axioms or proofs.
-2. **The Form Engine (`verifyProof` / `|-`):** Shuffles abstract syntax trees using only `axiomK`, `axiomS`, and `modusPonens` without knowing what `true` or `false` mean.
+1. **The Meaning Engine (`semanticallyValid` / $\models$):** Evaluates truth tables across all possible boolean worlds without knowing anything about axioms or proofs.
+2. **The Form Engine (`verifyProof` / $\vdash$):** Shuffles abstract syntax trees using only `axiomK`, `axiomS`, and `modusPonens` without knowing what `true` or `false` mean.
 
 ```typescript
 // ============================================================================
@@ -852,4 +845,4 @@ function runTuringMachine(
 
 1. **Separate Statics from Dynamics (Respect Level 0 $\to$ Level 1):** Never tangle passive state representations with transition logic, and never model mutually exclusive lifecycle phases with independent boolean flags. Define an exact discriminated union ($Q$) and an explicit state-first transition function ($\delta$).
 2. **Pull Verification Down the Expression Axis:** Every time you replace an arbitrary `while` loop or dynamic string check with a finite state machine (Level 1), a Horn rule set (Level 3), or a linear arithmetic invariant (Level 6), you move your system out of **Rice's Theorem undecidability** and back into **automated, polynomial-time verification**.
-3. **Use Static Types to Bridge Form and Meaning:** A strong type system acts as a lightweight proof checker (`|-`) sitting directly inside your compiler—catching contradictions in **Form** before your code ever executes in **Meaning**.
+3. **Use Static Types to Bridge Form and Meaning:** A strong type system acts as a lightweight proof checker ($\vdash$) sitting directly inside your compiler—catching contradictions in **Form** before your code ever executes in **Meaning**.
