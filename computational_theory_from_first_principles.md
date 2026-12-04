@@ -4,37 +4,30 @@
 
 To build a rigorous mental model of logic and computation from first principles, we organize every concept inside a **3-dimensional conceptual space** spanned by **three orthogonal axes**: **Reference**, **Stratification**, and **Expression**.
 
-* **Axis X — Reference (`Form` vs. `Meaning`):** Separates pure symbolic structure (**Form**) from mathematical truth and denotation (**Meaning**). *(Renamed from "Meaning" to eliminate the ambiguity between the axis name and its semantic pole.)*
-* **Axis Y — Stratification (`Object-Level` vs. `Meta-Level`):** Generalizes Statics vs. Dynamics to its highest structural abstraction—separating passive representations inside a system (**Object-Level**) from the external rules, interpreters, and judgments that inspect, evaluate, or transform them (**Meta-Level**).
-* **Axis Z — Expression (`Expressive Power`):** Scales the structural and computational richness of the system from Level 0 to Level 9.
-
----
-
 ### 1.1 Core Foundations: Standalone Definitions
 
 Before assembling the 3D space, we define each fundamental concept independently—separating the poles of each axis, the components that generate Expressive Power, and the relational alignment checks (**Soundness** and **Completeness**).
 
-#### 1. Form (Syntax) — *Pole 1 of the Reference Axis*
+#### 1. Form (Syntax) — *Negative Pole of the Reference Axis*
 * **Definition:** Pure structural representation—symbols, characters, abstract syntax trees (ASTs), grammatical rules, and mechanical rewrite steps ($\vdash$).
-* **Key Characteristic:** Form is completely blind to truth or real-world reference. It operates strictly by inspecting and rearranging symbol shapes according to deterministic rules, just like gears moving inside a mechanical calculator or a compiler checking AST structure.
+* **Key Characteristic:** Form is completely blind to truth or real-world denotation. It operates strictly by inspecting and rearranging symbol shapes according to deterministic rules, just like gears moving inside a mechanical calculator or a compiler checking AST structure.
 
-#### 2. Meaning (Semantics) — *Pole 2 of the Reference Axis*
-* **Definition:** Mathematical truth, reference, denotation, and interpretation inside an underlying world or model ($\models$)—such as finite state sets ($Q$), boolean truth tables, the natural numbers ($\mathbb{N}$), or topological spaces.
+#### 2. Meaning (Semantics) — *Positive Pole of the Reference Axis*
+* **Definition:** Mathematical truth, denotation, and interpretation inside an underlying world or model ($\models$)—such as finite state sets ($Q$), boolean truth tables, the natural numbers ($\mathbb{N}$), or topological spaces.
 * **Key Characteristic:** Meaning exists independently of symbols. Whether $2 + 2 = 4$ holds in $\mathbb{N}$ is an objective property of the mathematical structure, regardless of what notation or language we invent to describe it.
 
-#### 3. Object-Level (The System Under Study) — *Pole 1 of the Stratification Axis*
-* **Definition:** Anything residing *inside* the system as passive, inert subject matter at rest ($t = 0$)—data structures, stored state configurations ($q_0$), syntactic formulas ($A \to B$), type signatures, and domain elements ($x \in D$).
-* **Key Characteristic:** Object-level entities have **zero self-executing agency** (generalizing **Statics**). An object-level formula or state cannot execute itself, fire an inference rule, or transition to a new state on its own; to a meta-level observer, it is pure data.
-* **Note on Reification:** Higher-order languages can *reify* meta-level operations (like functions or proofs) into first-class object-level values, yet while sitting in memory as values, they remain object-level data until an evaluator acts upon them.
+#### 3. Object-Level (Passive Data & Domain Entities) — *Negative Pole of the Stratification Axis*
+* **Definition:** What exists *inside* the system being studied at $t = 0$—inert expressions, stored values, type signatures, unexecuted propositions, and the domain objects themselves.
+* **Key Characteristic:** The Object-Level has zero agency over itself. An object-level formula or state cannot inspect its own structure, fire an inference rule, or advance to a new configuration on its own. (In runtime systems, this manifests as **Statics**.)
 
-#### 4. Meta-Level (The Governing Engine) — *Pole 2 of the Stratification Axis*
-* **Definition:** The external language, engine, or vantage point operating *above* the object level ($t_0 \to t_1 \to t_2$)—transition functions ($\delta$), inference rules (Modus Ponens), derivability judgments ($\vdash$), evaluation mechanics ($\beta$-reduction), and satisfaction relations ($\models$).
-* **Key Characteristic:** The meta-level is the **engine of causality and judgment** (generalizing **Dynamics**). It inspects object-level representations from the outside, verifies their well-formedness, evaluates their truth in a model, or consumes an existing object-level state to materialize a new state.
+#### 4. Meta-Level (Rules, Evaluators & Observation) — *Positive Pole of the Stratification Axis*
+* **Definition:** The external machinery *outside* and *above* the object language that inspects, judges, transforms, and evaluates object-level entities across steps ($t_0 \to t_1 \to t_2$)—such as transition functions ($\delta$), inference rules ($\vdash$), evaluators ($\beta$-reduction), and truth satisfaction ($\models$).
+* **Key Characteristic:** The Meta-Level is the engine of causality and judgment. Every state transition or proof step requires a pre-existing object-level state to act upon, and a meta-level rule to drive the change. (In runtime systems, this manifests as **Dynamics**.)
 
 #### 5. The Components of Expression (Expressive Power) — *The Z-Axis*
 * **Definition:** Expressive Power (the Z-axis) is not a standalone primitive; it is a composite dimension generated by jointly scaling two underlying components:
-  1. **Meta-Level Capacity (Stratification Upgrade):** Expanding the power of the governing engine and its ability to internalize operations—moving from external finite-state lookups ($\delta$) to internalized arrows ($A \to B$), $\beta$-reduction, quantifier instantiation, and unbounded recursion (`fix`).
-  2. **Referential Scope (Reference Upgrade):** Expanding the richness of the mathematical worlds and structures the language can denote—moving from finite state sets ($Q$) to infinite natural numbers ($\mathbb{N}$), topological spaces, and partial computable domains.
+  1. **Meta-Level Causal Capacity:** Expanding the power of the transition and reflection engine—moving from simple finite-state lookups ($\delta$) to higher-order substitution ($\beta$-reduction), reification (lifting meta-rules into object-level values), quantifier instantiation, and unbounded recursion (`fix`).
+  2. **Semantic Scope (Reference Breadth):** Expanding the richness of the mathematical worlds the system can characterize—moving from finite state sets ($Q$) to infinite natural numbers ($\mathbb{N}$), topological spaces, and partial computable domains.
 * **Key Trade-Off:** Increasing either component allows the language to describe richer phenomena, but directly sacrifices automated **Decidability**.
 
 #### 6. Soundness (Requires Both Form and Meaning)
@@ -51,7 +44,7 @@ Before assembling the 3D space, we define each fundamental concept independently
 
 ### 1.2 Assembling the 3D Conceptual Space
 
-All three orthogonal axes intersect at a single origin (`+`, representing **Level 0: Passive Object-Level State at $t = 0$**):
+All three orthogonal axes intersect at a single origin (`+`, representing **Level 0: Object-Level State Ontology at $t = 0$**):
 
 ```text
                            Z-AXIS: EXPRESSION
@@ -59,9 +52,9 @@ All three orthogonal axes intersect at a single origin (`+`, representing **Leve
                        Level 9 (Turing-Complete)
                                   ▲
                                   │
-                                  │     Y-AXIS: STRATIFICATION
+                                  │     Y-AXIS: STRATIFICATION (Object-Level)
                                   │    /  (Object-Level × Meaning)
-                                  │   /   Mathematical Ontology
+                                  │   /   Mathematical Domains & Values
                                   │  /
   X-AXIS: REFERENCE               │ /                      X-AXIS: REFERENCE
   FORM (Syntax)  ◄────────────────+────────────────►  MEANING (Semantics)
@@ -70,45 +63,45 @@ All three orthogonal axes intersect at a single origin (`+`, representing **Leve
      (Meta-Level × Form)       /  │
      Proof Rules (|-)         /   │
                              ▼    │
-            Y-AXIS: STRATIFICATION▼
-            (Meta-Level)     Level 0 (Origin)
+          Y-AXIS: STRATIFICATION  ▼
+          (Meta-Level)       Level 0 (Origin)
 ```
 
 Slicing this 3D space horizontally at any fixed **Expression** level produces a **2D Coordinate Plane** spanned by **Reference (X)** and **Stratification (Y)**:
 
 | Stratification / Reference | Form (Syntax) | Meaning (Semantics) |
 | :--- | :--- | :--- |
-| **Object-Level** *(Passive Subject / Statics)* | **Object-Level Syntax**<br>*(Inert symbols, ASTs, formulas $A \to B$, type signatures at rest)* | **Object-Level Ontology**<br>*(Domain elements, state sets $Q$, $\mathbb{N}$, topological open sets)* |
-| **Meta-Level** *(Governing Engine / Dynamics)* | **Meta-Level Proof & Rewriting ($\vdash$)**<br>*(Inference rules, Modus Ponens, $\beta$-reduction, type checkers)* | **Meta-Level Evaluation & Entailment ($\models$)**<br>*(State transitions $\delta$, truth evaluators, model satisfaction)* |
+| **Object-Level** *(Passive Data)* | **Object-Level Syntax & Types**<br>*(ASTs, formulas, type signatures, expressions at rest)* | **Object-Level Domain & Values**<br>*(State sets $Q$, $\mathbb{N}$, topological open sets, runtime values)* |
+| **Meta-Level** *(Rules & Evaluation)* | **Meta-Level Proof Theory & Rewriting ($\vdash$)**<br>*(Inference rules, $\beta$-reduction, type checkers, compilers)* | **Meta-Level Evaluation & Entailment ($\models$)**<br>*(State transitions $\delta$, truth satisfaction, interpreters)* |
 
 ---
 
-### 1.3 Lewis Carroll's Tortoise Allegory: Object-Level Regress vs. Meta-Level Action
+### 1.3 Lewis Carroll's Tortoise Allegory: Stratification & Infinite Regress
 
-In his 1895 dialogue *"What the Tortoise Said to Achilles,"* Lewis Carroll illustrates why **Meta-Level action** cannot be collapsed into **Object-Level data**.
+In his 1895 dialogue *"What the Tortoise Said to Achilles,"* Lewis Carroll illustrates why the **Meta-Level** (inference rules and causal transitions) cannot be collapsed into the **Object-Level** (passive formulas sitting in a notebook).
 
 #### The Setup: Object-Level State $S_0 = \{A, B\}$ (Where $Z$ Is Missing)
-Achilles and the Tortoise examine a notebook containing two accepted premises, followed by a conclusion (`Therefore, Z`) that has **not yet been materialized** into the notebook's verified facts:
+Achilles and the Tortoise examine a notebook containing two accepted object-level premises, followed by a conclusion (`Therefore, Z`) that has **not yet been materialized** into the notebook's verified facts:
 * **Premise A:** Things that are equal to the same are equal to each other.
 * **Premise B:** The two sides of this Triangle are things that are equal to the same.
 * **Therefore (Conclusion Z):** The two sides of this Triangle are equal to each other.
 
-**What Achilles is asking:** Achilles wants the Tortoise to step up to the **Meta-Level** and execute a causal transition (`step({ A, B }) -> { A, B, Z }`)—applying **Modus Ponens** to materialize **Z** as a brand-new, standalone verified object in the state.
+**What Achilles is asking:** Achilles wants the Tortoise to execute a **meta-level transition** (`step({ A, B }) -> { A, B, Z }`)—applying **Modus Ponens** (Meta-Level $\times$ Form) to materialize **Z** as a brand-new, standalone verified object in the state.
 
 #### The Tortoise's Delay Tactic & Infinite Regress
 The Tortoise accepts **A** and **B** as object-level facts, yet refuses to execute the meta-level rule to materialize **Z**:
-1. **Appending Premise C (Staying at the Object-Level):** The Tortoise offers to write down a third conditional rule as inert text inside the notebook:
+1. **Appending Premise C (Object-Level Reification):** Instead of running Modus Ponens, the Tortoise offers to write down a third conditional rule as passive object-level text inside the notebook:
    * **Premise C:** *"If A and B are true, then Z must be true"* — written formally as $(A \land B) \to Z$.
-2. **State $S_1 = \{A, B, C\}$:** Notice that **Z is still missing** as a standalone fact. Premise C is merely an **object-level material implication** ($\to$) sitting in **Object-Level $\times$ Form**—an unevaluated thunk that still requires a **meta-level** rule (Modus Ponens) to fire.
-3. **Infinite Regress ($C, D, E, \dots$):** Each time Achilles demands **Z**, the Tortoise appends another object-level formula (**Premise D:** $((A \land B \land C) \to Z)$, **Premise E**, ad infinitum), expanding object-level data forever while refusing to run the meta-level engine.
+2. **State $S_1 = \{A, B, C\}$:** Notice that **Z is still missing** as a standalone fact. Premise C is merely a passive **material implication** ($\to$) sitting in **Object-Level $\times$ Form**—an unevaluated thunk that still requires a **meta-level** rule (**Modus Ponens**) to fire.
+3. **Infinite Regress ($C, D, E, \dots$):** Each time Achilles demands **Z**, the Tortoise appends another object-level conditional rule (**Premise D:** $((A \land B \land C) \to Z)$, **Premise E**, ad infinitum), expanding object-level data forever while refusing to step up to the meta-level engine.
 
 #### What This Introduces: Tautologies & Context-Free Truth
-* **Tautologies:** Every conditional rule the Tortoise appends—such as $(A \land (A \to Z)) \to Z$—is a **tautology**: an object-level syntactic formula that evaluates to `true` under every possible meta-level truth assignment.
-* **Context-Free Truth (Syntactic Validity):** Why is Premise C guaranteed to hold without inspecting Euclidean geometry? Because its truth depends **purely on its grammatical shape**, not on the real-world meaning of triangles or equality. Whether $A$ and $Z$ talk about geometry, compilers, or fictional creatures, $((A \land B) \to Z)$ remains valid purely by structural form.
+* **Tautologies:** Every conditional rule the Tortoise appends—such as $(A \land (A \to Z)) \to Z$—is a **tautology**: an object-level syntactic formula that evaluates to `true` under every possible truth assignment.
+* **Context-Free Truth (Syntactic Validity):** Why is Premise C guaranteed to hold without inspecting Euclidean geometry? Because its truth depends **purely on its grammatical shape**, not on the real-world denotation of triangles or equality. Whether $A$ and $Z$ talk about geometry, compilers, or fictional creatures, $((A \land B) \to Z)$ remains valid purely by structural form.
 
 ```typescript
 // ============================================================================
-// PART 1.3 CODE: Object-Level Regress vs. Meta-Level Transition Execution
+// PART 1.3 CODE: The Tortoise's Infinite Regress vs. Achilles' Meta-Level Step
 // ============================================================================
 
 type Fact = string;
@@ -119,15 +112,15 @@ interface NotebookState {
   readonly unevaluatedRules: readonly ThunkRule[];
 }
 
-// Initial Object-Level state S_0 = { A, B } — "Z" is NOT in facts yet.
+// Initial Object-Level state S_0 = { A, B } — notice that "Z" is NOT in facts yet.
 const initialState: NotebookState = {
   facts: new Set(["A", "B"]),
   unevaluatedRules: [],
 };
 
 // ❌ THE TORTOISE (Stuck in Object-Level × Form):
-// Appends Premise C, D, E... as passive object-level formulas (thunks)
-// without ever invoking the meta-level engine to materialize "Z".
+// Appends Premise C, D, E... as passive object-level implications (thunks)
+// without ever invoking a meta-level rule to materialize "Z" into `facts`.
 function tortoiseAppendRule(state: NotebookState): NotebookState {
   const premiseC: ThunkRule = () => {
     if (state.facts.has("A") && state.facts.has("B")) return "Z";
@@ -145,7 +138,7 @@ function tortoiseAppendRule(state: NotebookState): NotebookState {
 function achillesExecuteStep(state: NotebookState): NotebookState {
   if (state.facts.has("A") && state.facts.has("B") && !state.facts.has("Z")) {
     const nextFacts = new Set(state.facts);
-    nextFacts.add("Z"); // Materializes Z as a first-class object-level fact
+    nextFacts.add("Z"); // Materializes Z as a first-class object-level entity
     return {
       facts: nextFacts,
       unevaluatedRules: state.unevaluatedRules,
@@ -159,31 +152,31 @@ function achillesExecuteStep(state: NotebookState): NotebookState {
 
 ### 1.4 Five Distinct Concepts Plotted on the 2D Plane (Reference × Stratification)
 
-The Tortoise paradox sharpens the distinction between five closely related concepts by placing each in its exact position on the **Reference $\times$ Stratification** plane:
+The Tortoise paradox sharpens the distinction between closely related concepts by placing each in its exact quadrant or bridge on the **Reference $\times$ Stratification** plane:
 
 | Concept | Notation | 2D Plane Coordinates | Role & Behavior |
 | :--- | :--- | :--- | :--- |
-| **Material Implication** | $A \to B$ | **Object-Level $\times$ Form** *(Inert Syntax)* | An object-level connective or boolean truth-table operator (`!A \|\| B`). Like Premise C in the Tortoise's notebook, it is passive data inside the language that cannot produce $B$ on its own. |
-| **Logical Implication (Derivability)** | $A \vdash B$ | **Meta-Level $\times$ Form** *(Syntactic Judgment)* | A meta-level assertion about the object language stating that a mechanical proof engine can derive $B$ from $A$ via inference rules. |
-| **Semantic Entailment** | $A \models B$ | **Meta-Level $\times$ Meaning** *(Model-Theoretic Judgment)* | A meta-level semantic guarantee stating that in **every mathematical world** where $A$ holds true, $B$ is forced to be true as well. |
-| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Object-Level $\to$ Meta-Level** *(Directed Elimination)* | The one-way meta-level operational rule that consumes an object-level Material Implication ($A \to B$) and premise ($A$) to materialize $B$. Cannot run backward. |
-| **Algebraic Replacement** | $X = Y$ | **Meta-Level Bidirectional Rewrite** *(Equational Substitution)* | An undirected, context-free meta-level substitution rule ($\leftrightarrow$). Equals can replace equals symmetrically inside any nested object-level sub-expression. |
+| **Material Implication** | $A \to B$ | **Object-Level $\times$ Form** *(Object-Language Connective)* | A passive formula or boolean operator (`!A \|\| B`). Like Premise C in the Tortoise's notebook, it is inert object-level syntax that cannot produce $B$ on its own. |
+| **Logical Implication** | $A \vdash B$ | **Meta-Level $\times$ Form** *(Meta-Language Turnstile)* | A meta-level syntactic judgment asserting that a mechanical proof engine can derive $B$ from $A$ via inference rules. |
+| **Semantic Entailment** | $A \models B$ | **Meta-Level $\times$ Meaning** *(Model-Theoretic Turnstile)* | A meta-level semantic guarantee asserting that in **every mathematical world** where $A$ holds true, $B$ is forced to be true as well. |
+| **Modus Ponens** | $A, A \to B \vdash B$ | **Bridge: Object-Level $\to$ Meta-Level** *(Directed Elimination)* | The one-way operational rule that lets a meta-level proof ($\vdash$) consume an object-level Material Implication ($\to$) to materialize $B$. Cannot run backward. |
+| **Algebraic Replacement** | $X = Y$ | **Meta-Level Bidirectional Rewrite** *(Equational Substitution)* | An undirected, context-free substitution rule ($\leftrightarrow$). Unlike Modus Ponens, equals can replace equals symmetrically inside any nested object-level expression. |
 
 ---
 
 ### 1.5 TypeScript Demonstration: Form ($\vdash$) vs. Meaning ($\models$)
 
-To see how the two poles of the **Reference** axis operate independently at the **Meta-Level**—and how **Soundness** and **Completeness** verify their alignment—we build two separate meta-level engines in TypeScript inspecting object-level formulas (`Prop`):
+To see how **Form** and **Meaning** operate independently as two **Meta-Level** engines inspecting **Object-Level** ASTs—and how **Soundness** and **Completeness** verify their alignment—we build two separate engines in TypeScript for pure implicational logic ($P \to Q$):
 
-1. **The Meaning Engine (`semanticallyValid` / $\models$):** Evaluates object-level formulas across all possible boolean worlds without knowing anything about axioms or proofs.
-2. **The Form Engine (`verifyProof` / $\vdash$):** Shuffles object-level abstract syntax trees using only `axiomK`, `axiomS`, and `modusPonens` without knowing what `true` or `false` mean.
+1. **The Meaning Engine (`semanticallyValid` / $\models$):** Evaluates truth tables across all possible boolean worlds without knowing anything about axioms or proofs.
+2. **The Form Engine (`verifyProof` / $\vdash$):** Shuffles abstract syntax trees using only `axiomK`, `axiomS`, and `modusPonens` without knowing what `true` or `false` mean.
 
 ```typescript
 // ============================================================================
 // PART 1.5 CODE: Form (|-) vs. Meaning (|=) & Soundness/Completeness Check
 // ============================================================================
 
-// OBJECT-LEVEL DATA: Passive Abstract Syntax Tree (Form × Object-Level)
+// OBJECT-LEVEL SYNTAX: Inert AST nodes representing formulas
 type Prop =
   | { readonly kind: "Var"; readonly name: string }
   | { readonly kind: "Imp"; readonly from: Prop; readonly to: Prop };
@@ -202,7 +195,7 @@ function propEquals(a: Prop, b: Prop): boolean {
 
 // ----------------------------------------------------------------------------
 // 1. META-LEVEL MEANING ENGINE (Semantics: |=)
-// Inspects object-level `Prop` trees and evaluates truth in all boolean worlds.
+// Evaluates whether an object-level formula holds in ALL boolean worlds.
 // ----------------------------------------------------------------------------
 function collectVars(p: Prop, acc = new Set<string>()): Set<string> {
   if (p.kind === "Var") acc.add(p.name);
@@ -257,7 +250,7 @@ function verifyProof(steps: readonly ProofStep[]): Prop[] {
         )
       );
     } else if (step.rule === "ModusPonens") {
-      // Meta-level bridge: given object-level X and (X -> Y), materialize Y
+      // Directed bridge: given X and (X -> Y), materialize Y
       const x = derived[step.premiseIdx];
       const imp = derived[step.impIdx];
       if (!x || !imp || imp.kind !== "Imp" || !propEquals(x, imp.from)) {
@@ -289,7 +282,7 @@ const identityProof: ProofStep[] = [
 const theorems = verifyProof(identityProof);
 const provenFormula = theorems[theorems.length - 1]; // |- (P -> P)
 
-// Soundness Check: Meta-Level Form proved `P -> P`, Meta-Level Meaning confirms `|= (P -> P)`
+// Soundness Check: Meta-Level Form proved `P -> P`, and Meta-Level Meaning confirms `|= (P -> P)`
 const isSound = semanticallyValid(provenFormula); // true
 ```
 
@@ -297,13 +290,13 @@ const isSound = semanticallyValid(provenFormula); // true
 
 ## Part 2: Climbing the Expression Axis (Levels 0–9)
 
-Now we climb the **Z-Axis (Expression)** one rung at a time. Each level upgrades **Meta-Level Capacity (Stratification)** and/or **Referential Scope (Reference)**, unlocking new concepts while trading away automated decidability.
+Now we climb the **Z-Axis (Expression)** one rung at a time. Each level upgrades **Meta-Level Causal Capacity** (often by reifying meta-level rules down into the object language) and/or **Semantic Scope (Reference)**, unlocking new concepts while trading away automated decidability.
 
 ---
 
-### Level 0: Pure Object-Level State Ontology (Inert Data at $t = 0$)
+### Level 0: Pure Object-Level State Ontology (Statics at $t = 0$)
 
-* **Why This Is the True Origin:** Before any meta-level rule can execute, an **initial object-level state ($q_0$)** must exist in memory. At $t = 0$, the universe is strictly **Object-Level**: a well-defined space of passive configurations with zero meta-level transitions.
+* **Why This Is the True Origin:** Before any meta-level rule can execute, an **initial object-level state ($q_0$)** must exist in memory. At $t = 0$, the universe is strictly **Object-Level**: a well-defined space of valid configurations with zero meta-level transitions.
 * **Syntactic Axioms (Form):** Set membership ($s \in Q$), initial state designation ($q_0 \in Q$), and structural identity ($s = s$).
 * **Semantic World (Meaning):** A discrete, finite set of states $Q$ (an exact universe where illegal combinations are unrepresentable).
 * **Stratification Shift (Object-Level $\to$ Meta-Level):** Pure **Object-Level** ($t = 0$ frozen snapshot; zero Meta-Level dynamics).
@@ -329,25 +322,25 @@ type FetchState =
   | { readonly status: "success"; readonly data: string }
   | { readonly status: "error"; readonly error: string };
 
-// Initial object-level state q_0 ∈ Q exists before any meta-level transition runs
+// Initial object-level state q_0 ∈ Q exists before any meta-level event arrives
 const q0: FetchState = { status: "idle" };
 ```
 
 ---
 
-### Level 1: Hardcoded Meta-Level Transitions (DFAs & Term Rewriting)
+### Level 1: Strict Meta-Level Transition Systems (DFAs & Term Rewriting)
 
-* **What Changes:** We introduce an external **Meta-Level engine** ($\delta: Q \times \Sigma \to Q$) or bidirectional **algebraic replacement** ($X = Y$) sitting strictly *above* the object-level data to drive state transitions.
+* **What Changes:** We introduce a **Meta-Level** engine *outside* the object-level state space via a hardcoded transition function ($\delta: Q \times \Sigma \to Q$) or bidirectional **algebraic replacement** ($X = Y$). The object-level data cannot contain or modify these rules.
 * **Syntactic Axioms (Form):**
-  * **Meta-Level State Transition:** $s_1 \xrightarrow{\sigma} s_2$ (applied via `switch (state)` so current object-level state dictates how incoming signals are interpreted).
+  * **Directed State Transition:** $s_1 \xrightarrow{\sigma} s_2$ (applied via `switch (state)` so current object-level state dictates how incoming signals are interpreted by the meta-level machine).
   * **Bidirectional Algebraic Replacement:** $X = Y$ (replacing equals with equals anywhere in an object-level AST).
 * **Semantic World (Meaning):** Deterministic Finite Automata (DFAs) and regular languages (Type-3 in the Chomsky Hierarchy).
-* **Stratification Shift:** Strict separation between **Object-Level data** (`FetchState`, `Expr`) and **Meta-Level transition rules** (`step`, `simplifyZero`). Transition functions cannot be stored inside the state itself.
+* **Stratification Shift:** Introduces an **external Meta-Level** driving ordered steps ($t_0 \to t_1 \to t_2$), strictly separated from passive object-level data.
 * **Decidability:** **Decidable in Linear Time ($O(n)$)** for DFAs; **Undecidable** for unrestricted string rewriting (Post's Word Problem).
 
 ```typescript
 // ============================================================================
-// LEVEL 1: External Meta-Level Transition Engine (State-First Dispatch)
+// LEVEL 1: Strict Meta-Level Transition Engine (State-First Dispatch & Rewriting)
 // ============================================================================
 
 type FetchEvent =
@@ -355,8 +348,8 @@ type FetchEvent =
   | { readonly type: "RESOLVE"; readonly data: string }
   | { readonly type: "REJECT"; readonly error: string };
 
-// Meta-level transition function δ(state, input) -> nextState
-// Lives outside `FetchState`; `FetchState` cannot hold `step` inside itself.
+// Meta-Level transition function δ(state, input) -> nextState
+// Lives strictly above the object-level FetchState data.
 function step(state: FetchState, event: FetchEvent): FetchState {
   switch (state.status) {
     case "idle":
@@ -371,7 +364,7 @@ function step(state: FetchState, event: FetchEvent): FetchState {
   }
 }
 
-// Meta-level Bidirectional Algebraic Replacement (X = Y) over Object-Level ASTs
+// Meta-Level Bidirectional Algebraic Replacement (X = Y): rewrites object-level ASTs
 type Expr =
   | { readonly kind: "Num"; readonly val: number }
   | { readonly kind: "Var"; readonly name: string }
@@ -390,20 +383,20 @@ function simplifyZero(expr: Expr): Expr {
 
 ---
 
-### Level 2: Reified Arrows & Pure Implicational Logic (Simply Typed $\lambda$-Calculus & SKI)
+### Level 2: Pure Implicational Logic (Simply Typed $\lambda$-Calculus & SKI Combinators)
 
-* **What Changes:** **Reification (Internalization).** Via the **Deduction Theorem** ($A \vdash B \iff \vdash A \to B$), meta-level transitions ($\vdash$) are reified into first-class **object-level values** ($A \to B$) inside the language.
+* **What Changes:** **Reification of Transitions.** Via the **Deduction Theorem** ($A \vdash B \iff \vdash A \to B$), meta-level entailments ($\vdash$) are reflected down into first-class **object-level values** ($A \to B$) inside the language.
 * **Syntactic Axioms (Form):**
   * **K (Weakening):** $A \to (B \to A)$
   * **S (Distribution):** $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$
-  * **Meta-Level $\beta$-Reduction / Modus Ponens:** $((\lambda x.\, e)\, a) \longrightarrow_{\beta} e[x := a]$
-* **Semantic World (Meaning):** Cartesian Closed Categories (CCCs) and pure function spaces over sets.
-* **Stratification Shift:** Functions become first-class object-level values that can be passed as arguments and returned as outputs, while $\beta$-reduction remains the meta-level evaluation engine executing them.
+  * **Modus Ponens / $\beta$-Reduction:** $((\lambda x.\, e)\, a) \longrightarrow_{\beta} e[x := a]$
+* **Semantic World (Meaning):** Cartesian Closed Categories (CCCs) and pure functions over sets.
+* **Stratification Shift:** Blurs the boundary between data and rules—functions become object-level values that can be passed to and returned from other functions (higher-order composition and currying).
 * **Decidability:** **Decidable** (Type checking is linear; inhabitedness/provability is PSPACE-complete).
 
 ```typescript
 // ============================================================================
-// LEVEL 2: Reified Arrows & Pure Implicational Logic (SKI & Currying)
+// LEVEL 2: Pure Implicational Logic (SKI Combinators & Currying)
 // ============================================================================
 
 // K Combinator: A -> (B -> A)
@@ -436,10 +429,10 @@ const uncurry =
 
 ### Level 3: Positive Horn Logic (Conjunction & Forward Chaining)
 
-* **What Changes:** Adds **Conjunction ($\land$)** so object-level rules can require multiple simultaneous premises to fire: $(A_1 \land A_2 \land \dots \land A_k) \to B$.
+* **What Changes:** Adds **Conjunction ($\land$)** so rules can require multiple simultaneous object-level premises to fire: $(A_1 \land A_2 \land \dots \land A_k) \to B$.
 * **Syntactic Axioms (Form):** Conjunction Introduction ($A, B \vdash A \land B$) and Elimination ($A \land B \vdash A$, $A \land B \vdash B$).
 * **Semantic World (Meaning):** Least Herbrand Models (minimal fixed-point sets of reachable facts) and relational database tables.
-* **Stratification Shift:** A meta-level fixed-point engine repeatedly scans object-level Horn clauses and joins matching facts until closure is reached.
+* **Stratification Shift:** Multi-premise joins—a meta-level forward-chaining engine fires an object-level Horn clause only when *all* required preconditions exist in the fact base.
 * **Decidability:** **Decidable in Linear Time ($O(N)$)** for propositional Horn-SAT.
 
 ```typescript
@@ -447,13 +440,11 @@ const uncurry =
 // LEVEL 3: Positive Horn Logic (Linear-Time Forward Chaining Solver)
 // ============================================================================
 
-// Object-Level Rule Representation
 interface HornClause {
   readonly premises: readonly string[]; // Body: A_1 ∧ A_2 ∧ ... ∧ A_k
   readonly conclusion: string;          // Head: B
 }
 
-// Meta-Level Fixed-Point Inference Engine
 function solveHornSAT(
   initialFacts: readonly string[],
   rules: readonly HornClause[]
@@ -461,7 +452,7 @@ function solveHornSAT(
   const known = new Set<string>(initialFacts);
   let changed = true;
 
-  // Monotonic fixed-point loop: purely forward Modus Ponens (no contrapositive)
+  // Meta-level monotonic fixed-point loop: purely forward Modus Ponens
   while (changed) {
     changed = false;
     for (const rule of rules) {
@@ -479,13 +470,13 @@ function solveHornSAT(
 
 ### Level 4: Minimal & Intuitionistic Logic (Disjunction, Falsity & Constructive Witnesses)
 
-* **What Changes:** Adds **Disjunction ($\lor$)** (tagged unions) and **Absurdity ($\bot$ / `never`)**. Negation is defined constructively as an object-level function to absurdity: $\neg A \equiv (A \to \bot)$.
+* **What Changes:** Adds **Disjunction ($\lor$)** (tagged unions) and **Absurdity ($\bot$ / `never`)**. Negation is defined constructively as an object-level function $\neg A \equiv (A \to \bot)$.
 * **Syntactic Axioms (Form):**
   * **Disjunction Intro/Elim:** Case-splitting on tagged unions (`Either<A, B>`).
   * **Ex Falso Quodlibet:** $\bot \to A$ (from a contradiction, any type can be produced).
   * **Forward Contrapositive Only:** $(A \to B) \to (\neg B \to \neg A)$ holds via function composition; reverse contrapositive ($\neg\neg A \to A$) is **rejected**.
 * **Semantic World (Meaning):** **Topological Spaces (Open Sets)** and **Kripke Worlds** (monotonically growing states of knowledge where boundary points can remain undecided).
-* **Stratification Shift:** Eager object-level tagged-union branching (`Either`) vs. lazy contradiction closures (`A -> never`).
+* **Stratification Shift:** Eager object-level tagged-union branching (`Either`) vs. lazy refutation functions (`A -> never`).
 * **Decidability:** **Decidable (PSPACE-complete)** for propositional intuitionistic logic.
 
 ```typescript
@@ -528,13 +519,13 @@ const nandToReverseImp =
 
 ### Level 5: Classical Propositional Logic (2-SAT $\to$ Full SAT)
 
-* **What Changes:** Injects the **Law of Excluded Middle ($A \lor \neg A$)** and **Double Negation Elimination ($\neg\neg A \to A$)**, collapsing semantic truth into two discrete values (`true` / `false`).
+* **What Changes:** Injects the **Law of Excluded Middle ($A \lor \neg A$)** and **Double Negation Elimination ($\neg\neg A \to A$)**, collapsing truth into two discrete values (`true` / `false`).
 * **Syntactic Axioms (Form):**
   * **LEM:** $A \lor \neg A$
   * **Double Negation Elimination:** $\neg\neg A \to A$ (unlocks full De Morgan's Laws and symmetric contrapositives).
   * **Resolution:** $(A \lor B) \land (\neg B \lor C) \vdash (A \lor C)$.
 * **Semantic World (Meaning):** Two-element **Boolean Algebra ($\{0, 1\}$)** and finite truth tables.
-* **Stratification Shift:** Meta-level solvers can now propagate constraints bidirectionally across object-level clauses (setting `a = true` forces `b = false`, and setting `b = true` forces `a = false`).
+* **Stratification Shift:** Bidirectional constraint propagation in the meta-level solver (setting `a = true` forces `b = false`, and setting `b = true` forces `a = false`).
 * **Decidability:** **Decidable in Linear Time ($O(V + E)$)** for **2-SAT** (Krom fragment); **Decidable, NP-Complete** for **3-SAT / Full SAT**.
 
 ```typescript
@@ -629,7 +620,7 @@ class TwoSATSolver {
   * **Congruence:** $x = y \to f(x) = f(y)$
   * **Linear Addition / Difference Constraints:** $x + 0 = x$, $x - y \le c$.
 * **Semantic World (Meaning):** Unbounded integers ($\mathbb{Z}, +$) and algebraic term algebras without multiplication.
-* **Stratification Shift:** Specialized meta-level theory solvers (Union-Find congruence closure and shortest-path negative-cycle detection) inspect structured object-level algebraic terms.
+* **Stratification Shift:** Domain-specialized meta-level theory solvers (Union-Find congruence closure and shortest-path negative-cycle detection).
 * **Decidability:** **Decidable** (Polynomial for Difference Logic via Bellman-Ford; double-exponential worst-case for full Presburger Arithmetic).
 
 ```typescript
@@ -637,14 +628,12 @@ class TwoSATSolver {
 // LEVEL 6: Decidable SMT Theory (Difference Logic: x - y <= c via Bellman-Ford)
 // ============================================================================
 
-// Object-Level Algebraic Constraint
 interface DiffConstraint {
   readonly x: number; // Variable index x
   readonly y: number; // Variable index y
   readonly c: number; // Constraint: x - y <= c
 }
 
-// Meta-Level Theory Solver
 function solveDifferenceLogic(
   numVars: number,
   constraints: readonly DiffConstraint[]
@@ -672,12 +661,12 @@ function solveDifferenceLogic(
 
 ### Level 7: First-Order Predicate Logic (FOL)
 
-* **What Changes:** Adds **Universal ($\forall$) and Existential ($\exists$) Quantifiers** ranging over individual objects in an infinite domain.
+* **What Changes:** Adds **Universal ($\forall$) and Existential ($\exists$) Quantifiers** ranging over individual object-level entities in an infinite domain.
 * **Syntactic Axioms (Form):**
   * **Universal Instantiation:** $(\forall x.\, P(x)) \to P(t)$
   * **Existential Generalization:** $P(t) \to (\exists x.\, P(x))$
-* **Semantic World (Meaning):** Tarskian first-order structures $\mathcal{M} = (D, I)$ consisting of an object-level domain set $D$ and a meta-level interpretation function $I$ mapping symbols to relations and functions.
-* **Stratification Shift:** Quantifiers range strictly over **object-level individuals** ($x \in D$), never over predicates or rules themselves (preserving a strict boundary between object-level terms and meta-level satisfaction).
+* **Semantic World (Meaning):** Tarskian first-order structures $\mathcal{M} = (D, I)$ consisting of a domain set $D$ and a meta-level interpretation function $I$ mapping symbols to relations and functions.
+* **Stratification Shift:** Term instantiation—the meta-level proof engine substitutes concrete object-level terms $t$ into quantified templates, potentially generating infinitely many ground instances.
 * **Decidability:** **Semi-Decidable** (Gödel's Completeness Theorem: halts if a statement is valid, but may search forever if invalid).
 
 ```typescript
@@ -685,7 +674,6 @@ function solveDifferenceLogic(
 // LEVEL 7: First-Order Logic (Finite Domain Tarskian Model Evaluator)
 // ============================================================================
 
-// Object-Level FOL Formula AST
 type FOLFormula<D> =
   | { readonly kind: "Pred"; readonly eval: (env: Record<string, D>) => boolean }
   | { readonly kind: "Not"; readonly body: FOLFormula<D> }
@@ -693,7 +681,7 @@ type FOLFormula<D> =
   | { readonly kind: "ForAll"; readonly varName: string; readonly body: FOLFormula<D> }
   | { readonly kind: "Exists"; readonly varName: string; readonly body: FOLFormula<D> };
 
-// Meta-Level Tarskian Satisfaction Engine (M |= phi)
+// Meta-Level Tarskian satisfaction evaluator (M |= formula)
 function evalFOL<D>(
   formula: FOLFormula<D>,
   domain: readonly D[],
@@ -722,13 +710,13 @@ function evalFOL<D>(
 
 ### Level 8: Peano Arithmetic, Higher-Order Logic & Dependent Type Theory
 
-* **What Changes:** Adds **Multiplication ($x \cdot y$)**, **Mathematical Induction**, and **Dependent Types ($\Pi$ and $\Sigma$)** where types can depend on object-level runtime values—and where arithmetic can **Gödel-number (arithmetize)** its own meta-level syntax and proofs inside the object level.
+* **What Changes:** Adds **Multiplication ($x \cdot y$)**, **Mathematical Induction**, and **Dependent Types ($\Pi$ and $\Sigma$)** where type-level specifications depend directly on object-level runtime values. Multiplication unlocks **Gödel Numbering**, allowing the object language to encode its own meta-level syntax and provability predicates.
 * **Syntactic Axioms (Form):**
   * **Multiplication:** $x \cdot 0 = 0$, $x \cdot S(y) = (x \cdot y) + x$
   * **Induction Schema:** $(P(0) \land \forall n.\, (P(n) \to P(n + 1))) \to \forall n.\, P(n)$
   * **Dependent Function Type ($\Pi$):** $(x : A) \to B(x)$ (generalizes $\forall$ and $\to$).
 * **Semantic World (Meaning):** The Standard Model of Arithmetic ($\mathbb{N}, +, \cdot$) and Homotopy / Martin-Löf Type Theory universes.
-* **Stratification Shift:** **Self-Reference via Encoding.** With both $+$ and $\cdot$, the object level ($\mathbb{N}$) becomes rich enough to encode meta-level formulas and proof trees as numbers (Gödel numbering), enabling diagonal self-reference ($G \leftrightarrow \neg\text{Prov}(\ulcorner G \urcorner)$).
+* **Stratification Shift:** Self-reflection via arithmetic encoding (Gödel numbering) and proof-carrying types—unifying value-level computation and type-level verification.
 * **Decidability:** **Undecidable & Incomplete** for Peano Arithmetic (Gödel's Incompleteness Theorem); **Type Checking is Decidable** while **Proof Search is Undecidable** in Dependent Type Theory (Lean / Coq / Agda).
 
 ```typescript
@@ -771,10 +759,10 @@ function appendVec<T, N, M>(xs: Vec<T, N>, ys: Vec<T, M>): Vec<T, Add<N, M>> {
 
 ### Level 9: Unrestricted Computation (Turing-Complete Languages)
 
-* **What Changes:** Drops termination/totality restrictions and adds the **Unrestricted Fixed-Point Combinator (`fix`)**, erasing the boundary between object-level code and meta-level execution rules.
+* **What Changes:** Drops termination/totality restrictions and adds the **Unrestricted Fixed-Point Combinator (`fix`)**, allowing arbitrary self-referential loops and partial functions. Complete **Meta-Circularity** is achieved: an object-level program can act as a full meta-level interpreter for itself (Universal Turing Machine / `eval`).
 * **Syntactic Axioms (Form):** Fixed-Point Combinator `fix : (A -> A) -> A` (or untyped self-application $\lambda x.\, x\, x$).
 * **Semantic World (Meaning):** Scott Domains (partially ordered domains with a bottom element $\bot$ representing non-termination) and Universal Turing Machines.
-* **Stratification Shift:** **Full Object/Meta Collapse (Universality).** Programs can treat arbitrary code/transition tables as object-level data on a tape, interpret or rewrite their own transition rules at runtime, or loop forever without halting.
+* **Stratification Shift:** Complete collapse of the Object/Meta barrier—code is data, data is code, and programs can simulate or modify arbitrary transition systems indefinitely.
 * **Decidability:** **Undecidable for All Non-Trivial Semantic Properties** (Turing's Halting Problem and Rice's Theorem).
 
 ```typescript
@@ -799,7 +787,7 @@ function unsoundProofOfFalse(): never {
   return unsoundProofOfFalse(); // Compiles in TypeScript, runs forever (⊥)
 }
 
-// 3. Universal Turing Machine Simulator (Code and Data Unified on One Tape)
+// 3. Minimal Turing Machine Simulator (Meta-Level Interpreter over Object-Level Tape)
 type Direction = "L" | "R";
 interface TMTransition {
   readonly nextState: string;
@@ -842,21 +830,21 @@ function runTuringMachine(
 
 | Level | Required Axioms & Rules (Form) | Axiom Delta (What Changes) | Semantic World (Meaning) | Stratification Shift (Object $\to$ Meta) | Concepts Unlocked | Decidability |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **0. Object-Level State Ontology** | $s \in Q$, $q_0 \in Q$, $s = s$ | *(Baseline: pure Object-Level at $t = 0$)* | Finite discrete state set $Q$ | Pure **Object-Level** (zero meta-level rules) | Illegal states unrepresentable, discriminated unions | **Trivial ($O(1)$)** |
-| **1. External Meta-Level Transitions** | Level 0 + $\delta: Q \times \Sigma \to Q$ or $X = Y$ | **+ External Meta-Rule $\delta$**<br>**+ Algebraic Replacement** | DFAs / Regular Languages (Type-3) | Strict separation: external **Meta-Level** drives object state | State machines, bidirectional AST rewriting | **Decidable ($O(n)$)** for DFAs; **Undecidable** for general rewriting |
-| **2. Reified Arrows (Implicational)** | Level 1 + `K`, `S`, $\beta$-reduction | **+ Reified Arrow ($A \to B$)**<br>**+ Deduction Theorem** | Cartesian Closed Categories (CCCs) | Meta-level transitions reified as object-level values | Lambdas, combinators, currying | **Decidable** (PSPACE-complete provability) |
-| **3. Positive Horn Logic** | Level 2 + Conjunction ($\land$) | **+ $\land$-Intro / Elim** | Least Herbrand Models & Relations | Meta-level fixed-point joins over object-level clauses | Datalog rules, Hindley-Milner inference | **Decidable ($O(N)$)** (Propositional Horn-SAT) |
-| **4. Intuitionistic Logic** | Level 3 + Disjunction ($\lor$), $\bot$ | **+ Tagged Unions ($\lor$)**<br>**+ $\neg A \equiv (A \to \bot)$**<br>**+ Ex Falso ($\bot \to A$)** | Topological Open Sets & Kripke Worlds | Eager object-level union tags vs. lazy contradiction closures | Constructive proofs, forward contrapositive | **Decidable (PSPACE-complete)** |
-| **5. Classical Propositional** | Level 4 + Classical Negation | **+ LEM ($A \lor \neg A$)**<br>**+ Double Negation ($\neg\neg A \to A$)** | 2-Element Boolean Algebra $\{0, 1\}$ | Bidirectional meta-level constraint propagation | Truth tables, symmetric contrapositives, NAND | **Decidable ($O(V+E)$)** for 2-SAT; **NP-Complete** for 3-SAT+ |
-| **6. Decidable SMT Theories** | Level 5 + Equality + Linear `+` | **+ Congruence ($x=y \to fx=fy$)**<br>**+ Linear Addition** *(no `*`)* | Unbounded Integers ($\mathbb{Z}, +$) & Term Algebras | Meta-level theory solvers over object-level algebraic terms | Array bounds checks, difference constraints | **Decidable** (Poly for diff-logic; 2-EXP for Presburger) |
-| **7. First-Order Logic (FOL)** | Level 5 + Congruence + $\forall, \exists$ | **+ Universal Instantiation**<br>**+ Existential Generalization** | Tarskian Structures $\mathcal{M} = (D, I)$ | Quantifiers bind object-level individuals only ($x \in D$) | Relational calculus, groups, rings, ontologies | **Semi-Decidable** (Complete; halts if valid) |
-| **8. Arithmetic & Dependent Types** | FOL / Level 4 + `*`, Induction, $\Pi/\Sigma$ | **+ Multiplication ($x \cdot y$)**<br>**+ Induction Schema**<br>**+ Dependent $\Pi/\Sigma$ Types** | Standard Model ($\mathbb{N}, +, \cdot$) & Type Universes | Object-level $\mathbb{N}$ encodes meta-level syntax (Gödel numbering) | Number theory, `Vec<T, N>`, verified compilers | **Undecidable & Incomplete** (Gödel); **Decidable Type-Check** |
-| **9. Unrestricted Computation** | Level 2 (untyped) + `fix` | **− Totality / Termination**<br>**+ Fixed-Point `fix`** | Scott Domains ($\bot$) & Universal TMs | Full object/meta collapse (programs rewrite/run programs) | General-purpose programming, interpreters, OS | **Undecidable** (Halting Problem & Rice's Theorem) |
+| **0. Passive State Ontology** | $s \in Q$, $q_0 \in Q$, $s = s$ | *(Baseline: pure Object-Level at $t = 0$)* | Finite discrete state set $Q$ | Pure **Object-Level** (zero meta-rules) | Illegal states unrepresentable, discriminated unions | **Trivial ($O(1)$)** |
+| **1. Strict Meta-Level Transitions** | Level 0 + $\delta: Q \times \Sigma \to Q$ or $X = Y$ | **+ External Transition $\delta$**<br>**+ Algebraic Replacement** | DFAs / Regular Languages (Type-3) | Introduces external **Meta-Level** ($t_0 \to t_1$) | State machines, bidirectional rewriting | **Decidable ($O(n)$)** for DFAs; **Undecidable** for general rewriting |
+| **2. Pure Implicational Logic** | Level 1 + `K`, `S`, $\beta$-reduction | **+ Reified Arrow ($\to$)**<br>**+ Deduction Theorem** | Cartesian Closed Categories (CCCs) | Meta-entailments reified into object-level values | Lambdas, combinators, currying | **Decidable** (PSPACE-complete provability) |
+| **3. Positive Horn Logic** | Level 2 + Conjunction ($\land$) | **+ $\land$-Intro / Elim** | Least Herbrand Models & Relations | Multi-premise joins (meta-level forward chaining) | Datalog rules, Hindley-Milner inference | **Decidable ($O(N)$)** (Propositional Horn-SAT) |
+| **4. Intuitionistic Logic** | Level 3 + Disjunction ($\lor$), $\bot$ | **+ Tagged Unions ($\lor$)**<br>**+ $\neg A \equiv (A \to \bot)$**<br>**+ Ex Falso ($ot \to A$)** | Topological Open Sets & Kripke Worlds | Eager union tags vs. lazy refutation functions | Constructive proofs, forward contrapositive | **Decidable (PSPACE-complete)** |
+| **5. Classical Propositional** | Level 4 + Classical Negation | **+ LEM ($A \lor \neg A$)**<br>**+ Double Negation ($\neg\neg A \to A$)** | 2-Element Boolean Algebra $\{0, 1\}$ | Bidirectional constraint propagation | Truth tables, symmetric contrapositives, NAND | **Decidable ($O(V+E)$)** for 2-SAT; **NP-Complete** for 3-SAT+ |
+| **6. Decidable SMT Theories** | Level 5 + Equality + Linear `+` | **+ Congruence ($x=y \to fx=fy$)**<br>**+ Linear Addition** *(no `*`)* | Unbounded Integers ($\mathbb{Z}, +$) & Term Algebras | Domain-specific meta-solvers (Union-Find, Bellman-Ford) | Array bounds checks, difference constraints | **Decidable** (Poly for diff-logic; 2-EXP for Presburger) |
+| **7. First-Order Logic (FOL)** | Level 5 + Congruence + $\forall, \exists$ | **+ Universal Instantiation**<br>**+ Existential Generalization** | Tarskian Structures $\mathcal{M} = (D, I)$ | Meta-level term instantiation over infinite domains | Relational calculus, groups, rings, ontologies | **Semi-Decidable** (Complete; halts if valid) |
+| **8. Arithmetic & Dependent Types** | FOL / Level 4 + `*`, Induction, $\Pi/\Sigma$ | **+ Multiplication ($x \cdot y$)**<br>**+ Induction Schema**<br>**+ Dependent $\Pi/\Sigma$ Types** | Standard Model ($\mathbb{N}, +, \cdot$) & Type Universes | Self-encoding via Gödel numbering & proof-carrying types | Number theory, `Vec<T, N>`, verified compilers | **Undecidable & Incomplete** (Gödel); **Decidable Type-Check** |
+| **9. Unrestricted Computation** | Level 2 (untyped) + `fix` | **− Totality / Termination**<br>**+ Fixed-Point `fix`** | Scott Domains ($\bot$) & Universal TMs | Complete Object/Meta collapse (`eval` / Universal TM) | General-purpose programming, interpreters, OS | **Undecidable** (Halting Problem & Rice's Theorem) |
 
 ---
 
 ## Part 4: Three Architectural Takeaways for Software Engineers
 
-1. **Respect the Object-Level vs. Meta-Level Boundary (Level 0 $\to$ Level 1):** Never tangle passive object-level state representations with meta-level transition rules, and never model mutually exclusive lifecycle phases with independent boolean flags. Define an exact discriminated union ($Q$) and an explicit state-first transition engine ($\delta$).
-2. **Pull Verification Down the Expression Axis:** Every time you replace an arbitrary `while` loop or dynamic string check with a finite state machine (Level 1), a Horn rule set (Level 3), or a linear arithmetic invariant (Level 6), you move your system out of **Rice's Theorem undecidability** and back into **automated, polynomial-time verification**.
-3. **Use Static Types as a Meta-Level Bridge Between Form and Meaning:** A strong type system acts as a lightweight meta-level proof checker ($\vdash$) sitting directly inside your compiler—verifying structural invariants in **Form** before your code ever executes in **Meaning**.
+1. **Respect the Object/Meta Boundary (Level 0 $\to$ Level 1):** Never tangle passive object-level state representations with meta-level transition rules, and never model mutually exclusive lifecycle phases with independent boolean flags. Define an exact discriminated union ($Q$) and an explicit state-first transition function ($\delta$).
+2. **Pull Verification Down the Expression Axis:** Every time you replace an arbitrary `while` loop or dynamic `eval` with a finite state machine (Level 1), a Horn rule set (Level 3), or a linear arithmetic invariant (Level 6), you move your system out of **Rice's Theorem undecidability** and back into **automated, polynomial-time verification**.
+3. **Use Static Types as a Meta-Level Proof Checker:** A strong type system acts as a lightweight meta-level proof engine ($\vdash$) sitting directly inside your compiler—catching contradictions in **Form** before your object-level code ever executes in **Meaning**.
