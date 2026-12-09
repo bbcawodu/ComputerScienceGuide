@@ -102,22 +102,27 @@ Every node group in the diagram above breaks an input topology into three struct
 ### Individual Breakdown of Order & Core Lever by Topology
 
 #### 1. Linear & Sequential
+*   **Problem-Statement Identification Signals:** Look for a single 1D sequence (array, string, linked list, stream) with phrases like *"contiguous subarray"*, *"substring"*, *"sorted"*, *"stream"*, or *"k consecutive"*; shuffling the input either breaks the problem's contiguity requirement or sorting it immediately exposes monotonic boundary inequalities.
 *   **Order — Strict 1D Index (`0 .. N-1`):** Every element has at most one immediate predecessor (`i - 1`) and one immediate successor (`i + 1`). You cannot branch into multiple paths; movement is restricted to advancing pointers forward or inward from the ends.
 *   **Core Lever — Monotonicity & Prefix Compression:** Because indices advance in one direction, either (a) adding/removing elements shifts a constraint monotonically so pointers never need to move backward, or (b) everything seen in prefix `0 .. i-1` can be compressed into a few scalar variables or a hash map.
 
 #### 2. Hierarchical & Tree
+*   **Problem-Statement Identification Signals:** Look for single-parent ownership, nested structures (*"root"*, *"leaf"*, *"ancestor/descendant"*, *"folder/org hierarchy"*, *"nested expression/JSON"*), or *"connected acyclic network with $N$ nodes and $N - 1$ edges"*; there is always a unique simple path between any two items and separate branches never merge back together.
 *   **Order — Acyclic Parent-Child Hierarchy:** There is a single designated root and a unique simple path between any two nodes. Because there are no cycles and no cross-edges between sibling branches, child subtrees never share nodes.
 *   **Core Lever — Subtree Independence:** A parent node's answer depends strictly on the summarized return values of its disjoint child subtrees. Once a subtree finishes computing its summary, you never need to re-inspect its internal nodes.
 
 #### 3. Relational & Graph
+*   **Problem-Statement Identification Signals:** Look for arbitrary pairwise links (*"prerequisites/dependencies"*, *"routes/flights/roads"*, *"friends/connections"*, *"2D grid/maze/islands"*, *"word ladder/state transitions"*, *"deadlock/cycle"*); items can have multiple predecessors, multiple paths to the same node, or cycles that loop back on themselves.
 *   **Order — Arbitrary Many-to-Many with Cycles:** Any vertex can connect to zero, one, or many neighbors, forming loops, disconnected components, and multiple competing paths between the same pair of vertices.
 *   **Core Lever — Visited State & Frontier Expansion:** Recording visited vertices (or best-known distances) collapses infinite cyclic walks into finite vertex/edge traversals, while expanding outward in layers (BFS) or priority order (Dijkstra) guarantees shortest-path optimality.
 
 #### 4. Multi-Stage & DP
+*   **Problem-Statement Identification Signals:** Look for *"minimum/maximum cost/score"*, *"number of distinct ways"*, *"longest/shortest subsequence"*, or *"at each step choose A or B"* with moderate constraints ($N \le 1000$, capacity $W \le 10^4$); different early decision paths land in the exact same residual state (same index and remaining budget), so future optimal choices depend only on compact summary variables rather than full history.
 *   **Order — Directed State Transition DAG:** Even when the raw input looks like an array or string, the *decision process* unfolds in sequential stages where earlier choices restrict later valid states, forming an implicit Directed Acyclic Graph (DAG) of subproblems.
 *   **Core Lever — Overlapping Subproblems & Optimal Substructure:** Distinct sequences of early decisions frequently land on the exact same residual subproblem state. Caching that state's optimal result once eliminates exponential re-computation across all branches that reach it.
 
 #### 5. Combinatorial & Constraint
+*   **Problem-Statement Identification Signals:** Look for *"generate all valid..."*, *"find any valid assignment/configuration"*, *"place $N$ items such that no two..."*, or *"sudoku/schedule with rules"* paired with tiny bounds ($N \le 20$); validity depends on global cross-element rules where you must remember exact earlier placements rather than merging states into summary counters.
 *   **Order — Implicit Decision Search Tree:** No explicit graph or sequence is given in memory; instead, you construct a solution step-by-step by making sequential assignments (`include/exclude`, `place at row r`), forming an implicit tree of partial configurations.
 *   **Core Lever — Feasibility Pruning & Symmetry Breaking:** Testing constraints *eagerly* on partial assignments lets you abandon entire subtrees the instant a rule is violated, while canonical ordering skips duplicate permutations of identical states.
 
@@ -166,7 +171,7 @@ Every node group in the diagram above breaks an input topology into three struct
 
 #### Topology 3: Relational & Graph Inputs
 *   **Plain-Language Definition:** Items connect in arbitrary networks that may contain cycles, dead ends, or disconnected islands. You track visited nodes so you never loop forever.
-*   **Technical Definition:** A tuple $G = (V, E, w)$ of vertices $V$, directed or undirected edges $E \subseteq V \times V$, and optional edge weights $w: E \to \mathbb{R}$, potentially containing cycles and multiple connected components.
+*   **Technical Definition:** A tuple $G = (V, E, w)$ of vertices $V$, directed or undirected edges $E \subseteq V 	imes V$, and optional edge weights $w: E 	o \mathbb{R}$, potentially containing cycles and multiple connected components.
 *   **Core Invariant (Visited & Frontier Relaxation Invariant):** Every vertex in the `visited` set has been fully explored (or has its final shortest distance locked in), and the active frontier contains all boundary vertices reachable in one step from `visited`.
 *   **Primary Algorithms & Data Structures:** BFS (unweighted shortest path), DFS (cycle detection, Tarjan's SCC), Dijkstra's algorithm (min-heap), Topological Sort (Kahn's in-degree queue), Union-Find (DSU).
 *   **Key Pitfalls:** Marking nodes visited when *popping* from a BFS queue instead of when *pushing* (causing duplicate queue entries and TLE), or applying Dijkstra to graphs with negative edge weights.
@@ -232,7 +237,8 @@ flowchart TB
 
 ### 1. Decision Pattern (`boolean`)
 *   **Plain-Language Definition:** Answer a strict **Yes or No** question: does at least one valid arrangement or path exist? You can stop immediately the instant you find a single valid case.
-*   **Technical Definition:** Compute indicator function $f: \mathcal{X} \to \{0, 1\}$ testing whether the witness set $W(x) = \{y \mid R(x, y)\}$ is non-empty ($W(x) \neq \emptyset$).
+*   **Technical Definition:** Compute indicator function $f: \mathcal{X} 	o \{0, 1\}$ testing whether the witness set $W(x) = \{y \mid R(x, y)\}$ is non-empty ($W(x) 
+eq \emptyset$).
 *   **Execution Strategy:** Short-circuit (`return true`) on the first valid witness found.
 
 ```typescript
@@ -264,7 +270,8 @@ function solveDecision<State>(
 
 ### 2. Search Pattern (`Witness | null`)
 *   **Plain-Language Definition:** Find and return **one concrete valid object** (such as a path, index pair, or board configuration) that satisfies all constraints, or `null` if none exists.
-*   **Technical Definition:** Given relation $R(x, y)$, return any witness $y \in W(x)$ if $W(x) \neq \emptyset$, otherwise $\bot$ (`null`).
+*   **Technical Definition:** Given relation $R(x, y)$, return any witness $y \in W(x)$ if $W(x) 
+eq \emptyset$, otherwise $ot$ (`null`).
 *   **Execution Strategy:** Maintain a mutable candidate path or parent-pointer map; freeze and return the witness upon reaching a valid terminal state.
 
 ```typescript
@@ -299,7 +306,7 @@ function solveSearch<Choice, Witness>(
 
 ### 3. Optimization Pattern (`number` — Min / Max)
 *   **Plain-Language Definition:** Among all valid solutions, find the **best possible score** (lowest cost, shortest distance, or highest profit). You cannot stop at the first valid answer unless greedy ordering guarantees optimality.
-*   **Technical Definition:** Compute $\min_{y \in W(x)} c(x, y)$ or $\max_{y \in W(x)} c(x, y)$ for an objective cost function $c: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$.
+*   **Technical Definition:** Compute $\min_{y \in W(x)} c(x, y)$ or $\max_{y \in W(x)} c(x, y)$ for an objective cost function $c: \mathcal{X} 	imes \mathcal{Y} 	o \mathbb{R}$.
 *   **Execution Strategy:** Initialize `best = +Infinity` (for min) or `-Infinity` (for max), prune branches whose bound cannot beat `best`, and relax `best` at every valid state.
 
 ```typescript
@@ -356,7 +363,7 @@ function solveCounting<State>(
 
 ### 5. Function Pattern (`Output` — Deterministic Transformation)
 *   **Plain-Language Definition:** Transform the input into a **single uniquely defined output structure** (like a sorted array, serialized string, or merged interval list) by following deterministic rules.
-*   **Technical Definition:** Evaluate a total single-valued mapping $F: \mathcal{X} \to \mathcal{Y}$ where every valid input $x$ maps to a unique canonical output $y = F(x)$.
+*   **Technical Definition:** Evaluate a total single-valued mapping $F: \mathcal{X} 	o \mathcal{Y}$ where every valid input $x$ maps to a unique canonical output $y = F(x)$.
 *   **Execution Strategy:** Apply a deterministic single-pass or divide-and-conquer pipeline that builds the target output structure directly.
 
 ```typescript
@@ -376,7 +383,8 @@ function solveFunction<In, Out>(
 
 ### 6. Promise Pattern (`Output` under Guaranteed Input Precondition)
 *   **Plain-Language Definition:** The problem **promises** a special property about the input (e.g., *"the array is already sorted"* or *"a majority element is guaranteed to exist"*). You exploit that guarantee to skip validation and achieve faster complexity.
-*   **Technical Definition:** Compute $F(x)$ restricted to a promised subset $\mathcal{X}_{\text{promise}} \subset \mathcal{X}$; behavior on $x \notin \mathcal{X}_{\text{promise}}$ is unconstrained.
+*   **Technical Definition:** Compute $F(x)$ restricted to a promised subset $\mathcal{X}_{	ext{promise}} \subset \mathcal{X}$; behavior on $x 
+otin \mathcal{X}_{	ext{promise}}$ is unconstrained.
 *   **Execution Strategy:** Replace general-purpose hash maps or full scans with $O(1)$-space invariants (like Boyer-Moore voting or binary search) that rely directly on the promise.
 
 ```typescript
@@ -464,7 +472,7 @@ flowchart TB
     2.  Pick the midpoint `mid` and run a fast feasibility check `canAchieve(mid) -> boolean`.
     3.  If `true`, record `mid` and search the left half (`high = mid - 1`) to look for a tighter bound.
     4.  If `false`, discard the left half (`low = mid + 1`).
-*   **Complexity Trade-off:** Replaces exponential search with $O(\log(\text{Range}) \times T_{\text{check}})$.
+*   **Complexity Trade-off:** Replaces exponential search with $O(\log(	ext{Range}) 	imes T_{	ext{check}})$.
 
 ```typescript
 // Example: Split Array Largest Sum (Minimize max subarray sum across k partitions)
@@ -512,7 +520,7 @@ function splitArray(nums: number[], k: number): number {
     2.  Iterate through candidate choices in priority order (e.g., `'a'` before `'b'`).
     3.  Tentatively append the candidate and query `exists(prefix + candidate)`.
     4.  If `true`, permanently commit the candidate and move to the next position.
-*   **Complexity Trade-off:** Costs $O(N \times |\Sigma| \times T_{\text{decide}})$, converting any black-box existence check into a constructive solver.
+*   **Complexity Trade-off:** Costs $O(N 	imes |\Sigma| 	imes T_{	ext{decide}})$, converting any black-box existence check into a constructive solver.
 
 ```typescript
 // Example: Reconstruct a valid subset summing to target using a boolean DP oracle
@@ -551,7 +559,7 @@ function constructSubsetSum(nums: number[], target: number): number[] | null {
 *   **The Problem:** Counting structures that satisfy an *exact* constraint (e.g., *"Count subarrays with **exactly** $K$ distinct integers"*) breaks standard sliding-window invariants because multiple valid left boundaries exist for the same right boundary.
 *   **The Insight:** Counting structures with **at most** $K$ items is monotonic: if `[left..right]` has $\le K$ distinct elements, every sub-window inside it ending at `right` also has $\le K$ distinct elements.
 *   **The Invariant (Telescoping Set Difference):**
-    $$\text{Count}(= K) = \text{Count}(\le K) - \text{Count}(\le K - 1)$$
+    $$	ext{Count}(= K) = 	ext{Count}(\le K) - 	ext{Count}(\le K - 1)$$
 *   **How It Works:**
     1.  Write a single helper `atMost(bound)` using a standard expanding/shrinking sliding window.
     2.  Whenever `[left..right]` is valid, add `right - left + 1` to the total (all subarrays ending at `right`).
@@ -594,8 +602,8 @@ function subarraysWithKDistinct(nums: number[], k: number): number {
 ### Example 1: Longest Substring Without Repeating Characters
 *   **Classification:** Linear & Sequential × Optimization
 *   **Problem Statement:** Given a string `s`, find the length of the longest contiguous substring without duplicate characters.
-    *   *Example:* `s = "abcabcbb"` $\to$ `3` (`"abc"`).
-    *   *Constraints:* $0 \le \text{s.length} \le 5 \times 10^4$; `s` consists of English letters, digits, symbols, and spaces.
+    *   *Example:* `s = "abcabcbb"` $	o$ `3` (`"abc"`).
+    *   *Constraints:* $0 \le 	ext{s.length} \le 5 	imes 10^4$; `s` consists of English letters, digits, symbols, and spaces.
 *   **Structural Invariant:** At the end of each iteration `right`, window `s[left..right]` contains strictly unique characters, and `left` is the smallest index with that property.
 
 ```typescript
@@ -621,8 +629,8 @@ function lengthOfLongestSubstring(s: string): number {
 ### Example 2: Subarray Sum Equals K
 *   **Classification:** Linear & Sequential × Counting
 *   **Problem Statement:** Given an array of integers `nums` and an integer `k`, return the total number of contiguous subarrays whose sum equals `k`.
-    *   *Example:* `nums = [1, 1, 1], k = 2` $\to$ `2`.
-    *   *Constraints:* $1 \le \text{nums.length} \le 2 \times 10^4$; $-1000 \le \text{nums}[i] \le 1000$; $-10^7 \le k \le 10^7$.
+    *   *Example:* `nums = [1, 1, 1], k = 2` $	o$ `2`.
+    *   *Constraints:* $1 \le 	ext{nums.length} \le 2 	imes 10^4$; $-1000 \le 	ext{nums}[i] \le 1000$; $-10^7 \le k \le 10^7$.
 *   **Structural Invariant:** Before processing index `i`, `prefixCount.get(S)` equals the exact number of prefixes `nums[0..p]` ($p < i$) whose sum is `S`.
 
 ```typescript
@@ -645,9 +653,9 @@ function subarraySum(nums: number[], k: number): number {
 ### Example 3: Trapping Rain Water
 *   **Classification:** Linear & Sequential × Optimization
 *   **Problem Statement:** Given `n` non-negative integers representing an elevation map where the width of each bar is `1`, compute how much water it can trap after raining.
-    *   *Example:* `height = [0,1,0,2,1,0,1,3,2,1,2,1]` $\to$ `6`.
-    *   *Constraints:* $1 \le n \le 2 \times 10^4$; $0 \le \text{height}[i] \le 10^5$.
-*   **Structural Invariant:** `leftMax` equals $\max(\text{height}[0..\text{left}])$ and `rightMax` equals $\max(\text{height}[\text{right}..n-1])$. Advancing the side with the smaller boundary guarantees the opposite side has a wall at least as tall.
+    *   *Example:* `height = [0,1,0,2,1,0,1,3,2,1,2,1]` $	o$ `6`.
+    *   *Constraints:* $1 \le n \le 2 	imes 10^4$; $0 \le 	ext{height}[i] \le 10^5$.
+*   **Structural Invariant:** `leftMax` equals $\max(	ext{height}[0..	ext{left}])$ and `rightMax` equals $\max(	ext{height}[	ext{right}..n-1])$. Advancing the side with the smaller boundary guarantees the opposite side has a wall at least as tall.
 
 ```typescript
 function trap(height: number[]): number {
@@ -677,8 +685,8 @@ function trap(height: number[]): number {
 ### Example 4: Validate Binary Search Tree
 *   **Classification:** Hierarchical & Tree × Decision
 *   **Problem Statement:** Given the `root` of a binary tree, determine if it is a valid binary search tree (BST), where every node in a left subtree is strictly less than the node's key and every node in a right subtree is strictly greater.
-    *   *Example:* `root = [5,1,4,null,null,3,6]` $\to$ `false`.
-    *   *Constraints:* Number of nodes in $[1, 10^4]$; $-2^{31} \le \text{Node.val} \le 2^{31} - 1$.
+    *   *Example:* `root = [5,1,4,null,null,3,6]` $	o$ `false`.
+    *   *Constraints:* Number of nodes in $[1, 10^4]$; $-2^{31} \le 	ext{Node.val} \le 2^{31} - 1$.
 *   **Structural Invariant:** Every node visited at `(node, low, high)` must satisfy `low < node.val < high`, tightening bounds as recursion descends left or right.
 
 ```typescript
@@ -711,8 +719,8 @@ function isValidBST(root: TreeNode | null): boolean {
 ### Example 5: Binary Tree Maximum Path Sum
 *   **Classification:** Hierarchical & Tree × Optimization
 *   **Problem Statement:** A path in a binary tree is a sequence of nodes where each pair of adjacent nodes has an edge. A node can appear at most once. Return the maximum path sum of any non-empty path.
-    *   *Example:* `root = [-10,9,20,null,null,15,7]` $\to$ `42` (`15 -> 20 -> 7`).
-    *   *Constraints:* Number of nodes in $[1, 3 \times 10^4]$; $-1000 \le \text{Node.val} \le 1000$.
+    *   *Example:* `root = [-10,9,20,null,null,15,7]` $	o$ `42` (`15 -> 20 -> 7`).
+    *   *Constraints:* Number of nodes in $[1, 3 	imes 10^4]$; $-1000 \le 	ext{Node.val} \le 1000$.
 *   **Structural Invariant:** `maxGain(node)` returns the maximum downward single-branch sum starting at `node` (clamped at 0), while `globalMax` tracks the best arch path (`leftGain + node.val + rightGain`) seen across all subtrees.
 
 ```typescript
@@ -738,7 +746,7 @@ function maxPathSum(root: TreeNode | null): number {
 ### Example 6: Lowest Common Ancestor of a Binary Tree
 *   **Classification:** Hierarchical & Tree × Search
 *   **Problem Statement:** Given a binary tree, find the lowest common ancestor (LCA) of two given nodes `p` and `q` in the tree.
-    *   *Example:* `root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1` $\to$ `3`.
+    *   *Example:* `root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1` $	o$ `3`.
     *   *Constraints:* Number of nodes in $[2, 10^5]$; all `Node.val` are unique; `p != q`; both `p` and `q` exist in the tree.
 *   **Structural Invariant:** `dfs(node)` returns `node` if `node` is `p` or `q` or if `p` and `q` split across `node.left` and `node.right`; otherwise it propagates whichever non-null target was found below.
 
@@ -763,8 +771,8 @@ function lowestCommonAncestor(
 ### Example 7: Course Schedule II (Topological Sort)
 *   **Classification:** Relational & Graph × Search
 *   **Problem Statement:** There are `numCourses` courses labeled `0` to `numCourses - 1`. Given `prerequisites[i] = [a, b]` indicating you must take `b` before `a`, return a valid ordering of courses to finish all courses, or an empty array if impossible.
-    *   *Example:* `numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]` $\to$ `[0,1,2,3]`.
-    *   *Constraints:* $1 \le \text{numCourses} \le 2000$; $0 \le \text{prerequisites.length} \le \text{numCourses} \times (\text{numCourses} - 1)$.
+    *   *Example:* `numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]` $	o$ `[0,1,2,3]`.
+    *   *Constraints:* $1 \le 	ext{numCourses} \le 2000$; $0 \le 	ext{prerequisites.length} \le 	ext{numCourses} 	imes (	ext{numCourses} - 1)$.
 *   **Structural Invariant:** Every course in `queue` has `inDegree === 0` (all prerequisites already placed in `order`).
 
 ```typescript
@@ -802,8 +810,8 @@ function findOrder(numCourses: number, prerequisites: number[][]): number[] {
 ### Example 8: Network Delay Time (Dijkstra's Algorithm)
 *   **Classification:** Relational & Graph × Optimization
 *   **Problem Statement:** You are given a network of `n` nodes labeled `1` to `n` and directed weighted edges `times[i] = [u, v, w]`. Send a signal from node `k` and return the minimum time for all `n` nodes to receive it, or `-1` if impossible.
-    *   *Example:* `times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2` $\to$ `2`.
-    *   *Constraints:* $1 \le k \le n \le 100$; $1 \le \text{times.length} \le 6000$; $0 \le w \le 100$.
+    *   *Example:* `times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2` $	o$ `2`.
+    *   *Constraints:* $1 \le k \le n \le 100$; $1 \le 	ext{times.length} \le 6000$; $0 \le w \le 100$.
 *   **Structural Invariant:** When vertex `u` is settled with minimum distance `d`, `dist[u]` is globally optimal because all edge weights are non-negative.
 
 ```typescript
@@ -842,7 +850,7 @@ function networkDelayTime(times: number[][], n: number, k: number): number {
 ### Example 9: Find the Duplicate Number (Floyd's Cycle Detection)
 *   **Classification:** Relational & Graph × Promise
 *   **Problem Statement:** Given an array `nums` containing `n + 1` integers where each integer is in `[1, n]`, prove and find the single repeated number using $O(1)$ extra space without modifying `nums`.
-    *   *Example:* `nums = [1,3,4,2,2]` $\to$ `2`.
+    *   *Example:* `nums = [1,3,4,2,2]` $	o$ `2`.
     *   *Constraints:* $1 \le n \le 10^5$; `nums.length == n + 1`; exactly one integer appears two or more times (Promised).
 *   **Structural Invariant:** Treating `i -> nums[i]` as a functional graph, the pigeonhole promise guarantees a cycle whose entry node is the duplicate value.
 
@@ -870,8 +878,8 @@ function findDuplicate(nums: number[]): number {
 ### Example 10: Coin Change
 *   **Classification:** Multi-Stage & DP × Optimization
 *   **Problem Statement:** Given an integer array `coins` representing coin denominations and an integer `amount`, return the fewest number of coins needed to make up that amount, or `-1` if impossible.
-    *   *Example:* `coins = [1,2,5], amount = 11` $\to$ `3` (`5 + 5 + 1`).
-    *   *Constraints:* $1 \le \text{coins.length} \le 12$; $1 \le \text{coins}[i] \le 2^{31} - 1$; $0 \le \text{amount} \le 10^4$.
+    *   *Example:* `coins = [1,2,5], amount = 11` $	o$ `3` (`5 + 5 + 1`).
+    *   *Constraints:* $1 \le 	ext{coins.length} \le 12$; $1 \le 	ext{coins}[i] \le 2^{31} - 1$; $0 \le 	ext{amount} \le 10^4$.
 *   **Structural Invariant:** Before evaluating `a`, `dp[0..a-1]` contains the exact minimum coins required for every smaller sum.
 
 ```typescript
@@ -895,8 +903,8 @@ function coinChange(coins: number[], amount: number): number {
 ### Example 11: Edit Distance (Levenshtein Distance)
 *   **Classification:** Multi-Stage & DP × Optimization
 *   **Problem Statement:** Given two strings `word1` and `word2`, return the minimum number of single-character operations (insert, delete, or replace) required to convert `word1` into `word2`.
-    *   *Example:* `word1 = "horse", word2 = "ros"` $\to$ `3`.
-    *   *Constraints:* $0 \le \text{word1.length}, \text{word2.length} \le 500$; lowercase English letters.
+    *   *Example:* `word1 = "horse", word2 = "ros"` $	o$ `3`.
+    *   *Constraints:* $0 \le 	ext{word1.length}, 	ext{word2.length} \le 500$; lowercase English letters.
 *   **Structural Invariant:** `dp[i][j]` equals the minimum edit distance between prefix `word1[0..i-1]` and prefix `word2[0..j-1]`.
 
 ```typescript
@@ -928,8 +936,8 @@ function minDistance(word1: string, word2: string): number {
 ### Example 12: Partition Equal Subset Sum
 *   **Classification:** Multi-Stage & DP × Decision
 *   **Problem Statement:** Given an integer array `nums`, return `true` if you can partition the array into two subsets such that the sum of the elements in both subsets is equal, or `false` otherwise.
-    *   *Example:* `nums = [1,5,11,5]` $\to$ `true` (`[1, 5, 5]` and `[11]`).
-    *   *Constraints:* $1 \le \text{nums.length} \le 200$; $1 \le \text{nums}[i] \le 100$.
+    *   *Example:* `nums = [1,5,11,5]` $	o$ `true` (`[1, 5, 5]` and `[11]`).
+    *   *Constraints:* $1 \le 	ext{nums.length} \le 200$; $1 \le 	ext{nums}[i] \le 100$.
 *   **Structural Invariant:** Iterating `s` downward from `target` to `num` ensures each element `nums[i]` is used at most once in the boolean reachability array `dp[s]`.
 
 ```typescript
@@ -955,7 +963,7 @@ function canPartition(nums: number[]): boolean {
 ### Example 13: N-Queens
 *   **Classification:** Combinatorial & Constraint × Function / Search
 *   **Problem Statement:** Place `n` queens on an `n x n` chessboard such that no two queens attack each other (no shared row, column, or diagonal). Return all distinct board solutions.
-    *   *Example:* `n = 4` $\to$ `[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]`.
+    *   *Example:* `n = 4` $	o$ `[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]]`.
     *   *Constraints:* $1 \le n \le 9$.
 *   **Structural Invariant:** At depth `row`, bitmasks `cols`, `diag1`, and `diag2` track every attacked column and diagonal from rows `0..row-1` in $O(1)$ bitwise operations.
 
@@ -999,8 +1007,8 @@ function solveNQueens(n: number): string[][] {
 ### Example 14: Combination Sum II
 *   **Classification:** Combinatorial & Constraint × Search
 *   **Problem Statement:** Given a collection of candidate numbers `candidates` (which may contain duplicates) and a `target`, find all unique combinations where the chosen numbers sum to `target`. Each number may be used at most once.
-    *   *Example:* `candidates = [10,1,2,7,6,1,5], target = 8` $\to$ `[[1,1,6],[1,2,5],[1,7],[2,6]]`.
-    *   *Constraints:* $1 \le \text{candidates.length} \le 100$; $1 \le \text{candidates}[i] \le 50$; $1 \le \text{target} \le 30$.
+    *   *Example:* `candidates = [10,1,2,7,6,1,5], target = 8` $	o$ `[[1,1,6],[1,2,5],[1,7],[2,6]]`.
+    *   *Constraints:* $1 \le 	ext{candidates.length} \le 100$; $1 \le 	ext{candidates}[i] \le 50$; $1 \le 	ext{target} \le 30$.
 *   **Structural Invariant:** Sorting `candidates` first ensures that skipping `i > start && candidates[i] === candidates[i - 1]` eliminates duplicate combinations at the same recursion depth without losing valid multi-element combinations.
 
 ```typescript
