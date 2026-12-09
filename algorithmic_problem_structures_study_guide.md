@@ -1,370 +1,461 @@
-# Master Algorithmic Study Guide: Problem Topologies, Output Classes & TypeScript Implementations
+# Algorithmic Problem Structures & Computational Complexity Study Guide (v5)
 
-This comprehensive reference bridges **Input Topology** (how the data is structured) with **Output Requirement** (what computational class the problem asks you to solve). By classifying any problem along both axes simultaneously, you can immediately identify its mathematical invariants, select the optimal algorithmic strategy, and predict asymptotic complexity bounds.
+A comprehensive architectural reference for classifying algorithmic problems along two orthogonal axes—**Input Topology** and **Output Requirement**—paired with mathematical invariants, canonical strategies, asymptotic complexity bounds, and production-grade TypeScript implementations.
 
 ---
 
-## Part 1: Classification by Input Topology (Structural Nature)
+## Table of Contents
 
-Input topology describes the geometric, relational, or algebraic shape of the input data and how state transitions behave.
+1. [Part 1: Classification by Input Topology (Data Structure & Geometry)](#part-1-classification-by-input-topology-data-structure--geometry)
+   - [Visual Taxonomy: Input Topology](#visual-taxonomy-input-topology)
+   - [Deep Dive: The 5 Structural Classes](#deep-dive-the-5-structural-classes)
+2. [Part 2: Classification by Output Requirement (Computational Problem Types)](#part-2-classification-by-output-requirement-computational-problem-types)
+   - [Visual Taxonomy: Output Requirements](#visual-taxonomy-output-requirements)
+   - [Deep Dive: The 6 Computational Problem Classes](#deep-dive-the-6-computational-problem-classes)
+3. [Part 3: TypeScript Skeletons for Output Requirement Patterns](#part-3-typescript-skeletons-for-output-requirement-patterns)
+4. [Part 4: 2D Synthesis Matrix (Input Topology x Output Requirement)](#part-4-2d-synthesis-matrix-input-topology-x-output-requirement)
+   - [Visual Bridge: Connecting Input Structure to Output Strategy](#visual-bridge-connecting-input-structure-to-output-strategy)
+   - [Master Synthesis & Complexity Matrix](#master-synthesis--complexity-matrix)
+5. [Part 5: TypeScript Deep Dives into Foundational Teaching Examples](#part-5-typescript-deep-dives-into-foundational-teaching-examples)
+   - [5.1 Input Topology Teaching Examples](#51-input-topology-teaching-examples)
+   - [5.2 Output Requirement Teaching Examples](#52-output-requirement-teaching-examples)
+6. [Part 6: Tactical Reductions & Interview Playbook](#part-6-tactical-reductions--interview-playbook)
 
-### Visual Organization: Input Topology Taxonomy
+---
+
+## Part 1: Classification by Input Topology (Data Structure & Geometry)
+
+The **Input Topology** describes the mathematical shape of the state space, how elements relate spatially or relationally, and what invariants govern transitions between states.
+
+### Visual Taxonomy: Input Topology
 
 ```mermaid
 flowchart TD
-    Root["<b>Input Topology</b><br/>(Structural Nature of Data)"]
+    Root[Input Topology Classification]
 
-    Root --> C1["<b>1. Linear & Ordered Sequences</b><br/>1D Spatial Locality & Order"]
-    Root --> C2["<b>2. Graph & Relational Networks</b><br/>Arbitrary Edges & Dependencies"]
-    Root --> C3["<b>3. Multi-Stage Optimization</b><br/>Cascading Choices & Subproblems"]
-    Root --> C4["<b>4. Combinatorial & Constraints</b><br/>Configuration Trees & Thresholds"]
-    Root --> C5["<b>5. Dynamic & Streaming Data</b><br/>Continuous Mutations & Order Stats"]
+    Root --> C1[1. Linear and Ordered Sequences]
+    Root --> C2[2. Graph and Relational Networks]
+    Root --> C3[3. Multi-Stage Optimization]
+    Root --> C4[4. Combinatorial and Constraint Spaces]
+    Root --> C5[5. Dynamic and Streaming Data]
 
-    subgraph T1 ["Linear & Ordered"]
-        C1 --> S1["<b>Strategies:</b><br/>Sliding Window, Two Pointers,<br/>Monotonic Stack, Prefix Sums"]
-        S1 --> I1["<b>Invariant:</b><br/>Monotonic bounds; elements enter/leave<br/>active window at most once"]
-        I1 --> E1["<b>Teaching Examples:</b><br/>• Longest Substring Without Repeating<br/>• Largest Rectangle in Histogram<br/>• Subarray Sum Equals K"]
+    subgraph Linear["1. Linear and Ordered Sequences"]
+        C1 --> S1A[Sliding Window and Two Pointers]
+        C1 --> S1B[Monotonic Stack and Prefix Sums]
+        S1A --> E1A[Longest Substring Without Repeating]
+        S1B --> E1B[Largest Rectangle in Histogram]
+        S1B --> E1C[Subarray Sum Equals K]
     end
 
-    subgraph T2 ["Graph & Relational"]
-        C2 --> S2["<b>Strategies:</b><br/>BFS/DFS, Topological Sort,<br/>Union-Find, Dijkstra"]
-        S2 --> I2["<b>Invariant:</b><br/>Explicit vertex/edge state tracking;<br/>visited sets prevent cyclic work"]
-        I2 --> E2["<b>Teaching Examples:</b><br/>• Number of Islands<br/>• Course Schedule<br/>• Network Delay Time<br/>• Redundant Connection"]
+    subgraph Graphs["2. Graph and Relational Networks"]
+        C2 --> S2A[BFS, DFS and Dijkstra]
+        C2 --> S2B[Topological Sort and Union-Find]
+        S2A --> E2A[Number of Islands]
+        S2A --> E2B[Network Delay Time]
+        S2B --> E2C[Course Schedule]
+        S2B --> E2D[Redundant Connection]
     end
 
-    subgraph T3 ["Multi-Stage Optimization"]
-        C3 --> S3["<b>Strategies:</b><br/>Dynamic Programming,<br/>Greedy Algorithms"]
-        S3 --> I3["<b>Invariant:</b><br/>Optimal substructure & overlapping<br/>subproblems (DAG of states)"]
-        I3 --> E3["<b>Teaching Examples:</b><br/>• Coin Change<br/>• Edit Distance<br/>• Merge Intervals / Jump Game"]
+    subgraph MultiStage["3. Multi-Stage Optimization"]
+        C3 --> S3A[Dynamic Programming]
+        C3 --> S3B[Greedy Algorithms]
+        S3A --> E3A[Coin Change]
+        S3A --> E3B[Edit Distance]
+        S3B --> E3C[Jump Game and Merge Intervals]
     end
 
-    subgraph T4 ["Combinatorial & Constraints"]
-        C4 --> S4["<b>Strategies:</b><br/>Backtracking, Branch & Bound,<br/>Parametric Binary Search"]
-        S4 --> I4["<b>Invariant:</b><br/>Symmetry pruning, fail-fast bounds,<br/>or monotonic answer feasibility"]
-        I4 --> E4["<b>Teaching Examples:</b><br/>• N-Queens<br/>• Combination Sum / Subsets<br/>• Split Array Largest Sum"]
+    subgraph Combinatorial["4. Combinatorial and Constraint Spaces"]
+        C4 --> S4A[Backtracking and Branch-and-Bound]
+        C4 --> S4B[Parametric Binary Search]
+        S4A --> E4A[N-Queens]
+        S4A --> E4B[Subsets II]
+        S4B --> E4C[Split Array Largest Sum]
     end
 
-    subgraph T5 ["Dynamic & Streaming"]
-        C5 --> S5["<b>Strategies:</b><br/>Priority Queues (Heaps),<br/>Tries, Segment / Fenwick Trees"]
-        S5 --> I5["<b>Invariant:</b><br/>Tree-structured partial aggregations<br/>yield O(log N) updates & queries"]
-        I5 --> E5["<b>Teaching Examples:</b><br/>• Find Median from Data Stream<br/>• Implement Trie (Prefix Tree)<br/>• Range Sum Query - Mutable"]
+    subgraph Streaming["5. Dynamic and Streaming Data"]
+        C5 --> S5A[Heaps and Order Statistics]
+        C5 --> S5B[Tries and Segment Trees]
+        S5A --> E5A[Find Median from Data Stream]
+        S5B --> E5B[Implement Trie]
+        S5B --> E5C[Range Sum Query Mutable]
     end
 ```
 
-### Deep Dive: Input Topology Classes
+---
+
+### Deep Dive: The 5 Structural Classes
 
 #### 1. Linear & Ordered Sequences
-* **Core Structure:** 1D arrays, strings, or sorted lists where elements have strict index adjacency and order.
-* **Mathematical Invariant:** Spatial locality allows maintaining a rolling state over a contiguous range `[L, R]`. When expanding `R` violates a constraint, advancing `L` monotonically restores validity without re-scanning intermediate elements.
+* **Structural Nature:** 1D arrays, strings, or intervals with strict positional indexing and spatial locality.
+* **Core Mathematical Invariant:** **Monotonicity & Prefix Invertibility.** Moving a boundary pointer (`left` or `right`) monotonically expands or shrinks a window property, or cumulative prefix values allow O(1) range difference queries (`P[j] - P[i]`).
 * **Canonical Strategies:** Two Pointers, Sliding Window, Monotonic Stack/Deque, Prefix Sums.
+* **Foundational Teaching Examples:**
+  1. **Longest Substring Without Repeating Characters:** Variable sliding window maintaining a set/map of unique characters.
+  2. **Largest Rectangle in Histogram:** Monotonic increasing stack resolving previous/next smaller boundaries in O(N).
+  3. **Subarray Sum Equals K:** Prefix sum hash map turning O(N^2) range checks into O(1) complement lookups.
 
 #### 2. Graph & Relational Networks
-* **Core Structure:** Entities (vertices) connected by arbitrary relationships (edges)—either explicit adjacency lists or implicit grids/state transitions.
-* **Mathematical Invariant:** Path independence and visited-state idempotence. Once a node's optimal distance or component membership is finalized, revisiting it cannot yield a better state.
-* **Canonical Strategies:** BFS/DFS, Dijkstra/Bellman-Ford, Topological Sort (Kahn's Algorithm), Disjoint Set Union (Union-Find).
+* **Structural Nature:** Entities connected by arbitrary pairwise relationships (directed/undirected, weighted/unweighted, cyclic/acyclic).
+* **Core Mathematical Invariant:** **Reachability & Cut Properties.** Every vertex reachable from a source is visited once via frontier expansion (BFS/DFS); in DAGs, every edge `(u, v)` satisfies `pos(u) < pos(v)` in topological order; in weighted graphs with non-negative edges, greedy frontier relaxation guarantees shortest paths.
+* **Canonical Strategies:** BFS/DFS, Dijkstra's Algorithm, Topological Sort (Kahn's), Disjoint Set Union (Union-Find).
+* **Foundational Teaching Examples:**
+  4. **Number of Islands:** Implicit 2D grid connected components via DFS/BFS.
+  5. **Course Schedule:** Cycle detection and dependency ordering in a Directed Acyclic Graph (DAG).
+  6. **Network Delay Time:** Single-source shortest paths on non-negative weighted edges via Dijkstra.
+  7. **Redundant Connection:** Incremental cycle detection via Union-Find with path compression.
 
 #### 3. Multi-Stage Optimization
-* **Core Structure:** Sequential decision processes where a choice at step $i$ constrains or alters the payoff of choices at step $j > i$.
-* **Mathematical Invariant:** **Optimal Substructure**—an optimal global solution contains optimal solutions to its subproblems. If subproblems repeat, memoization collapses an exponential tree into a polynomial DAG. If a local choice dominates all alternatives, Greedy eliminates branching entirely.
-* **Canonical Strategies:** 1D/2D Dynamic Programming, Greedy Algorithms.
+* **Structural Nature:** Sequential decision processes where an early choice alters the available state space for subsequent steps.
+* **Core Mathematical Invariant:** **Optimal Substructure & Overlapping Subproblems.** The global optimum can be constructed from optimal solutions to smaller subproblems. When the *Greedy Choice Property* also holds, local optima never need to be reconsidered.
+* **Canonical Strategies:** Dynamic Programming (Top-Down Memoization / Bottom-Up Tabulation), Greedy Algorithms.
+* **Foundational Teaching Examples:**
+  8. **Coin Change:** 1D unbounded knapsack DP over target remainder states.
+  9. **Edit Distance:** 2D sequence alignment DP comparing prefix transformations.
+  10. **Jump Game / Merge Intervals:** Greedy frontier tracking and interval sorting.
 
 #### 4. Combinatorial & Constraint Spaces
-* **Core Structure:** Problems requiring the generation or validation of subsets, permutations, or partitions subject to global constraints.
-* **Mathematical Invariant:** **Pruning by Dominance or Symmetry.** If a partial prefix violates a constraint or is symmetric to an already-explored branch, the entire subtree beneath it can be discarded. When searching for an optimal threshold, monotonic feasibility allows bisecting the answer space.
-* **Canonical Strategies:** Backtracking with Branch & Bound, Parametric Binary Search.
+* **Structural Nature:** Exponential configuration spaces (subsets, permutations, board placements) governed by feasibility rules or minimax thresholds.
+* **Core Mathematical Invariant:** **Symmetry Equivalence & Feasibility Monotonicity.** Equivalent branches can be pruned via sorting; infeasible partial assignments terminate entire recursion subtrees; monotonic feasibility predicates `isValid(x)` bisect answer ranges.
+* **Canonical Strategies:** Backtracking with Branch-and-Bound, Parametric Binary Search (Binary Search on Answer).
+* **Foundational Teaching Examples:**
+  11. **N-Queens:** Constraint backtracking pruning row, column, and diagonal attacks.
+  12. **Subsets II:** Equivalence-class pruning over sorted duplicate elements.
+  13. **Split Array Largest Sum:** Parametric binary search over `[max(nums), sum(nums)]`.
 
 #### 5. Dynamic & Streaming Data
-* **Core Structure:** Unbounded data streams or mutable arrays where point updates and range/order queries interleave dynamically.
-* **Mathematical Invariant:** **Associative Monoid Aggregation.** Storing pre-computed associative summaries (sum, min, max, counts) in balanced binary trees or heaps allows updating and querying in $O(\log N)$ time.
-* **Canonical Strategies:** Dual Heaps, Prefix Trees (Tries), Segment Trees, Fenwick Trees (Binary Indexed Trees).
+* **Structural Nature:** Online data streams or mutable arrays where queries and updates interleave continuously.
+* **Core Mathematical Invariant:** **Hierarchical Partial Aggregation.** Maintaining balanced tree invariants or prefix trees ensures both point mutations and range/order queries run in O(log N) or O(L) time.
+* **Canonical Strategies:** Dual Priority Queues (Heaps), Tries (Prefix Trees), Segment Trees / Fenwick Trees (Binary Indexed Trees).
+* **Foundational Teaching Examples:**
+  14. **Find Median from Data Stream:** Max-heap (lower half) + Min-heap (upper half) invariant.
+  15. **Implement Trie (Prefix Tree):** Multi-way character tree sharing common prefixes.
+  16. **Range Sum Query - Mutable:** Fenwick Tree (BIT) maintaining partial prefix sums in O(log N).
 
 ---
 
-## Part 2: Classification by Output Requirement (Computational Class)
+## Part 2: Classification by Output Requirement (Computational Problem Types)
 
-Output requirement defines the computational nature of the return value, governing memory footprint, early-exit opportunities, and complexity class boundaries.
+The **Output Requirement** defines the exact mathematical contract the algorithm must fulfill—ranging from returning a single bit (`boolean`) to enumerating structures or exploiting structural promises.
 
-### Visual Organization: Output Requirement Taxonomy
+### Visual Taxonomy: Output Requirements
 
 ```mermaid
 flowchart TD
-    OutRoot["<b>Output Requirement</b><br/>(Computational Problem Class)"]
+    OutRoot[Output Requirement Classification]
 
-    OutRoot --> O1["<b>1. Decision Problem</b><br/>Return Boolean (True / False)"]
-    OutRoot --> O2["<b>2. Search Problem</b><br/>Return Any Valid Witness"]
-    OutRoot --> O3["<b>3. Optimization Problem</b><br/>Return Global Min / Max"]
-    OutRoot --> O4["<b>4. Counting Problem</b><br/>Return Exact Cardinality (#P)"]
-    OutRoot --> O5["<b>5. Function Problem</b><br/>Deterministic Mapping f(x) -> y"]
-    OutRoot --> O6["<b>6. Promise Problem</b><br/>Exploit Guaranteed Input Invariant"]
+    OutRoot --> O1[1. Decision Problem]
+    OutRoot --> O2[2. Search Problem]
+    OutRoot --> O3[3. Optimization Problem]
+    OutRoot --> O4[4. Counting Problem]
+    OutRoot --> O5[5. Function Problem]
+    OutRoot --> O6[6. Promise Problem]
 
-    subgraph D1 ["Decision Class"]
-        O1 --> S_O1["<b>Strategies:</b><br/>Early-Exit BFS/DFS, Greedy Reachability,<br/>Cycle Detection, Boolean DP"]
-        S_O1 --> I_O1["<b>Invariant:</b><br/>Short-circuit termination on first<br/>valid witness; no path reconstruction"]
-        I_O1 --> E_O1["<b>Teaching Examples:</b><br/>• Course Schedule (DAG check)<br/>• Jump Game (Reachability)<br/>• Word Search (Existence)"]
+    subgraph Dec["1. Decision Problem"]
+        O1 --> DInv[Invariant: Existential Short-Circuit]
+        DInv --> DStrat[Strategy: Early-Exit BFS, DFS, Greedy]
+        DStrat --> DEx[Example: Word Search and Jump Game]
     end
 
-    subgraph D2 ["Search Class"]
-        O2 --> S_O2["<b>Strategies:</b><br/>Constructive Backtracking,<br/>Kahn's TopoSort, Hash Complement"]
-        S_O2 --> I_O2["<b>Invariant:</b><br/>Must materialize a valid certificate;<br/>halts immediately upon first complete leaf"]
-        I_O2 --> E_O2["<b>Teaching Examples:</b><br/>• Course Schedule II<br/>• Sudoku Solver / N-Queens<br/>• Two Sum (Indices)"]
+    subgraph Srch["2. Search Problem"]
+        O2 --> SInv[Invariant: Witness Materialization]
+        SInv --> SStrat[Strategy: Backtracking and Parent Pointers]
+        SStrat --> SEx[Example: Sudoku Solver and Course Schedule II]
     end
 
-    subgraph D3 ["Optimization Class"]
-        O3 --> S_O3["<b>Strategies:</b><br/>Bellman-Ford / Dijkstra, DP,<br/>Greedy, Parametric Binary Search"]
-        S_O3 --> I_O3["<b>Invariant:</b><br/>Exhaustive dominance or optimal<br/>substructure; cannot halt early blindly"]
-        I_O3 --> E_O3["<b>Teaching Examples:</b><br/>• Coin Change (Min coins)<br/>• Edit Distance (Min edits)<br/>• Split Array Largest Sum"]
+    subgraph Opt["3. Optimization Problem"]
+        O3 --> OInv[Invariant: Dominance and Optimal Substructure]
+        OInv --> OStrat[Strategy: DP, Greedy, Parametric Search]
+        OStrat --> OEx[Example: Trapping Rain Water and Edit Distance]
     end
 
-    subgraph D4 ["Counting Class"]
-        O4 --> S_O4["<b>Strategies:</b><br/>Combinatorial DP (Sum of paths),<br/>Prefix Sum Hashing, Component Tally"]
-        S_O4 --> I_O4["<b>Invariant:</b><br/>Disjoint state partitioning; aggregate<br/>counts without materializing paths"]
-        I_O4 --> E_O4["<b>Teaching Examples:</b><br/>• Subarray Sum Equals K<br/>• Coin Change II / Unique Paths<br/>• Number of Islands"]
+    subgraph Cnt["4. Counting Problem"]
+        O4 --> CInv[Invariant: Disjoint Partitioning and Addition Rule]
+        CInv --> CStrat[Strategy: Additive DP and Prefix Maps]
+        CStrat --> CEx[Example: Unique Paths and Subarray Sum Equals K]
     end
 
-    subgraph D5 ["Function Class"]
-        O5 --> S_O5["<b>Strategies:</b><br/>Deterministic Simulation, Heaps,<br/>Segment Trees, Interval Merging"]
-        S_O5 --> I_O5["<b>Invariant:</b><br/>Single canonical output per input;<br/>structural transformation or query"]
-        I_O5 --> E_O5["<b>Teaching Examples:</b><br/>• Merge Intervals<br/>• Find Median from Data Stream<br/>• Range Sum Query - Mutable"]
+    subgraph Func["5. Function Problem"]
+        O5 --> FInv[Invariant: Canonical Deterministic Mapping]
+        FInv --> FStrat[Strategy: Simulation, Sorting, Heaps]
+        FStrat --> FEx[Example: Merge Intervals and Median Stream]
     end
 
-    subgraph D6 ["Promise Class"]
-        O6 --> S_O6["<b>Strategies:</b><br/>Binary Search on Unsorted Peaks,<br/>Bitwise XOR, Boyer-Moore Voting"]
-        S_O6 --> I_O6["<b>Invariant:</b><br/>Guaranteed input premise allows<br/>discarding half the space without verification"]
-        I_O6 --> E_O6["<b>Teaching Examples:</b><br/>• Find Peak Element<br/>• Single Number<br/>• Find the Celebrity"]
+    subgraph Prom["6. Promise Problem"]
+        O6 --> PInv[Invariant: Guaranteed Global Precondition]
+        PInv --> PStrat[Strategy: Bisection and Algebraic Cancellation]
+        PStrat --> PEx[Example: Find Peak Element and Single Number]
     end
 ```
 
-### Deep Dive: Output Requirement Classes
+---
 
-#### 1. Decision Problems (`f(x) -> boolean`)
-* **Core Nature:** Asks whether *at least one* valid configuration exists.
-* **Mathematical Invariant:** **Existential Short-Circuiting ($\exists$).** Because you only need to prove existence, the algorithm can terminate immediately upon encountering the first valid witness and never needs to allocate memory to store the witness path.
-* **Canonical Strategies:** Early-exit DFS/BFS, Cycle detection, Greedy reachability bounds, Boolean DP.
+### Deep Dive: The 6 Computational Problem Classes
 
-#### 2. Search Problems (`f(x) -> Witness | null`)
-* **Core Nature:** Asks you to construct and return *any single valid witness* (or all witnesses) satisfying the constraints.
-* **Mathematical Invariant:** **Constructive Witness Maintenance.** Unlike Decision problems, you must maintain parent pointers, a recursion path stack, or mutation state so the certificate can be returned upon completion.
-* **Canonical Strategies:** Constructive Backtracking, Topological Ordering (Kahn's Algorithm), Hash-Map Complement Lookups.
+#### 1. Decision Problem (`Input -> boolean`)
+* **Contract:** Determine whether *at least one* valid configuration exists that satisfies all constraints.
+* **Core Mathematical Invariant:** **Existential Short-Circuiting.** Because `Exists x: P(x)` becomes permanently `true` upon finding a single witness, the search space can terminate immediately without exploring remaining branches or comparing solution quality.
+* **Canonical Strategies:** Early-exit DFS/BFS, Greedy reachability checks, Cycle detection.
+* **Foundational Teaching Examples:**
+  * **Word Search:** Grid backtracking that returns `true` on the first complete character path.
+  * **Jump Game:** Greedy invariant tracking `maxReach >= i` across indices.
 
-#### 3. Optimization Problems (`f(x) -> argmin / argmax`)
-* **Core Nature:** Asks for the feasible solution that minimizes or maximizes a numeric objective function.
-* **Mathematical Invariant:** **Global Dominance & Optimal Substructure.** You cannot stop at the first valid solution unless you have a mathematical proof of greedy dominance. Otherwise, you must evaluate all non-dominated subproblem states via DP or bisect a monotonic feasibility boundary.
-* **Canonical Strategies:** Dynamic Programming, Dijkstra/A*, Greedy Algorithms, Parametric Binary Search.
+#### 2. Search Problem (`Input -> Witness | null`)
+* **Contract:** Construct and return an explicit valid object (path, permutation, board, or index pair) rather than merely confirming existence.
+* **Core Mathematical Invariant:** **Constructive Witness Materialization.** State transitions must preserve a back-reference, decision stack, or mutation trail so the valid configuration can be reconstructed once a terminal state is reached.
+* **Canonical Strategies:** Backtracking with state rollback, BFS/Dijkstra with parent pointers, Kahn's Topological Sort output queue.
+* **Foundational Teaching Examples:**
+  * **Sudoku Solver:** Constraint-driven backtracking mutating a 9x9 board in place until all empty cells are filled.
+  * **Course Schedule II:** Recording vertex pop order in Kahn's algorithm to produce a valid dependency schedule.
 
-#### 4. Counting Problems (`f(x) -> number`)
-* **Core Nature:** Asks for the *exact cardinality* of valid solutions (corresponds to complexity class **#P**).
-* **Mathematical Invariant:** **State Compression without Materialization.** Generating all solutions takes exponential space/time, but *counting* them collapses identical subproblem states into integer sums, provided the state space is partitioned into mutually exclusive, collectively exhaustive transitions.
-* **Canonical Strategies:** Additive DP (`dp[i] += dp[i - coin]`), Prefix Sum + Frequency Hash Map, Connected Component Enumeration.
+#### 3. Optimization Problem (`Input -> argmin / argmax f(x)`)
+* **Contract:** Among all valid configurations, return the one that minimizes or maximizes an objective metric (cost, length, profit, capacity).
+* **Core Mathematical Invariant:** **Dominance & Optimal Substructure.** Suboptimal prefixes or dominated states can be permanently discarded because no valid extension can beat an already-established better bound.
+* **Canonical Strategies:** Dynamic Programming, Greedy Algorithms, Monotonic Two Pointers, Parametric Binary Search.
+* **Foundational Teaching Examples:**
+  * **Trapping Rain Water:** Two-pointer boundary dominance proving the shorter wall fixes trapped water volume.
+  * **Edit Distance:** 2D DP table taking `min(insert, delete, replace)` at every character alignment.
 
-#### 5. Function Problems (`f(x) -> Canonical Output`)
-* **Core Nature:** Maps every input deterministically to a unique, well-defined transformed structure or continuous query stream.
-* **Mathematical Invariant:** **Canonical Representation.** There is no search over multiple valid witnesses; instead, the algorithm applies deterministic structural invariants (like sorting intervals or balancing two heaps) to maintain the exact output state.
-* **Canonical Strategies:** Sorting + Linear Scan, Dual Heaps, Segment/Fenwick Trees, Tries.
+#### 4. Counting Problem (`Input -> integer count`, Complexity Class `#P`)
+* **Contract:** Return the exact cardinality of the set of all valid configurations without necessarily enumerating them.
+* **Core Mathematical Invariant:** **Disjoint Partitioning (Addition Rule).** If a state space can be partitioned into mutually exclusive sub-cases, total valid configurations equal the sum of sub-case counts—allowing exponential paths to be compressed into scalar sums.
+* **Canonical Strategies:** Additive Dynamic Programming, Prefix Sum + Hash Map frequency counting, Combinatorics.
+* **Foundational Teaching Examples:**
+  * **Unique Paths:** 2D DP summing `ways[r-1][c] + ways[r][c-1]` over disjoint grid arrivals.
+  * **Subarray Sum Equals K:** Frequency hash map counting how many historical prefixes satisfy `prefix[j] - prefix[i] == k`.
 
-#### 6. Promise Problems (`f(x | Promise P) -> Output`)
-* **Core Nature:** The problem statement guarantees a hidden structural invariant $P$ about the input (e.g., *"exactly one element appears once"*, *"adjacent elements are never equal"*).
-* **Mathematical Invariant:** **Local-to-Global Deduction.** Because the promise $P$ rules out adversarial edge cases, local inspection (like checking a midpoint slope or XORing elements) reveals global properties in $O(\log N)$ or $O(1)$ space.
-* **Canonical Strategies:** Modified Binary Search, Bitwise Algebraic Cancellation (XOR), Pointer Elimination (Boyer-Moore / Celebrity).
+#### 5. Function Problem (`Input -> Deterministic Canonical Output`)
+* **Contract:** Map every input to a unique, well-defined output transformation (data structure query, merged intervals, sorted stream).
+* **Core Mathematical Invariant:** **Canonical Normalization.** Sorting, heap ordering, or tree aggregation maps equivalent representations into a single deterministic output form.
+* **Canonical Strategies:** Sorting + Linear Scan, Dual Heaps, Segment/Fenwick Trees, Deterministic Simulation.
+* **Foundational Teaching Examples:**
+  * **Merge Intervals:** Sorting intervals by start time establishes a canonical left-to-right merge order.
+  * **Find Median from Data Stream:** Balancing two heaps maintains exact order statistics on every insertion.
+
+#### 6. Promise Problem (`Promised Input -> Output`)
+* **Contract:** The input is guaranteed to satisfy a strict structural precondition ("promise") that is not enforced by the type signature alone, allowing algorithms to skip general-case verification.
+* **Core Mathematical Invariant:** **Guaranteed Global Precondition.** Local observations imply global properties (e.g., local slope implies a peak exists in that half; XOR cancellation isolates a unique unpaired element).
+* **Canonical Strategies:** Modified Binary Search, Bitwise Algebraic Cancellation (XOR), Boyer-Moore Majority Voting.
+* **Foundational Teaching Examples:**
+  * **Find Peak Element:** Promise that `nums[i] != nums[i+1]` and boundaries are `-Infinity` guarantees binary search always finds a local maximum in O(log N).
+  * **Single Number:** Promise that every element appears twice except one enables O(N) time, O(1) space XOR reduction.
 
 ---
 
 ## Part 3: TypeScript Skeletons for Output Requirement Patterns
 
-Below are production-grade TypeScript skeletons demonstrating the structural mechanics of each of the six output classes.
+Each template below isolates the structural control flow of its corresponding computational problem class.
 
 ```typescript
 // ============================================================================
-// 1. DECISION PROBLEM: Existential Short-Circuiting (Early-Exit Search)
+// 1. DECISION PROBLEM: Existential Short-Circuiting (Input -> boolean)
 // ============================================================================
 function solveDecision<State>(
   initialState: State,
   isGoal: (s: State) => boolean,
-  getNeighbors: (s: State) => State[],
-  serialize: (s: State) => string
+  getNeighbors: (s: State) => State[]
 ): boolean {
-  const visited = new Set<string>([serialize(initialState)]);
-  const queue: State[] = [initialState];
+  const visited = new Set<string>();
 
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    // Invariant: Short-circuit immediately upon proving existence
-    if (isGoal(current)) return true;
+  function dfs(current: State): boolean {
+    if (isGoal(current)) return true; // Short-circuit immediately on first witness
+
+    const key = JSON.stringify(current);
+    if (visited.has(key)) return false;
+    visited.add(key);
 
     for (const next of getNeighbors(current)) {
-      const key = serialize(next);
-      if (!visited.has(key)) {
-        visited.add(key);
-        queue.push(next);
-      }
+      if (dfs(next)) return true; // Propagate true upward without exploring siblings
     }
+    return false;
   }
-  return false;
+
+  return dfs(initialState);
 }
 
 // ============================================================================
-// 2. SEARCH PROBLEM: Constructive Witness Materialization (Backtracking)
+// 2. SEARCH PROBLEM: Constructive Witness Materialization (Input -> Witness | null)
 // ============================================================================
-function solveSearch<Choice, Witness>(
-  candidates: Choice[],
-  isComplete: (path: Choice[]) => boolean,
-  isValidNext: (path: Choice[], choice: Choice) => boolean,
-  buildWitness: (path: Choice[]) => Witness
-): Witness | null {
-  const path: Choice[] = [];
+function solveSearch<Step, Candidate>(
+  candidates: Candidate[],
+  isValidStep: (path: Step[], candidate: Candidate) => boolean,
+  isComplete: (path: Step[]) => boolean,
+  toStep: (candidate: Candidate) => Step
+): Step[] | null {
+  const path: Step[] = [];
 
-  function backtrack(): Witness | null {
-    if (isComplete(path)) {
-      return buildWitness(path); // Materialize valid certificate
+  function backtrack(): boolean {
+    if (isComplete(path)) return true; // Freeze `path` as the valid witness
+
+    for (const candidate of candidates) {
+      if (!isValidStep(path, candidate)) continue; // Prune invalid branch
+
+      path.push(toStep(candidate)); // Apply choice
+      if (backtrack()) return true; // Witness found; unwind without popping
+      path.pop(); // Backtrack state
     }
-
-    for (const choice of candidates) {
-      if (!isValidNext(path, choice)) continue; // Prune invalid branch
-
-      path.push(choice);
-      const result = backtrack();
-      if (result !== null) return result; // Halt on first valid witness
-      path.pop(); // Restore state
-    }
-    return null;
+    return false;
   }
 
-  return backtrack();
+  return backtrack() ? path : null;
 }
 
 // ============================================================================
-// 3. OPTIMIZATION PROBLEM: Parametric Binary Search (Optimization -> Decision)
+// 3. OPTIMIZATION PROBLEM: Parametric Search Reduction (Optimization -> Decision)
 // ============================================================================
-function solveOptimizationMinThreshold(
-  low: number,
-  high: number,
-  isFeasible: (threshold: number) => boolean
+function solveOptimizationParametric(
+  minBound: number,
+  maxBound: number,
+  isFeasible: (threshold: number) => boolean // Monotonic Decision Oracle
 ): number {
-  let left = low;
-  let right = high;
-  let best = high;
+  let left = minBound;
+  let right = maxBound;
+  let bestAnswer = maxBound;
 
-  // Invariant: isFeasible transitions monotonically from false -> true
   while (left <= right) {
     const mid = left + Math.floor((right - left) / 2);
+
     if (isFeasible(mid)) {
-      best = mid;      // Valid candidate; record and search left for tighter bound
-      right = mid - 1;
+      bestAnswer = mid; // Record valid bound
+      right = mid - 1;  // Prune all larger bounds to minimize objective
     } else {
-      left = mid + 1;  // Infeasible; discard entire lower half
+      left = mid + 1;   // Prune all smaller bounds; infeasible
     }
   }
-  return best;
+
+  return bestAnswer;
 }
 
 // ============================================================================
-// 4. COUNTING PROBLEM: State Compression via Additive Dynamic Programming
+// 4. COUNTING PROBLEM: Additive DP State Compression (Input -> number)
 // ============================================================================
-function solveCountingWays(target: number, transitions: number[]): number {
-  // dp[x] stores exact count of disjoint ways to reach state x
-  const dp = new Array<number>(target + 1).fill(0);
-  dp[0] = 1; // Base case: 1 way to form empty sum
+function solveCounting<State extends string | number>(
+  initialState: State,
+  isBaseSuccess: (s: State) => boolean,
+  isBaseFailure: (s: State) => boolean,
+  getTransitions: (s: State) => State[]
+): number {
+  const memo = new Map<State, number>();
 
-  // Order of loops enforces combinations vs permutations
-  for (const step of transitions) {
-    for (let x = step; x <= target; x++) {
-      dp[x] += dp[x - step];
+  function countWays(state: State): number {
+    if (isBaseSuccess(state)) return 1; // 1 valid path completed
+    if (isBaseFailure(state)) return 0; // 0 valid paths along this branch
+    if (memo.has(state)) return memo.get(state)!;
+
+    let totalWays = 0;
+    for (const nextState of getTransitions(state)) {
+      totalWays += countWays(nextState); // Addition Rule over disjoint subproblems
     }
+
+    memo.set(state, totalWays);
+    return totalWays;
   }
-  return dp[target];
+
+  return countWays(initialState);
 }
 
 // ============================================================================
-// 5. FUNCTION PROBLEM: Deterministic Canonical Transformation
+// 5. FUNCTION PROBLEM: Canonical Normalization (Input -> Canonical Output)
 // ============================================================================
-function solveFunctionCanonical<Input, Normalized, Output>(
-  rawInput: Input[],
-  normalize: (items: Input[]) => Normalized[],
-  reduceStep: (acc: Output[], item: Normalized) => Output[]
-): Output[] {
-  // Establish deterministic canonical ordering before single-pass reduction
-  const ordered = normalize(rawInput);
-  return ordered.reduce<Output[]>(reduceStep, []);
+function solveFunctionCanonical<T>(
+  items: T[],
+  compareFn: (a: T, b: T) => number,
+  reduceStep: (acc: T[], current: T) => T[]
+): T[] {
+  // Step 1: Enforce canonical ordering to eliminate arbitrary permutations
+  const normalized = [...items].sort(compareFn);
+
+  // Step 2: Deterministic single-pass reduction
+  return normalized.reduce(reduceStep, []);
 }
 
 // ============================================================================
-// 6. PROMISE PROBLEM: Local-to-Global Binary Deduction
+// 6. PROMISE PROBLEM: Local-to-Global Deduction (Promised Input -> Output)
 // ============================================================================
-function solvePromisePeak(nums: number[]): number {
-  // Promise: nums[-1] = -Infinity, nums[n] = -Infinity, and nums[i] !== nums[i+1]
+function solvePromiseBisection(
+  nums: number[],
+  goRightPredicate: (nums: number[], mid: number) => boolean
+): number {
   let left = 0;
   let right = nums.length - 1;
 
+  // Global invariant guaranteed by problem promise ensures convergence without full scan
   while (left < right) {
     const mid = left + Math.floor((right - left) / 2);
-    // Local slope strictly guarantees a peak exists on the ascending side
-    if (nums[mid] < nums[mid + 1]) {
+    if (goRightPredicate(nums, mid)) {
       left = mid + 1;
     } else {
       right = mid;
     }
   }
+
   return left;
 }
 ```
 
 ---
 
-## Part 4: 2D Synthesis Matrix with Asymptotic Complexity Bounds
+## Part 4: 2D Synthesis Matrix (Input Topology x Output Requirement)
 
-Every algorithmic problem sits at the intersection of an **Input Topology** (rows) and an **Output Requirement** (columns). Each cell below provides a canonical problem along with its optimal **Time** and **Space** complexity.
+Because **Input Topology** (data geometry) and **Output Requirement** (return contract) are orthogonal, any real-world problem sits at their intersection. Identifying both axes immediately tells you which algorithmic tool to deploy and what asymptotic bounds to expect.
 
-### Visual Connection: How Input Topology & Output Class Intersect
+### Visual Bridge: Connecting Input Structure to Output Strategy
 
 ```mermaid
 flowchart LR
-    subgraph Input ["Axis 1: Input Topology"]
-        I1["Linear & Ordered"]
-        I2["Graph & Relational"]
-        I3["Multi-Stage"]
-        I4["Combinatorial"]
-        I5["Dynamic / Streaming"]
+    subgraph Axis1["Axis 1: Input Topology"]
+        I1[Linear Sequence]
+        I2[Graph Network]
+        I3[Multi-Stage Process]
+        I4[Combinatorial Space]
+        I5[Streaming Data]
     end
 
-    Bridge{{"<b>Problem Specification</b><br/>(Input + Output)"}}
-
-    subgraph Output ["Axis 2: Output Class"]
-        O1["Decision (Bool)"]
-        O2["Search (Witness)"]
-        O3["Optimization (Min/Max)"]
-        O4["Counting (#P)"]
-        O5["Function (f(x))"]
-        O6["Promise (Invariant)"]
+    subgraph Bridge["Synthesis Engine"]
+        B1{Combine Structure + Contract}
     end
 
-    I1 & I2 & I3 & I4 & I5 --> Bridge
-    Bridge --> O1 & O2 & O3 & O4 & O5 & O6
+    subgraph Axis2["Axis 2: Output Requirement"]
+        O1[Decision: Bool]
+        O2[Search: Witness]
+        O3[Optimization: Min/Max]
+        O4[Counting: #Ways]
+        O5[Function: Canonical]
+        O6[Promise: Invariant]
+    end
+
+    I1 & I2 & I3 & I4 & I5 --> B1
+    O1 & O2 & O3 & O4 & O5 & O6 --> B1
+
+    B1 --> R1[Linear + Optimization -> Sliding Window / Monotonic Stack]
+    B1 --> R2[Graph + Search -> TopoSort / BFS Parent Pointers]
+    B1 --> R3[Multi-Stage + Counting -> Additive DP Table]
+    B1 --> R4[Combinatorial + Optimization -> Parametric Binary Search]
+    B1 --> R5[Linear + Promise -> O log N Bisection / O 1 XOR]
 ```
-
-### Complete 2D Complexity Matrix
-
-| Input Topology \ Output Class | Decision (`Bool`) | Search (`Witness`) | Optimization (`Min/Max`) | Counting (`#Ways`) | Function (`f(x) -> y`) | Promise (`Hidden Invariant`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Linear & Ordered Sequences** | **Valid Palindrome**<br>Time: $O(N)$<br>Space: $O(1)$ | **Two Sum (Sorted)**<br>Time: $O(N)$<br>Space: $O(1)$ | **Longest Substring No Repeat**<br>Time: $O(N)$<br>Space: $O(\min(N, \Sigma))$ | **Subarray Sum Equals K**<br>Time: $O(N)$<br>Space: $O(N)$ | **Largest Rectangle in Histogram**<br>Time: $O(N)$<br>Space: $O(N)$ | **Find Peak Element**<br>Time: $O(\log N)$<br>Space: $O(1)$ |
-| **2. Graph & Relational Networks** | **Course Schedule**<br>Time: $O(V + E)$<br>Space: $O(V + E)$ | **Course Schedule II**<br>Time: $O(V + E)$<br>Space: $O(V + E)$ | **Network Delay Time**<br>Time: $O(E \log V)$<br>Space: $O(V + E)$ | **Number of Islands**<br>Time: $O(R \cdot C)$<br>Space: $O(R \cdot C)$ | **Redundant Connection**<br>Time: $O(N \cdot \alpha(N))$<br>Space: $O(N)$ | **Find the Celebrity**<br>Time: $O(N)$<br>Space: $O(1)$ |
-| **3. Multi-Stage Optimization** | **Jump Game**<br>Time: $O(N)$<br>Space: $O(1)$ | **Word Break II**<br>Time: $O(N \cdot 2^N)$<br>Space: $O(N \cdot 2^N)$ | **Coin Change / Edit Distance**<br>Time: $O(N \cdot A)$ / $O(M \cdot N)$<br>Space: $O(A)$ / $O(N)$ | **Coin Change II / Unique Paths**<br>Time: $O(N \cdot A)$ / $O(M \cdot N)$<br>Space: $O(A)$ / $O(N)$ | **Merge Intervals**<br>Time: $O(N \log N)$<br>Space: $O(N)$ | **House Robber (Circular)**<br>Time: $O(N)$<br>Space: $O(1)$ |
-| **4. Combinatorial & Constraints** | **Word Search**<br>Time: $O(M \cdot N \cdot 3^L)$<br>Space: $O(L)$ | **N-Queens**<br>Time: $O(N!)$<br>Space: $O(N^2)$ | **Split Array Largest Sum**<br>Time: $O(N \log S)$<br>Space: $O(1)$ | **Target Sum (Ways)**<br>Time: $O(N \cdot S)$<br>Space: $O(S)$ | **Subsets / Combination Sum**<br>Time: $O(N \cdot 2^N)$<br>Space: $O(N)$ | **Single Number (XOR)**<br>Time: $O(N)$<br>Space: $O(1)$ |
-| **5. Dynamic & Streaming Data** | **Implement Trie (`search`)**<br>Time: $O(L)$<br>Space: $O(\text{Total Chars})$ | **Design Search Autocomplete**<br>Time: $O(L + K \log K)$<br>Space: $O(\text{Total Chars})$ | **Sliding Window Maximum**<br>Time: $O(N)$<br>Space: $O(K)$ | **Count of Smaller Numbers After Self**<br>Time: $O(N \log N)$<br>Space: $O(N)$ | **Find Median from Data Stream**<br>Time: $O(\log N)$ add / $O(1)$ find<br>Space: $O(N)$ | **First Missing Positive**<br>Time: $O(N)$<br>Space: $O(1)$ |
-
-*(Legend: $N$ = elements, $V$ = vertices, $E$ = edges, $A$ = target amount, $S$ = sum range, $L$ = word/path length, $\Sigma$ = alphabet size, $\alpha(N)$ = inverse Ackermann function.)*
 
 ---
 
-## Part 5: TypeScript Deep Dives into All Foundational Teaching Examples
+### Master Synthesis & Complexity Matrix
 
-Below are complete, self-contained TypeScript implementations for every foundational teaching example across both classification schemas, annotated with the exact mathematical invariant that unlocks optimal performance.
+> **Notation Key:** `N` = input length / nodes, `E` = edges, `K` = target sum / capacity / window size, `S` = answer search range, `L` = string/word length. Space denotes **auxiliary space** (excluding output storage).
 
-### Schema A: Input Topology Teaching Examples (14 Core Problems)
+| Input Topology | Decision (`bool`) | Search (`Witness`) | Optimization (`Min / Max`) | Counting (`#Ways`) | Function (`Canonical`) | Promise (`Precondition`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. Linear & Ordered Sequences** | **Contains Duplicate**<br>Time: `O(N)`<br>Space: `O(N)` | **Two Sum**<br>Time: `O(N)`<br>Space: `O(N)` | **Largest Rectangle in Histogram**<br>Time: `O(N)`<br>Space: `O(N)` | **Subarray Sum Equals K**<br>Time: `O(N)`<br>Space: `O(N)` | **Product of Array Except Self**<br>Time: `O(N)`<br>Space: `O(1)` | **Find Peak Element**<br>Time: `O(log N)`<br>Space: `O(1)` |
+| **2. Graph & Relational Networks** | **Course Schedule**<br>Time: `O(V + E)`<br>Space: `O(V + E)` | **Course Schedule II**<br>Time: `O(V + E)`<br>Space: `O(V + E)` | **Network Delay Time**<br>Time: `O(E log V)`<br>Space: `O(V + E)` | **Number of Islands**<br>Time: `O(R * C)`<br>Space: `O(R * C)` | **Clone Graph**<br>Time: `O(V + E)`<br>Space: `O(V)` | **Find the Celebrity**<br>Time: `O(N)`<br>Space: `O(1)` |
+| **3. Multi-Stage Optimization** | **Jump Game**<br>Time: `O(N)`<br>Space: `O(1)` | **Coin Change (Reconstruct)**<br>Time: `O(N * K)`<br>Space: `O(K)` | **Edit Distance**<br>Time: `O(M * N)`<br>Space: `O(min(M, N))` | **Unique Paths**<br>Time: `O(M * N)`<br>Space: `O(N)` | **Merge Intervals**<br>Time: `O(N log N)`<br>Space: `O(log N)` | **Best Time to Buy/Sell Stock II**<br>Time: `O(N)`<br>Space: `O(1)` |
+| **4. Combinatorial & Constraints** | **Word Search**<br>Time: `O(R * C * 3^L)`<br>Space: `O(L)` | **Sudoku Solver**<br>Time: `O(9^E)`<br>Space: `O(E)` | **Split Array Largest Sum**<br>Time: `O(N log S)`<br>Space: `O(1)` | **Combination Sum IV**<br>Time: `O(N * K)`<br>Space: `O(K)` | **Subsets II**<br>Time: `O(N * 2^N)`<br>Space: `O(N)` | **Single Number**<br>Time: `O(N)`<br>Space: `O(1)` |
+| **5. Dynamic & Streaming Data** | **Design Hit Counter (Threshold)**<br>Time: `O(1)` amort.<br>Space: `O(W)` | **LRU Cache (`get`)**<br>Time: `O(1)`<br>Space: `O(C)` | **Sliding Window Maximum**<br>Time: `O(N)`<br>Space: `O(K)` | **Range Sum Query (Count > X)**<br>Time: `O(log^2 N)`<br>Space: `O(N log N)` | **Find Median from Data Stream**<br>Time: `O(log N)`<br>Space: `O(N)` | **First Bad Version**<br>Time: `O(log N)`<br>Space: `O(1)` |
 
-#### 1. Linear & Ordered Sequences
+---
 
-##### 1A. Longest Substring Without Repeating Characters *(Sliding Window)*
-* **Invariant:** Maintain a window `[left, right]` with unique characters. When `s[right]` is already inside the current window, jump `left` directly past its last seen index.
-* **Complexity:** Time $O(N)$, Space $O(\min(N, \Sigma))$.
+## Part 5: TypeScript Deep Dives into Foundational Teaching Examples
+
+### 5.1 Input Topology Teaching Examples
+
+#### 1. Longest Substring Without Repeating Characters *(Linear: Sliding Window)*
+* **Invariant:** The window `[left, right]` always contains unique characters. When `s[right]` is already inside the window at index `prevIdx >= left`, jumping `left = prevIdx + 1` restores uniqueness in O(1) without scanning intermediate indices.
+* **Complexity:** Time `O(N)` | Space `O(min(N, Sigma))` where `Sigma` is alphabet size.
 
 ```typescript
 function lengthOfLongestSubstring(s: string): number {
@@ -374,70 +465,73 @@ function lengthOfLongestSubstring(s: string): number {
 
   for (let right = 0; right < s.length; right++) {
     const char = s[right];
-    if (lastSeen.has(char) && lastSeen.get(char)! >= left) {
-      // Prune all substrings starting at or before the duplicate index
-      left = lastSeen.get(char)! + 1;
+    const prevIdx = lastSeen.get(char);
+
+    // Prune all start positions <= prevIdx since they would include duplicate `char`
+    if (prevIdx !== undefined && prevIdx >= left) {
+      left = prevIdx + 1;
     }
+
     lastSeen.set(char, right);
     maxLen = Math.max(maxLen, right - left + 1);
   }
+
   return maxLen;
 }
 ```
 
-##### 1B. Largest Rectangle in Histogram *(Monotonic Stack)*
-* **Invariant:** A bar at index `i` can extend left and right until it hits a strictly smaller bar. Maintaining a monotonically increasing stack of indices resolves both boundaries in $O(1)$ amortized time per bar.
-* **Complexity:** Time $O(N)$, Space $O(N)$.
+#### 2. Largest Rectangle in Histogram *(Linear: Monotonic Stack)*
+* **Invariant:** Maintain a stack of bar indices with strictly increasing heights. When a shorter bar `heights[i]` arrives, it acts as the **first smaller bar to the right** for every taller bar popped from the stack, while the new stack top acts as the **first smaller bar to the left**.
+* **Complexity:** Time `O(N)` (each index pushed/popped once) | Space `O(N)`.
 
 ```typescript
 function largestRectangleArea(heights: number[]): number {
-  // Append 0 height sentinel to flush all remaining bars at the end
-  const padded = [...heights, 0];
-  const stack: number[] = []; // Stores indices of increasing bar heights
+  const stack: number[] = []; // Stores indices of monotonically increasing heights
   let maxArea = 0;
 
-  for (let i = 0; i < padded.length; i++) {
-    while (stack.length > 0 && padded[i] < padded[stack[stack.length - 1]]) {
-      const height = padded[stack.pop()!];
-      // Right boundary is i; left boundary is the new top of stack
-      const width = stack.length === 0 ? i : i - stack[stack.length - 1] - 1;
+  for (let i = 0; i <= heights.length; i++) {
+    // Sentinel height 0 at i === heights.length flushes all remaining bars
+    const currentHeight = i === heights.length ? 0 : heights[i];
+
+    while (stack.length > 0 && currentHeight < heights[stack[stack.length - 1]]) {
+      const height = heights[stack.pop()!];
+      const leftBoundary = stack.length === 0 ? -1 : stack[stack.length - 1];
+      const width = i - leftBoundary - 1;
       maxArea = Math.max(maxArea, height * width);
     }
+
     stack.push(i);
   }
+
   return maxArea;
 }
 ```
 
-##### 1C. Subarray Sum Equals K *(Prefix Sum + Hash Map)*
-* **Invariant:** $\text{sum}(i..j) = P[j] - P[i-1]$. Counting subarrays ending at $j$ with sum $k$ reduces to counting historical prefix sums equal to $P[j] - k$.
-* **Complexity:** Time $O(N)$, Space $O(N)$.
+#### 3. Subarray Sum Equals K *(Linear: Prefix Sum + Hash Map)*
+* **Invariant:** `sum(i..j) = prefix[j] - prefix[i - 1]`. Finding subarrays ending at `j` with sum `k` is equivalent to counting historical prefixes equal to `prefix[j] - k`.
+* **Complexity:** Time `O(N)` | Space `O(N)`.
 
 ```typescript
 function subarraySum(nums: number[], k: number): number {
   const prefixCounts = new Map<number, number>([[0, 1]]);
-  let currentSum = 0;
-  let count = 0;
+  let currentPrefix = 0;
+  let totalSubarrays = 0;
 
   for (const num of nums) {
-    currentSum += num;
-    const needed = currentSum - k;
-    if (prefixCounts.has(needed)) {
-      count += prefixCounts.get(needed)!;
-    }
-    prefixCounts.set(currentSum, (prefixCounts.get(currentSum) ?? 0) + 1);
+    currentPrefix += num;
+    const neededPrefix = currentPrefix - k;
+
+    totalSubarrays += prefixCounts.get(neededPrefix) ?? 0;
+    prefixCounts.set(currentPrefix, (prefixCounts.get(currentPrefix) ?? 0) + 1);
   }
-  return count;
+
+  return totalSubarrays;
 }
 ```
 
----
-
-#### 2. Graph & Relational Networks
-
-##### 2A. Number of Islands *(Grid DFS / Connected Components)*
-* **Invariant:** Mutating visited land cells (`'1' -> '0'`) enforces visited-set idempotence in $O(1)$ auxiliary space, ensuring each cell is traversed at most once.
-* **Complexity:** Time $O(R \cdot C)$, Space $O(R \cdot C)$ recursion stack worst-case.
+#### 4. Number of Islands *(Graph: Implicit Grid DFS)*
+* **Invariant:** Each unvisited `'1'` initiates a connected component traversal. Mutating visited land to `'0'` acts as an O(1)-space visited set, guaranteeing every cell is processed once.
+* **Complexity:** Time `O(R * C)` | Space `O(R * C)` worst-case recursion stack.
 
 ```typescript
 function numIslands(grid: string[][]): number {
@@ -448,7 +542,7 @@ function numIslands(grid: string[][]): number {
 
   function sinkIsland(r: number, c: number): void {
     if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] === "0") return;
-    grid[r][c] = "0"; // Mark visited in-place
+    grid[r][c] = "0"; // Mark visited in place
     sinkIsland(r + 1, c);
     sinkIsland(r - 1, c);
     sinkIsland(r, c + 1);
@@ -463,18 +557,19 @@ function numIslands(grid: string[][]): number {
       }
     }
   }
+
   return islands;
 }
 ```
 
-##### 2B. Course Schedule *(Topological Sort / Kahn's Algorithm)*
-* **Invariant:** A directed graph is a DAG (no cyclic dependencies) if and only if iteratively removing vertices with `inDegree === 0` visits all $V$ vertices.
-* **Complexity:** Time $O(V + E)$, Space $O(V + E)$.
+#### 5. Course Schedule *(Graph: Topological Sort / Kahn's Algorithm)*
+* **Invariant:** A directed graph has a valid dependency ordering if and only if it is a DAG. Repeatedly peeling vertices with `inDegree === 0` visits all `V` vertices iff no directed cycle exists.
+* **Complexity:** Time `O(V + E)` | Space `O(V + E)`.
 
 ```typescript
 function canFinish(numCourses: number, prerequisites: number[][]): boolean {
-  const inDegree = new Array<number>(numCourses).fill(0);
   const adj: number[][] = Array.from({ length: numCourses }, () => []);
+  const inDegree = new Array<number>(numCourses).fill(0);
 
   for (const [course, prereq] of prerequisites) {
     adj[prereq].push(course);
@@ -486,22 +581,26 @@ function canFinish(numCourses: number, prerequisites: number[][]): boolean {
     if (inDegree[i] === 0) queue.push(i);
   }
 
-  let visitedCount = 0;
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    visitedCount++;
+  let completed = 0;
+  let head = 0; // O(1) pointer queue instead of Array.shift()
+
+  while (head < queue.length) {
+    const curr = queue[head++];
+    completed++;
+
     for (const next of adj[curr]) {
       inDegree[next]--;
       if (inDegree[next] === 0) queue.push(next);
     }
   }
-  return visitedCount === numCourses;
+
+  return completed === numCourses;
 }
 ```
 
-##### 2C. Network Delay Time *(Dijkstra's Shortest Path)*
-* **Invariant:** With non-negative edge weights, popping the unvisited node with the minimum tentative distance guarantees its shortest path is finalized.
-* **Complexity:** Time $O(E \log V)$, Space $O(V + E)$.
+#### 6. Network Delay Time *(Graph: Dijkstra's Shortest Path)*
+* **Invariant:** With strictly non-negative edge weights, popping the unvisited node `u` with the minimum tentative distance guarantees `dist[u]` is final and cannot be improved by any future path.
+* **Complexity:** Time `O(E log V)` | Space `O(V + E)`.
 
 ```typescript
 function networkDelayTime(times: number[][], n: number, k: number): number {
@@ -511,34 +610,35 @@ function networkDelayTime(times: number[][], n: number, k: number): number {
   const dist = new Array<number>(n + 1).fill(Infinity);
   dist[k] = 0;
 
-  // Min-priority queue storing [distance, node]
-  const pq: Array<[number, number]> = [[0, k]];
+  // Min-heap of [distance, node]
+  const minHeap: Array<[number, number]> = [[0, k]];
 
-  while (pq.length > 0) {
-    pq.sort((a, b) => a[0] - b[0]); // Extract min (use binary heap in prod)
-    const [d, u] = pq.shift()!;
-    if (d > dist[u]) continue; // Stale entry pruning
+  while (minHeap.length > 0) {
+    minHeap.sort((a, b) => a[0] - b[0]); // Replace with binary heap in prod for O(log V)
+    const [d, u] = minHeap.shift()!;
 
-    for (const [v, w] of adj[u]) {
-      if (dist[u] + w < dist[v]) {
-        dist[v] = dist[u] + w;
-        pq.push([dist[v], v]);
+    if (d > dist[u]) continue; // Stale heap entry pruned
+
+    for (const [v, weight] of adj[u]) {
+      if (dist[u] + weight < dist[v]) {
+        dist[v] = dist[u] + weight;
+        minHeap.push([dist[v], v]);
       }
     }
   }
 
-  let maxTime = 0;
+  let maxDelay = 0;
   for (let i = 1; i <= n; i++) {
     if (dist[i] === Infinity) return -1;
-    maxTime = Math.max(maxTime, dist[i]);
+    maxDelay = Math.max(maxDelay, dist[i]);
   }
-  return maxTime;
+  return maxDelay;
 }
 ```
 
-##### 2D. Redundant Connection *(Disjoint Set Union / Union-Find)*
-* **Invariant:** Adding an edge between two vertices that already share the same connected component root creates a cycle.
-* **Complexity:** Time $O(N \cdot \alpha(N))$, Space $O(N)$.
+#### 7. Redundant Connection *(Graph: Disjoint Set Union / Union-Find)*
+* **Invariant:** Adding edges one by one to an acyclic forest creates a cycle at the exact edge `(u, v)` where `find(u) === find(v)` already holds.
+* **Complexity:** Time `O(N * alpha(N))` (nearly `O(N)`) | Space `O(N)`.
 
 ```typescript
 function findRedundantConnection(edges: number[][]): number[] {
@@ -557,17 +657,14 @@ function findRedundantConnection(edges: number[][]): number[] {
     if (rootU === rootV) return [u, v]; // Cycle detected
     parent[rootU] = rootV;
   }
+
   return [];
 }
 ```
 
----
-
-#### 3. Multi-Stage Optimization
-
-##### 3A. Coin Change *(1D Unbounded Knapsack DP)*
-* **Invariant:** $\text{dp}[a] = 1 + \min_{c \in \text{coins}} \text{dp}[a - c]$. The minimum coins needed for amount $a$ depends strictly on optimal solutions for smaller amounts.
-* **Complexity:** Time $O(\text{Amount} \cdot |\text{Coins}|)$, Space $O(\text{Amount})$.
+#### 8. Coin Change *(Multi-Stage: 1D Unbounded Knapsack DP)*
+* **Invariant:** `dp[a]` stores the minimum coins required to form amount `a`. Every optimal solution for `a` ends with one coin `c`, reducing to `1 + dp[a - c]`.
+* **Complexity:** Time `O(amount * coins.length)` | Space `O(amount)`.
 
 ```typescript
 function coinChange(coins: number[], amount: number): number {
@@ -581,19 +678,20 @@ function coinChange(coins: number[], amount: number): number {
       }
     }
   }
+
   return dp[amount] === Infinity ? -1 : dp[amount];
 }
 ```
 
-##### 3B. Edit Distance *(2D Sequence Alignment DP)*
-* **Invariant:** Comparing prefixes `word1[0..i]` and `word2[0..j]` reduces to three local operations: insert, delete, or replace.
-* **Complexity:** Time $O(M \cdot N)$, Space $O(M \cdot N)$ (reducible to $O(\min(M, N))$).
+#### 9. Edit Distance *(Multi-Stage: 2D Sequence Alignment DP)*
+* **Invariant:** `dp[i][j]` represents the minimum operations to convert `word1[0..i-1]` to `word2[0..j-1]`. Matching characters require zero cost (`dp[i-1][j-1]`); mismatches take `1 + min(insert, delete, replace)`.
+* **Complexity:** Time `O(M * N)` | Space `O(M * N)` (reducible to `O(min(M, N))`).
 
 ```typescript
 function minDistance(word1: string, word2: string): number {
   const m = word1.length;
   const n = word2.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
 
   for (let i = 0; i <= m; i++) dp[i][0] = i;
   for (let j = 0; j <= n; j++) dp[0][j] = j;
@@ -601,7 +699,7 @@ function minDistance(word1: string, word2: string): number {
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
       if (word1[i - 1] === word2[j - 1]) {
-        dp[i][j] = dp[i - 1][j - 1]; // Characters match; zero cost
+        dp[i][j] = dp[i - 1][j - 1];
       } else {
         dp[i][j] = 1 + Math.min(
           dp[i - 1][j],     // Delete
@@ -611,51 +709,40 @@ function minDistance(word1: string, word2: string): number {
       }
     }
   }
+
   return dp[m][n];
 }
 ```
 
-##### 3C. Merge Intervals & Jump Game *(Greedy Dominance)*
-* **Invariant (Merge Intervals):** Sorting by start time guarantees that overlapping intervals are always contiguous.
-* **Invariant (Jump Game):** Tracking the single furthest reachable index `maxReach` dominates tracking individual jump paths.
-* **Complexity:** Merge Intervals: Time $O(N \log N)$, Space $O(N)$. Jump Game: Time $O(N)$, Space $O(1)$.
+#### 10. Merge Intervals *(Multi-Stage: Canonical Sorting + Greedy)*
+* **Invariant:** Once sorted by `start` time, any interval overlapping with the active merged interval must appear immediately next. If `next.start > current.end`, no future interval can ever overlap `current`.
+* **Complexity:** Time `O(N log N)` | Space `O(log N)` for sorting.
 
 ```typescript
 function mergeIntervals(intervals: number[][]): number[][] {
   if (intervals.length <= 1) return intervals;
-  intervals.sort((a, b) => a[0] - b[0]);
 
+  intervals.sort((a, b) => a[0] - b[0]);
   const merged: number[][] = [intervals[0]];
+
   for (let i = 1; i < intervals.length; i++) {
     const last = merged[merged.length - 1];
     const curr = intervals[i];
+
     if (curr[0] <= last[1]) {
-      last[1] = Math.max(last[1], curr[1]); // Merge overlapping bounds
+      last[1] = Math.max(last[1], curr[1]); // Extend boundary greedily
     } else {
       merged.push(curr);
     }
   }
-  return merged;
-}
 
-function canJump(nums: number[]): boolean {
-  let maxReach = 0;
-  for (let i = 0; i < nums.length; i++) {
-    if (i > maxReach) return false; // Unreachable gap detected
-    maxReach = Math.max(maxReach, i + nums[i]);
-    if (maxReach >= nums.length - 1) return true;
-  }
-  return true;
+  return merged;
 }
 ```
 
----
-
-#### 4. Combinatorial & Constraints
-
-##### 4A. N-Queens *(Constraint Backtracking)*
-* **Invariant:** Placing one queen per row reduces choices to columns. Tracking occupied `cols`, `diag1 (r - c)`, and `diag2 (r + c)` in $O(1)$ sets prunes invalid placements immediately.
-* **Complexity:** Time $O(N!)$, Space $O(N^2)$.
+#### 11. N-Queens *(Combinatorial: Constraint Backtracking)*
+* **Invariant:** Placing one queen per row reduces the search from `N^2` cells to `N` choices per row. Tracking `cols`, `diag1 (r - c)`, and `diag2 (r + c)` in O(1) sets prunes invalid placements immediately.
+* **Complexity:** Time `O(N!)` | Space `O(N)`.
 
 ```typescript
 function solveNQueens(n: number): string[][] {
@@ -663,27 +750,28 @@ function solveNQueens(n: number): string[][] {
   const cols = new Set<number>();
   const diag1 = new Set<number>(); // r - c
   const diag2 = new Set<number>(); // r + c
-  const board: string[][] = Array.from({ length: n }, () => new Array(n).fill("."));
+  const board: string[][] = Array.from({ length: n }, () => new Array<string>(n).fill("."));
 
-  function backtrack(r: number): void {
-    if (r === n) {
-      results.push(board.map((row) => row.join("")));
+  function backtrack(row: number): void {
+    if (row === n) {
+      results.push(board.map((r) => r.join("")));
       return;
     }
-    for (let c = 0; c < n; c++) {
-      if (cols.has(c) || diag1.has(r - c) || diag2.has(r + c)) continue;
 
-      cols.add(c);
-      diag1.add(r - c);
-      diag2.add(r + c);
-      board[r][c] = "Q";
+    for (let col = 0; col < n; col++) {
+      if (cols.has(col) || diag1.has(row - col) || diag2.has(row + col)) continue;
 
-      backtrack(r + 1);
+      cols.add(col);
+      diag1.add(row - col);
+      diag2.add(row + col);
+      board[row][col] = "Q";
 
-      board[r][c] = ".";
-      cols.delete(c);
-      diag1.delete(r - c);
-      diag2.delete(r + c);
+      backtrack(row + 1);
+
+      board[row][col] = ".";
+      cols.delete(col);
+      diag1.delete(row - col);
+      diag2.delete(row + col);
     }
   }
 
@@ -692,48 +780,49 @@ function solveNQueens(n: number): string[][] {
 }
 ```
 
-##### 4B. Combination Sum *(Decision Tree with Lower-Bound Pruning)*
-* **Invariant:** Sorting candidates allows terminating the loop early (`break`) as soon as `candidates[i] > remainingTarget`, pruning all larger siblings.
-* **Complexity:** Time $O(N^{T/M + 1})$, Space $O(T/M)$ where $T$ = target, $M$ = min candidate.
+#### 12. Subsets II *(Combinatorial: Symmetry / Equivalence Pruning)*
+* **Invariant:** Sorting groups identical values adjacently. At any recursion depth `start`, skipping `nums[i] === nums[i - 1]` for `i > start` prevents generating duplicate subtrees while still allowing identical elements at deeper recursion levels.
+* **Complexity:** Time `O(N * 2^N)` | Space `O(N)`.
 
 ```typescript
-function combinationSum(candidates: number[], target: number): number[][] {
-  candidates.sort((a, b) => a - b);
+function subsetsWithDup(nums: number[]): number[][] {
+  nums.sort((a, b) => a - b);
   const results: number[][] = [];
   const path: number[] = [];
 
-  function backtrack(start: number, remaining: number): void {
-    if (remaining === 0) {
-      results.push([...path]);
-      return;
-    }
-    for (let i = start; i < candidates.length; i++) {
-      if (candidates[i] > remaining) break; // Prune remaining sorted candidates
-      path.push(candidates[i]);
-      backtrack(i, remaining - candidates[i]); // Allow reuse of same element
+  function backtrack(start: number): void {
+    results.push([...path]);
+
+    for (let i = start; i < nums.length; i++) {
+      // Prune symmetric duplicate branch at the same decision level
+      if (i > start && nums[i] === nums[i - 1]) continue;
+
+      path.push(nums[i]);
+      backtrack(i + 1);
       path.pop();
     }
   }
 
-  backtrack(0, target);
+  backtrack(0);
   return results;
 }
 ```
 
-##### 4C. Split Array Largest Sum *(Parametric Binary Search)*
-* **Invariant:** The feasibility predicate `canSplit(maxAllowedSum, k)` is monotonic over `[max(nums), sum(nums)]`.
-* **Complexity:** Time $O(N \log(\sum \text{nums}))$, Space $O(1)$.
+#### 13. Split Array Largest Sum *(Combinatorial: Parametric Binary Search)*
+* **Invariant:** The feasibility predicate `canSplit(maxAllowedSum, k)` is monotonic over `[max(nums), sum(nums)]`. Binary searching the answer reduces an NP-hard-style partitioning objective to `O(log S)` greedy scans.
+* **Complexity:** Time `O(N log S)` where `S = sum(nums) - max(nums)` | Space `O(1)`.
 
 ```typescript
 function splitArray(nums: number[], k: number): number {
   let left = Math.max(...nums);
-  let right = nums.reduce((a, b) => a + b, 0);
+  let right = nums.reduce((acc, v) => acc + v, 0);
 
-  function canSplit(limit: number): boolean {
+  function canSplit(maxSum: number): boolean {
     let subarrays = 1;
     let currentSum = 0;
+
     for (const num of nums) {
-      if (currentSum + num > limit) {
+      if (currentSum + num > maxSum) {
         subarrays++;
         currentSum = num;
         if (subarrays > k) return false;
@@ -747,102 +836,41 @@ function splitArray(nums: number[], k: number): number {
   while (left < right) {
     const mid = left + Math.floor((right - left) / 2);
     if (canSplit(mid)) {
-      right = mid;
+      right = mid; // Feasible; try smaller maximum sum
     } else {
       left = mid + 1;
     }
   }
+
   return left;
 }
 ```
 
----
-
-#### 5. Dynamic & Streaming Data
-
-##### 5A. Find Median from Data Stream *(Dual Heaps)*
-* **Invariant:** Partition the stream into a max-heap (`lowerHalf`) and min-heap (`upperHalf`) such that `0 <= lowerHalf.size - upperHalf.size <= 1`.
-* **Complexity:** Time $O(\log N)$ per insertion, $O(1)$ median lookup; Space $O(N)$.
-
-```typescript
-class MedianFinder {
-  private lowerMaxHeap: number[] = []; // Stores negated values to simulate max-heap
-  private upperMinHeap: number[] = [];
-
-  private pushHeap(heap: number[], val: number): void {
-    heap.push(val);
-    let idx = heap.length - 1;
-    while (idx > 0) {
-      const parent = (idx - 1) >> 1;
-      if (heap[parent] <= heap[idx]) break;
-      [heap[parent], heap[idx]] = [heap[idx], heap[parent]];
-      idx = parent;
-    }
-  }
-
-  private popHeap(heap: number[]): number {
-    const top = heap[0];
-    const last = heap.pop()!;
-    if (heap.length > 0) {
-      heap[0] = last;
-      let idx = 0;
-      while (true) {
-        let smallest = idx;
-        const l = 2 * idx + 1;
-        const r = 2 * idx + 2;
-        if (l < heap.length && heap[l] < heap[smallest]) smallest = l;
-        if (r < heap.length && heap[r] < heap[smallest]) smallest = r;
-        if (smallest === idx) break;
-        [heap[idx], heap[smallest]] = [heap[smallest], heap[idx]];
-        idx = smallest;
-      }
-    }
-    return top;
-  }
-
-  addNum(num: number): void {
-    this.pushHeap(this.lowerMaxHeap, -num);
-    this.pushHeap(this.upperMinHeap, -this.popHeap(this.lowerMaxHeap));
-
-    if (this.upperMinHeap.length > this.lowerMaxHeap.length) {
-      this.pushHeap(this.lowerMaxHeap, -this.popHeap(this.upperMinHeap));
-    }
-  }
-
-  findMedian(): number {
-    if (this.lowerMaxHeap.length > this.upperMinHeap.length) {
-      return -this.lowerMaxHeap[0];
-    }
-    return (-this.lowerMaxHeap[0] + this.upperMinHeap[0]) / 2;
-  }
-}
-```
-
-##### 5B. Implement Trie (Prefix Tree) *(Tree-Structured String Compression)*
-* **Invariant:** Shared string prefixes share identical ancestor paths, making prefix queries independent of dictionary cardinality.
-* **Complexity:** Time $O(L)$ per operation ($L$ = word length), Space $O(\text{Total Characters})$.
+#### 14. Implement Trie *(Streaming: Prefix Tree)*
+* **Invariant:** Every path from root to node encodes a shared string prefix, making prefix membership and insertion dependent strictly on key length `L` rather than total dictionary size `N`.
+* **Complexity:** Time `O(L)` per operation | Space `O(Total Characters)`.
 
 ```typescript
 class TrieNode {
   children = new Map<string, TrieNode>();
-  isEndOfWord = false;
+  isEnd = false;
 }
 
 class Trie {
   private root = new TrieNode();
 
   insert(word: string): void {
-    let curr = this.root;
+    let node = this.root;
     for (const ch of word) {
-      if (!curr.children.has(ch)) curr.children.set(ch, new TrieNode());
-      curr = curr.children.get(ch)!;
+      if (!node.children.has(ch)) node.children.set(ch, new TrieNode());
+      node = node.children.get(ch)!;
     }
-    curr.isEndOfWord = true;
+    node.isEnd = true;
   }
 
   search(word: string): boolean {
     const node = this.traverse(word);
-    return node !== null && node.isEndOfWord;
+    return node !== null && node.isEnd;
   }
 
   startsWith(prefix: string): boolean {
@@ -850,28 +878,29 @@ class Trie {
   }
 
   private traverse(str: string): TrieNode | null {
-    let curr = this.root;
+    let node = this.root;
     for (const ch of str) {
-      if (!curr.children.has(ch)) return null;
-      curr = curr.children.get(ch)!;
+      const next = node.children.get(ch);
+      if (!next) return null;
+      node = next;
     }
-    return curr;
+    return node;
   }
 }
 ```
 
-##### 5C. Range Sum Query - Mutable *(Fenwick Tree / Binary Indexed Tree)*
-* **Invariant:** Each index `i` stores the sum of a range of length `i & -i` (lowest set bit), enabling $O(\log N)$ prefix sums and point updates.
-* **Complexity:** Time $O(\log N)$ update & query, $O(N)$ build; Space $O(N)$.
+#### 15. Range Sum Query - Mutable *(Streaming: Fenwick Tree / BIT)*
+* **Invariant:** Each index `i` in a 1-indexed Binary Indexed Tree stores the sum of a power-of-two range determined by its lowest set bit `i & -i`, enabling `O(log N)` prefix queries and point updates.
+* **Complexity:** Time `O(log N)` per update/query | Space `O(N)`.
 
 ```typescript
 class NumArray {
   private nums: number[];
-  private bit: number[];
+  private tree: number[];
 
   constructor(nums: number[]) {
-    this.nums = new Array(nums.length).fill(0);
-    this.bit = new Array(nums.length + 1).fill(0);
+    this.nums = new Array<number>(nums.length).fill(0);
+    this.tree = new Array<number>(nums.length + 1).fill(0);
     for (let i = 0; i < nums.length; i++) {
       this.update(i, nums[i]);
     }
@@ -880,34 +909,35 @@ class NumArray {
   update(index: number, val: number): void {
     const delta = val - this.nums[index];
     this.nums[index] = val;
-    for (let i = index + 1; i < this.bit.length; i += i & -i) {
-      this.bit[i] += delta;
+    for (let i = index + 1; i < this.tree.length; i += i & -i) {
+      this.tree[i] += delta;
     }
-  }
-
-  private prefixSum(index: number): number {
-    let sum = 0;
-    for (let i = index + 1; i > 0; i -= i & -i) {
-      sum += this.bit[i];
-    }
-    return sum;
   }
 
   sumRange(left: number, right: number): number {
-    return this.prefixSum(right) - this.prefixSum(left - 1);
+    return this.prefixSum(right + 1) - this.prefixSum(left);
+  }
+
+  private prefixSum(i: number): number {
+    let sum = 0;
+    for (; i > 0; i -= i & -i) {
+      sum += this.tree[i];
+    }
+    return sum;
   }
 }
 ```
 
 ---
 
-### Schema B: Output Requirement Teaching Examples (Distinct Class Representatives)
+### 5.2 Output Requirement Teaching Examples
 
-*(Note: Examples already covered in Schema A—such as `Course Schedule`, `Jump Game`, `Coin Change`, `Split Array Largest Sum`, `Subarray Sum Equals K`, `Merge Intervals`, and `MedianFinder`—are omitted here to avoid duplication; below are the remaining distinct teaching examples from Part 2.)*
+*(Includes the distinct teaching examples introduced in Part 2 that are not already covered in Section 5.1.)*
 
-#### 1. Decision Class: Word Search *(Grid DFS with Early Exit)*
-* **Invariant:** Short-circuits immediately (`return true`) the instant a valid path matching `word` is found, restoring board state on backtrack.
-* **Complexity:** Time $O(M \cdot N \cdot 3^L)$, Space $O(L)$.
+#### 1. Word Search *(Decision Problem: Existential Grid Backtracking)*
+* **Contract:** Return `true` iff the word exists on the board.
+* **Invariant:** Mutating the current cell to `'#'` enforces simple-path non-reuse in O(1) space, and returning `true` immediately short-circuits all remaining DFS branches.
+* **Complexity:** Time `O(R * C * 3^L)` | Space `O(L)`.
 
 ```typescript
 function exist(board: string[][], word: string): boolean {
@@ -915,12 +945,12 @@ function exist(board: string[][], word: string): boolean {
   const cols = board[0].length;
 
   function dfs(r: number, c: number, idx: number): boolean {
-    if (idx === word.length) return true; // Existential proof found
+    if (idx === word.length) return true;
     if (r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] !== word[idx]) {
       return false;
     }
 
-    const temp = board[r][c];
+    const saved = board[r][c];
     board[r][c] = "#"; // Mark path visited
 
     const found =
@@ -929,7 +959,7 @@ function exist(board: string[][], word: string): boolean {
       dfs(r, c + 1, idx + 1) ||
       dfs(r, c - 1, idx + 1);
 
-    board[r][c] = temp; // Restore state
+    board[r][c] = saved; // Restore cell
     return found;
   }
 
@@ -942,125 +972,186 @@ function exist(board: string[][], word: string): boolean {
 }
 ```
 
-#### 2. Search Class: Course Schedule II & Two Sum *(Witness Construction)*
-* **Invariant:** Instead of returning a boolean, records the actual certificate (`order` array or `[indexA, indexB]` tuple).
-* **Complexity:** Course Schedule II: Time $O(V + E)$, Space $O(V + E)$. Two Sum: Time $O(N)$, Space $O(N)$.
+#### 2. Jump Game *(Decision Problem: Greedy Reachability)*
+* **Contract:** Return `true` iff index `n - 1` is reachable from index `0`.
+* **Invariant:** The reachable set of indices is always a contiguous prefix `[0, maxReach]`. If `i > maxReach`, a gap exists and the target is unreachable.
+* **Complexity:** Time `O(N)` | Space `O(1)`.
 
 ```typescript
-function findOrder(numCourses: number, prerequisites: number[][]): number[] {
-  const inDegree = new Array<number>(numCourses).fill(0);
-  const adj: number[][] = Array.from({ length: numCourses }, () => []);
+function canJump(nums: number[]): boolean {
+  let maxReach = 0;
 
-  for (const [course, prereq] of prerequisites) {
-    adj[prereq].push(course);
-    inDegree[course]++;
-  }
-
-  const queue: number[] = [];
-  for (let i = 0; i < numCourses; i++) {
-    if (inDegree[i] === 0) queue.push(i);
-  }
-
-  const witnessOrder: number[] = [];
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    witnessOrder.push(curr); // Construct certificate
-    for (const next of adj[curr]) {
-      inDegree[next]--;
-      if (inDegree[next] === 0) queue.push(next);
-    }
-  }
-  return witnessOrder.length === numCourses ? witnessOrder : [];
-}
-
-function twoSum(nums: number[], target: number): [number, number] | [] {
-  const seen = new Map<number, number>();
   for (let i = 0; i < nums.length; i++) {
-    const complement = target - nums[i];
-    if (seen.has(complement)) {
-      return [seen.get(complement)!, i]; // Return witness indices
-    }
-    seen.set(nums[i], i);
+    if (i > maxReach) return false; // Disconnected gap
+    maxReach = Math.max(maxReach, i + nums[i]);
+    if (maxReach >= nums.length - 1) return true; // Short-circuit early
   }
-  return [];
+
+  return true;
 }
 ```
 
-#### 3. Counting Class: Coin Change II *(Additive State Compression)*
-* **Invariant:** Iterating `coin` in the outer loop and `amount` in the inner loop counts unique combinations without double-counting permutations.
-* **Complexity:** Time $O(\text{Amount} \cdot |\text{Coins}|)$, Space $O(\text{Amount})$.
+#### 3. Sudoku Solver *(Search Problem: Constraint Witness Materialization)*
+* **Contract:** Mutate the 9x9 grid into a valid completed witness.
+* **Invariant:** Row, column, and 3x3 box bitmasks/sets filter invalid digits in O(1); once `backtrack` reaches the end of empty cells, unwinding without undoing preserves the witness.
+* **Complexity:** Time `O(9^E)` where `E` is empty cells | Space `O(E)`.
 
 ```typescript
-function changeCombinations(amount: number, coins: number[]): number {
-  const dp = new Array<number>(amount + 1).fill(0);
-  dp[0] = 1; // Exactly 1 way to make amount 0
+function solveSudoku(board: string[][]): void {
+  const rows = Array.from({ length: 9 }, () => new Set<string>());
+  const cols = Array.from({ length: 9 }, () => new Set<string>());
+  const boxes = Array.from({ length: 9 }, () => new Set<string>());
+  const emptyCells: Array<[number, number]> = [];
 
-  for (const coin of coins) {
-    for (let a = coin; a <= amount; a++) {
-      dp[a] += dp[a - coin]; // Sum counts without materializing coin lists
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const val = board[r][c];
+      if (val === ".") {
+        emptyCells.push([r, c]);
+      } else {
+        rows[r].add(val);
+        cols[c].add(val);
+        boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)].add(val);
+      }
     }
   }
-  return dp[amount];
+
+  function backtrack(idx: number): boolean {
+    if (idx === emptyCells.length) return true; // Valid witness materialized
+
+    const [r, c] = emptyCells[idx];
+    const boxIdx = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+
+    for (let d = 1; d <= 9; d++) {
+      const ch = String(d);
+      if (rows[r].has(ch) || cols[c].has(ch) || boxes[boxIdx].has(ch)) continue;
+
+      board[r][c] = ch;
+      rows[r].add(ch);
+      cols[c].add(ch);
+      boxes[boxIdx].add(ch);
+
+      if (backtrack(idx + 1)) return true;
+
+      board[r][c] = ".";
+      rows[r].delete(ch);
+      cols[c].delete(ch);
+      boxes[boxIdx].delete(ch);
+    }
+
+    return false;
+  }
+
+  backtrack(0);
 }
 ```
 
-#### 4. Promise Class: Find Peak Element, Single Number & Find the Celebrity
-* **Invariant (Peak Element):** Guaranteed inequality of adjacent neighbors means an upward slope at `mid` strictly guarantees a peak on the right.
-* **Invariant (Single Number):** Promise that all other elements appear twice enables commutative XOR cancellation ($x \oplus x = 0$).
-* **Invariant (Celebrity):** Promise of at most one celebrity (known by everyone, knows no one) allows eliminating one candidate per query (`knows(a, b)`).
-* **Complexity:** Peak Element: Time $O(\log N)$, Space $O(1)$. Single Number & Celebrity: Time $O(N)$, Space $O(1)$.
+#### 4. Trapping Rain Water *(Optimization Problem: Boundary Dominance)*
+* **Contract:** Maximize total trapped water across elevation bars.
+* **Invariant:** Water above index `i` is bounded by `min(maxLeft, maxRight) - height[i]`. When `leftMax < rightMax`, the right wall is guaranteed at least as tall as `leftMax`, locking in the exact water at `left`.
+* **Complexity:** Time `O(N)` | Space `O(1)`.
+
+```typescript
+function trap(height: number[]): number {
+  let left = 0;
+  let right = height.length - 1;
+  let leftMax = 0;
+  let rightMax = 0;
+  let water = 0;
+
+  while (left < right) {
+    if (height[left] < height[right]) {
+      leftMax = Math.max(leftMax, height[left]);
+      water += leftMax - height[left];
+      left++;
+    } else {
+      rightMax = Math.max(rightMax, height[right]);
+      water += rightMax - height[right];
+      right--;
+    }
+  }
+
+  return water;
+}
+```
+
+#### 5. Unique Paths *(Counting Problem: Additive Grid DP)*
+* **Contract:** Count total distinct down/right paths from `(0, 0)` to `(m - 1, n - 1)`.
+* **Invariant:** Arrivals from above `(r - 1, c)` and from the left `(r, c - 1)` are disjoint path sets, so `dp[c] += dp[c - 1]` sums all valid histories in O(N) space.
+* **Complexity:** Time `O(M * N)` | Space `O(N)`.
+
+```typescript
+function uniquePaths(m: number, n: number): number {
+  const dp = new Array<number>(n).fill(1);
+
+  for (let r = 1; r < m; r++) {
+    for (let c = 1; c < n; c++) {
+      dp[c] += dp[c - 1];
+    }
+  }
+
+  return dp[n - 1];
+}
+```
+
+#### 6. Find Peak Element *(Promise Problem: Monotonic Slope Bisection)*
+* **Contract:** Return any index `i` where `nums[i] > nums[i - 1]` and `nums[i] > nums[i + 1]`.
+* **Invariant:** Given the promise that adjacent elements are distinct and outer boundaries are `-Infinity`, moving toward the ascending neighbor (`nums[mid] < nums[mid + 1]`) guarantees encountering a peak in that half.
+* **Complexity:** Time `O(log N)` | Space `O(1)`.
 
 ```typescript
 function findPeakElement(nums: number[]): number {
   let left = 0;
   let right = nums.length - 1;
+
   while (left < right) {
     const mid = left + Math.floor((right - left) / 2);
     if (nums[mid] < nums[mid + 1]) {
-      left = mid + 1;
+      left = mid + 1; // Ascending slope guarantees a peak on the right
     } else {
-      right = mid;
+      right = mid;    // Descending slope guarantees a peak at or left of mid
     }
   }
+
   return left;
 }
+```
 
+#### 7. Single Number *(Promise Problem: Algebraic XOR Cancellation)*
+* **Contract:** Return the single non-duplicated integer.
+* **Invariant:** Under the promise that every other element appears exactly twice, bitwise XOR (`a ^ a = 0`, `a ^ 0 = a`, associative & commutative) annihilates all pairs.
+* **Complexity:** Time `O(N)` | Space `O(1)`.
+
+```typescript
 function singleNumber(nums: number[]): number {
   let acc = 0;
   for (const num of nums) {
-    acc ^= num; // Pairs cancel out via XOR associativity
+    acc ^= num;
   }
   return acc;
-}
-
-function findCelebrity(n: number, knows: (a: number, b: number) => boolean): number {
-  let candidate = 0;
-  // Pass 1: Eliminate N - 1 non-celebrities in O(N) comparisons
-  for (let i = 1; i < n; i++) {
-    if (knows(candidate, i)) {
-      candidate = i; // Old candidate knows someone -> cannot be celebrity
-    }
-  }
-  // Pass 2: Verify the sole remaining candidate satisfies the promise
-  for (let i = 0; i < n; i++) {
-    if (i === candidate) continue;
-    if (knows(candidate, i) || !knows(i, candidate)) {
-      return -1;
-    }
-  }
-  return candidate;
 }
 ```
 
 ---
 
-## Part 6: Interview Execution Playbook
+## Part 6: Tactical Reductions & Interview Playbook
 
-When presented with any problem in an interview, run this 3-step classification protocol out loud:
+### Three High-Leverage Problem Reductions
 
-1. **Identify Input Topology & Output Class:**
-   * *"We have a 1D sequence (Input Topology) and we're asked for the exact count of valid subarrays (Counting Problem)."*
-2. **State the Mathematical Invariant & Reduction:**
-   * *"Because we only need the count rather than the subarrays themselves, we don't need to materialize windows. Using a prefix-sum frequency map reduces range sum queries to $O(1)$ lookups."*
-3. **Declare Complexity Bounds Before Coding:**
-   * *"This collapses the $O(N^2)$ pair search down to $O(N)$ time and $O(N)$ auxiliary space."*
+1. **Optimization -> Decision (Parametric Binary Search):**
+   * *Trigger:* "Find the minimum maximum..." or "Find the maximum minimum..."
+   * *Move:* Write a `canAchieve(mid): boolean` helper and binary search over the bounded output interval.
+2. **Search -> Counting (Additive State Compression):**
+   * *Trigger:* Exponential backtracking ("return all combinations") shifts to "return the number of ways."
+   * *Move:* Drop the path array, memoize on `(index, remainingTarget)`, and replace `push()` with `+`.
+3. **General Search -> Promise Exploitation:**
+   * *Trigger:* Prompt states *"You may assume a unique solution exists"* or *"Adjacent elements are never equal."*
+   * *Move:* Use the promise to discard verification checks and halve the search space on every step.
+
+### 3-Beat Interview Articulation Protocol
+
+Whenever you identify a pruning rule or structural reduction in an interview, speak these three beats aloud before coding:
+
+1. **State the Naive Bound:** *"Brute force evaluates O(N^2) pairs / O(2^N) subsets..."*
+2. **Name the Invariant:** *"...but because the array is sorted / feasibility is monotonic / prefix sums are invertible..."*
+3. **Declare the Cut:** *"...every candidate in this region is strictly dominated, so we prune it and drop complexity to O(N) / O(log N)."*
