@@ -107,16 +107,18 @@ flowchart LR
         Query["6. QUERY / OBJECTIVE (Φ)<br/>∃, find, opt c, count, or F"]
         Ans["7. ANSWER SET A(x) ⊆ 𝒴<br/>Expected outputs Φ(x, W(x))"]
 
-        In --> Val
-        Cand --> Val
-        Val --> WitSet
-        WitSet --> Query
-        OutType --> Query
-        Query --> Ans
+        In -->|"x ∈ 𝒳"| Val
+        Cand -->|"w ∈ 𝒲"| Val
+        Val -->|"filters 𝒲 for x"| WitSet
+        In -->|"x (e.g., cost c)"| Query
+        WitSet -->|"W(x)"| Query
+        OutType -->|"target type, ⊥"| Query
+        Query -->|"evaluates to"| Ans
     end
 
     AlgoOut["9. ALGORITHM OUTPUT y = 𝒜(x) ∈ 𝒴<br/>Actual code return value"]
-    In --> AlgoOut
+    In -->|"x ∈ 𝒳"| AlgoOut
+    OutType -.->|"return type 𝒴"| AlgoOut
     AlgoOut -.->|"Correct iff y ∈ A(x)"| Ans
 ```
 
