@@ -56,12 +56,31 @@ Before choosing a data structure or writing a loop, we establish a single shared
 | `∀ x ∈ S, P(x)` | "For every `x` in set `S`, predicate `P(x)` holds." | `S.every(x => P(x))` |
 | `∃ x ∈ S, P(x)` | "There exists at least one `x` in `S` where `P(x)` holds." | `S.some(x => P(x))` |
 | `A ⇒ B` / `A ⇔ B` | "If `A` then `B`" / "`A` if and only if `B` (exact equivalence)." | `if (A) assert(B)` / `Boolean(A) === Boolean(B)` |
-| `A ⊆ B` / `A ⊂ B` | "`A` is a subset of `B`" / "`A` is a strict subset of `B`." | Every item in `A` is also in `B` (a narrower type or filtered set). |
-| `A ⊔ B` | Disjoint union (`A ∪ B` where `A ∩ B = ∅`). | Partitioning records into non-overlapping shards so counts simply add. |
-| `O(f)`, `Ω(f)`, `Θ(f)` | Asymptotic **upper bound** (`≤ c·f`), **lower bound** (`≥ c·f`), and **tight bound** (both). | `O` = worst-case ceiling; `Ω` = fundamental speed limit no algorithm can beat; `Θ` = exact growth rate. |
+| `A ⊆ B` / `A ⊂ B` | "`A` is a subset of `B`" (allows `A = B`) / "`A` is a strict subset of `B`" (`A ⊊ B`). | Every item in `A` is also in `B` (a narrower type or filtered set). |
+| `A ⊔ B` | **Internal disjoint union** *(this guide's convention)*: `A ∪ B` **plus an asserted precondition** that `A ∩ B = ∅` (undefined/invalid if they overlap). *(External/type-theory overload: tagged sum `({0} × A) ∪ ({1} × B)`, always defined even if `A ∩ B ≠ ∅`.)* | Internal: partitioning records into non-overlapping shards so counts simply add (`count(A) + count(B)`). External: a TypeScript discriminated union or `Either<A, B>`. |
+| `O(f)`, `Ω(f)`, `Θ(f)` | Asymptotic **upper bound** (`≤ c·f`), **lower bound** (`≥ c·f`), and **tight bound** (both) on *any* chosen cost metric (worst-case, average-case, best-case, or amortized). | Growth direction (`≤`, `≥`, `=`), *not* input case: e.g., an algorithm can have an `O(N)` best-case bound and an `Ω(N²)` worst-case bound. |
 | `E[X]`, `Pr[E]` | Expected value (weighted average) of random variable `X`; probability of event `E` *(used in Parts 8–9)*. | Mean latency across randomized hash seeds; false-positive rate of a Bloom filter. |
 | `A ≤_p B` | Problem `A` **polynomial-time reduces to** problem `B` ("`A` is no harder than `B`") *(used in Part 9)*. | Writing a fast adapter (`O(poly(N))`) that calls an existing solver for `B` to solve `A`. |
 | `α(N)` | Inverse Ackermann function (grows unimaginably slowly: `α(N) ≤ 4` for all `N < 10⁸⁰`) *(used in Part 7)*. | Effectively constant (`≤ 4`) in practice, though mathematically `ω(1)`. |
+
+#### Mathematical Notation Gotchas & Reading Overloaded Shorthand — Avoiding Spec Friction
+*(Colloquially: "why math definitions sometimes look contradictory to engineers," "unwritten notation folklore," or "reading papers without getting blocked.")*
+
+In software engineering, an ambiguous spec is a bug with one global runtime semantics. In mathematics and CS literature, symbols behave more like **locally scoped API overloads** whose exact binding is set by context:
+
+* **Assertion vs. Constructor Overloading (`A ⊔ B`):** Combinatorics and counting proofs (including **Part 5** of this guide) use the *internal* disjoint union—ordinary union `A ∪ B` paired with an assertion that `A ∩ B = ∅`, so `A ⊔ B` is invalid if the sets overlap. Type theory and category theory use the *external* (tagged) disjoint union `({0} × A) ∪ ({1} × B)`, which is always defined—just like a discriminated union or `Either<A, B>`.
+* **Vacuous Truth on Empty Sets & False Premises:** `∀ x ∈ ∅, P(x)` evaluates to `true` (just like `[].every(...) === true` in JavaScript), and `A ⇒ B` evaluates to `true` whenever `A` is `false`.
+* **Strict vs. Non-Strict Subset Overloading:** Some papers write `A ⊂ B` to mean `A ⊆ B`; this guide strictly uses `⊆` for non-strict subsets and `⊂` exclusively for strict subsets (`⊊`).
+* **Asymptotic Direction vs. Input Case:** `O`, `Ω`, and `Θ` specify *bound direction* (upper, lower, tight), independent of *input case* (worst, average, best, or amortized). Always state both (e.g., *"worst-case `O(N log N)`"* or *"amortized `O(1)`"*).
+* **One-Way `=` in Asymptotics:** `T(n) = O(n)` is historical shorthand for set membership `T(n) ∈ O(n)`. It is asymmetric (`O(n) = T(n)` is meaningless).
+
+> [!TIP]
+> **Reading Overloaded Notation Without Getting Blocked (The 5-Step Protocol):**
+> 1. **Think "scoped overload," not "global truth":** Ask *"Which namespace is this author using?"* rather than *"Which definition is the one true definition?"*
+> 2. **Call sites beat docstrings (2-minute cap):** Prose summaries compress edge cases. Jump to the first equation or proof using the symbol—the call site disambiguates the overload.
+> 3. **Read like a two-pass compiler:** Don't stall on an ambiguous symbol. Jot down a union placeholder (e.g., `⊔ = [asserted disjoint | tagged sum] — resolve at first use`) and read 2–3 pages ahead.
+> 4. **File a bug report against the text first:** When a definition looks false or partial, ask *"What unstated precondition makes this sentence true?"* before assuming your foundation is broken.
+> 5. **Run a quick blast-radius check:** Boundary conventions (`0 ∈ ℕ` vs. `1 ∈ ℕ`) rarely affect core theorems, and genuine overload mismatches surface loudly at the very next equation—taking seconds to update with zero permanent damage.
 
 #### The Three Proof Templates Behind 90% of CS Papers — How Correctness Is Proven
 1. **Mathematical Induction** *(colloquially: "base-case + step proof," "recursion / loop invariant proof")*: Prove a base case (`n = 0` or `1`), assume the claim holds for all smaller inputs (`< n`), and show one step preserves it for `n`. Every loop invariant in **Section 1.3** (`Initialization`, `Maintenance`, `Termination`) *is* an induction proof.
@@ -167,18 +186,42 @@ flowchart LR
   * **Controls Termination & Space:** The required problem class (Part 3) determines whether an algorithm can short-circuit early (Decision), must track parent pointers to construct an object (Search), or must visit every valid branch (Counting).
   * **Prevents Format & Sentinel Bugs:** Common bugs include returning a full certificate `w` when `Φ` only asked for a scalar summary, or forgetting to translate internal DP sentinel states (`Infinity`) into the problem's required sentinel output (`-1`).
 
-#### Quick Comparison — Separating All Eight Concepts (*Two Sum* Walkthrough)
+#### Prose-to-Spec Walkthrough & Quick Comparison — Building *Two Sum* from Text to Tuple
 
-| Canonical Term | Colloquial Terms | Core Question | Example in *Two Sum* (`nums, target`) | Common Pitfall if Confused |
+In practice, problems arrive as **prose text** (an interview prompt, ticket, or PRD)—not as a pre-built tuple `Π = (𝒳, 𝒴, R, Φ)` or typed function signature. Reading `Π` top-down can feel circular until you see how its parts are extracted from raw text and how **spec-level modeling** separates cleanly from **instance-level execution**.
+
+> **Raw Problem Statement (*Two Sum*):**
+> *"Given an array of integers `nums` and an integer `target`, return indices of two numbers such that they add up to `target`. You may not use the same element twice. You can return the answer in any order."*
+
+Notice that real prose is **slightly underspecified**: *"same element twice"* means distinct indices (`i ≠ j`), not distinct values (`nums = [3, 3], target = 6` is valid), and the prompt hasn't yet said what happens if no pair exists (either you define a failure sentinel `⊥ = null` in `𝒴`, or the problem adds an explicit **Promise** `𝒳_promise` guaranteeing a pair exists). Extracting `Π` forces those ambiguities into the open *before* you write code:
+
+**Phase 1 — Spec-Level Extraction (Compile-Time: Quantified Over *All* Inputs)**
+1. **Instance Domain (`𝒳`)** *(and optional Promise `𝒳_promise`)*: Every pair `(nums, target)` where `nums ∈ ℤⁿ` (`n ≥ 0`) and `target ∈ ℤ`. *(If the prompt adds "exactly one solution exists," that narrows `𝒳` to `𝒳_promise ⊂ 𝒳`.)*
+2. **Output Codomain (`𝒴`)**: `[number, number] | null` — a 2-element index pair `[i, j]` (ordered array matching the candidate format), or failure sentinel `⊥ = null` if no solution exists.
+3. **Feasibility Relation (`R`) / Verifier (`V(x, w)`)**: Over candidate index pairs `w = [i, j] ∈ 𝒲 = ℕ × ℕ`, `R(x, [i, j])` holds iff `0 ≤ i, j < nums.length`, `i ≠ j`, and `nums[i] + nums[j] === target`. *(Note that `R` and `Φ` are lightly coupled: because `Φ` allows any order, `i ≠ j` works here; if `Φ` were **Counting** instead of Search, you would tighten `R` to `i < j` to avoid double-counting `[i, j]` and `[j, i]`.)*
+4. **Computational Query (`Φ`)**: **Search (`Φ_search`)** — *"Return any single feasible certificate `w ∈ W(x)` (or `⊥ = null` if `W(x) = ∅`)."*
+5. **Assemble the Computational Problem (`Π`)**: Combining those four extracted pieces yields the complete general rulebook:
+   `Π_TwoSum = (𝒳, 𝒴, R, Φ_search)`
+
+**Phase 2 — Instance-Level Evaluation (Runtime: Fixing One Concrete Input `x`)**
+Once `Π_TwoSum` is defined, hand it one specific **Problem Instance** `x = ([2, 7, 11, 15], 9) ∈ 𝒳`:
+* **Feasible Solution / Certificate (`w ∈ 𝒲`)**: `[0, 1]` passes `V(x, [0, 1]) = 1` because `0 ≠ 1` and `nums[0] + nums[1] = 2 + 7 = 9`.
+* **Feasible Set (`W(x)`)**: `{[0, 1], [1, 0]}` — every candidate passing `R` for this `x` *(for `target = 100`, `W(x) = ∅`)*.
+* **Ground-Truth Answer Set (`A(x)`)**: `Φ_search(x, W(x)) = {[0, 1], [1, 0]}` *(or `{null}` when `W(x) = ∅`)*. Either order is accepted.
+* **Algorithm Output (`y = 𝒜(x)`)**: Your code returns `[0, 1]`, which is **correct** because `[0, 1] ∈ A(x)`.
+
+**Quick-Lookup Summary — All Eight Concepts Grouped by Phase**
+
+| Phase | Canonical Term | Colloquial Terms | *Two Sum* Derivation | Common Pitfall if Confused |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Computational Problem (`Π`)** | Problem statement, task, spec | What is the general task across all inputs? | `Π = (𝒳, 𝒴, R, Φ)` for any valid integer array `nums` and integer `target`. | Hardcoding logic for one sample case; ignoring duplicates or negative numbers. |
-| **2. Problem Instance (`x ∈ 𝒳`)** | Input, test case, payload | What specific input is given right now? | `nums = [2, 7, 11, 15], target = 9` | Ignoring input topology or constraints (e.g., sorted vs. unsorted array). |
-| **3. Feasibility Relation (`R`) / Verifier (`V`)** | The rules, constraints, validation check | What rules must a candidate satisfy? | Index pair `(i, j)` satisfies `0 ≤ i, j < n`, `i ≠ j`, and `nums[i] + nums[j] === target`. | Confusing value equality with distinct indices (`i ≠ j`), or returning values instead of indices. |
-| **4. Feasible Solution / Certificate (`w ∈ 𝒲`)** | Valid solution, witness, proof | What single object satisfies `R(x, w)`? | The specific index pair `(0, 1)` (since `0 ≠ 1` and `2 + 7 === 9`). | Assuming a certificate must always be returned even in Decision/Counting variants. |
-| **5. Feasible Set / Solution Space (`W(x)`)** | All valid solutions, witness set | What is the set of *all* feasible solutions? | `{(0, 1), (1, 0)}` (or `∅` if no pair sums to `target`). | Failing to handle `W(x) = ∅` or double-counting symmetric pairs `(i, j)` and `(j, i)`. |
-| **6. Computational Query / Objective (`Φ`)** | Question asked, goal, scoring metric | What question is asked over `W(x)`? | **Search:** *"Return any single certificate `w ∈ W(x)`"* (vs. `W(x) ≠ ∅?` or <code>&#124;W(x)&#124;</code>). | Solving Counting/Optimization when only Decision/Search is asked, wasting time/space. |
-| **7. Ground-Truth Answer Set (`A(x)`)** | Expected output, right answer(s) | What outputs are specified as correct? | `{[0, 1], [1, 0]}` (either valid order is accepted when a pair exists). | Assuming <code>&#124;A(x)&#124; = 1</code> when any feasible solution is accepted, or vice versa. |
-| **8. Algorithm Output (`y = 𝒜(x)`)** | Return value, result, response | What value does your function return? | `[0, 1]` | Returning the wrong type/sentinel or mutating internal state before returning. |
+| **Spec (Parts)** | **3. Feasibility Relation (`R`) / Verifier (`V`)** | The rules, constraints, validation check | `0 ≤ i, j < n`, `i ≠ j`, and `nums[i] + nums[j] === target` on `w = [i, j]`. | Confusing distinct indices (`i ≠ j`) with distinct values, or forgetting to tighten `i ≠ j` to `i < j` in Counting variants. |
+| **Spec (Parts)** | **6. Computational Query / Objective (`Φ`)** | Question asked, goal, scoring metric | **Search:** *"Return any `w ∈ W(x)` (or `null` if `W(x) = ∅`)."* (vs. `W(x) ≠ ∅?` or <code>&#124;W(x)&#124;</code>). | Solving Counting/Optimization when only Decision/Search is asked, wasting time/space. |
+| **Spec (Tuple)** | **1. Computational Problem (`Π`)** | Problem statement, task, spec | Assembled tuple `Π_TwoSum = (𝒳, 𝒴, R, Φ_search)` with `𝒴 =` <code>[number, number] &#124; null</code> across all inputs. | Jumping to code before clarifying `𝒳` edge cases (empty arrays, duplicates) or whether `W(x) = ∅` needs `⊥` vs. `𝒳_promise`. |
+| **Instance** | **2. Problem Instance (`x ∈ 𝒳`)** | Input, test case, payload | `x = (nums = [2, 7, 11, 15], target = 9)` | Hardcoding for one sample case or ignoring topology/preconditions (sorted vs. unsorted). |
+| **Instance** | **4. Feasible Solution / Certificate (`w ∈ 𝒲`)** | Valid solution, witness, proof | One concrete index pair `[0, 1]` passing `V(x, [0, 1]) = 1`. | Assuming a concrete certificate must always be built even in Decision/Counting variants. |
+| **Instance** | **5. Feasible Set / Solution Space (`W(x)`)** | All valid solutions, witness set | `{[0, 1], [1, 0]}` (or `∅` when `target = 100`). | Failing to handle `W(x) = ∅` or double-counting symmetric pairs `[i, j]` and `[j, i]`. |
+| **Instance** | **7. Ground-Truth Answer Set (`A(x)`)** | Expected output, right answer(s) | `{[0, 1], [1, 0]}` (or `{null}` if `W(x) = ∅`). | Assuming <code>&#124;A(x)&#124; = 1</code> when any feasible certificate is valid, or vice versa. |
+| **Instance** | **8. Algorithm Output (`y = 𝒜(x)`)** | Return value, result, response | `[0, 1]` (correct iff `y ∈ A(x)`). | Returning values instead of indices, returning the wrong sentinel, or mutating shared state. |
 
 ---
 
@@ -781,7 +824,7 @@ function constructSubsetSum(nums: number[], target: number): number[] | null {
 
 ### 3. Exact-to-Threshold Counting Reduction (Prefix Differencing / Inclusion–Exclusion) — Subtracting Monotonic Bounds
 * **Plain-Word Definition:** *(Colloquially: "`atMost(K) - atMost(K - 1)`," "prefix subtraction," or "the sliding-window exact-`K` trick.")* Counting structures that satisfy an *exact* constraint (e.g., *"Count subarrays with **exactly** `K` distinct integers"*) breaks standard sliding-window invariants because multiple valid left boundaries exist for the same right boundary. Counting structures with **at most** `K` items is monotonic, so subtracting two monotonic counts recovers the exact count.
-* **Role of `(R, Φ)` & Feasible Set `W(x)`:** Instead of evaluating **Counting Query `Φ_count`** directly on a non-monotonic **Feasibility Relation `R_=K`**, you replace `R_=K` with two monotonic relations `R_≤K` and `R_≤K-1`. Because their Feasible Sets satisfy the disjoint union `W_≤K(x) = W_=K(x) ⊔ W_≤K-1(x)`, subtracting `|W_≤K(x)| - |W_≤K-1(x)|` yields the exact **Answer `|W_=K(x)|`** without enumerating individual subarray solutions.
+* **Role of `(R, Φ)` & Feasible Set `W(x)`:** Instead of evaluating **Counting Query `Φ_count`** directly on a non-monotonic **Feasibility Relation `R_=K`**, you replace `R_=K` with two monotonic relations `R_≤K` and `R_≤K-1`. Because their Feasible Sets are strictly non-overlapping (`W_=K(x) ∩ W_≤K-1(x) = ∅`), they form the internal disjoint union `W_≤K(x) = W_=K(x) ⊔ W_≤K-1(x)`—which directly licenses subtracting cardinalities `|W_≤K(x)| - |W_≤K-1(x)|` with zero double-counting or overlap error to yield the exact **Answer `|W_=K(x)|`** without enumerating individual subarray solutions.
 * **The Invariant (Telescoping Set Difference):** `Count(= K) = Count(≤ K) - Count(≤ K - 1)`
 * **How It Works:**
   * **1.** Write a single helper `atMost(bound)` using a standard expanding/shrinking sliding window.

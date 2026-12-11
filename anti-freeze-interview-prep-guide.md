@@ -5,6 +5,9 @@
 * Always secure a working baseline before hunting for optimal tricks.
 * Make your thinking explicit so interviewers and stakeholders see structured navigation rather than silent hesitation.
 * Treat mistakes and dead ends as routine invariant updates, not failures.
+* Treat ambiguous or seemingly contradictory definitions as **locally scoped overloads**, not binary pass/fail foundation tests.
+
+> **Companion Reference:** For formal notation, proof templates, and algorithmic problem structures, see [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md).
 
 ---
 
@@ -12,9 +15,11 @@
 Use this strict, time-boxed sequence on every coding or system design prompt to prevent getting trapped in open-ended abstraction.
 
 ### Step 1: Refine & Bound (Max 2 Minutes)
-* Clarify ambiguous requirements, input scale ($N$), data types, and edge cases.
+* Clarify ambiguous requirements, input scale (`N`), data types, and edge cases.
+* Disambiguate any overloaded terms up front (e.g., *"subarray vs. subsequence," "tree vs. BST," "strictly increasing," "consistent"*).
 * State key assumptions out loud and lock them in.
-* *Script:* `"To make sure we're aligned on scope, I'll assume X and Y, and optimize for N up to Z."`
+* *Script (Scope):* `"To make sure we're aligned on scope, I'll assume X and Y, and optimize for N up to Z."`
+* *Script (Overloaded Term):* `"Just to align on the convention for [Term]—here does it mean [Definition A] or [Definition B]? I'll proceed with [A] unless you prefer [B]."`
 
 ### Step 2: Establish a Concrete Baseline (Max 3 Minutes)
 * State the brute-force or naive approach immediately, along with its time and space complexity.
@@ -43,7 +48,7 @@ If a brute-force solution isn't immediately obvious, stop trying to design an al
 
 ### Step 3: Apply Structural Lenses (One at a Time)
 Target the specific bottleneck from Step 2 using your three core instincts in sequence:
-1. **Input Transformation:** Does sorting, hashing, prefix sums, or changing the representation (e.g., array $\rightarrow$ graph/tree) remove repeated work?
+1. **Input Transformation:** Does sorting, hashing, prefix sums, or changing the representation (e.g., array → graph/tree) remove repeated work?
 2. **Problem Refinement:** Can we solve a simpler subproblem first (e.g., 1D before 2D, fixed window before dynamic window) and generalize?
 3. **Output Transformation:** Instead of constructing the full result, can we compute a boolean, count, boundary, or running invariant first?
 
@@ -63,7 +68,7 @@ Adapt the same 4-step anti-freeze loop to Staff+ architecture rounds so you neve
 * *Script:* `"Before choosing storage or topology, let's lock in the envelope: 100k QPS, <10ms p99 reads, and a hard invariant that we never drop acknowledged writes."`
 
 ### Step 2: Single-Node / Naive Architecture Baseline (Max 4 Minutes)
-* Draw the simplest end-to-end architecture that satisfies functional correctness (Client $\rightarrow$ Stateless API $\rightarrow$ Single Relational DB / Cache).
+* Draw the simplest end-to-end architecture that satisfies functional correctness (Client → Stateless API → Single Relational DB / Cache).
 * Explicitly call out where it breaks under your Step 1 envelope (throughput ceiling, single point of failure, storage growth).
 * *Script:* `"This single-primary setup satisfies correctness out of the box, but breaks at ~10k writes/sec and introduces a single point of failure. Let's isolate the write bottleneck first."`
 
@@ -80,7 +85,29 @@ When an interviewer injects a constraint (e.g., *"What if a celebrity tenant spi
 
 ---
 
-## 3. Stakeholder & Non-Technical Translation Matrix
+## 3. Study & Spec-Reading Anti-Freeze Protocol (Handling Ambiguous or Contradictory Definitions)
+Use this time-boxed protocol whenever a definition, symbol, or prose claim in a textbook, CS paper, or study guide appears false, partial, or contradictory—triggering the *"if I pick the wrong definition, my whole foundation breaks"* stall. *(See also Section 1.1 of the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--core-proof-techniques--the-symbol-to-code-cheat-sheet).)*
+
+### The 5-Step Two-Pass Unblocker (Max 2 Minutes per Snag)
+1. **Reframe as a Scoped Overload, Not a Global Truth:** Academic CS and math reuse the same symbols across subfields (`⊔`, `⊂`, `0 ∈ ℕ`, `log` base, rooted vs. unrooted trees). Ask *"Which convention/namespace is this author using?"* instead of *"Which definition is universally right?"*
+2. **Call Sites Beat Docstrings (2-Minute Cap):** Prose summaries compress edge cases. Never debate a summary definition in isolation for more than 2 minutes—jump straight to the first 1–2 equations, proofs, or examples that actually *use* the term.
+3. **Log a Typed Union Placeholder (Two-Pass Reading):** Stop reading like a single-pass compiler that halts on the first type ambiguity. Jot down an explicit union placeholder on a scratchpad:
+   * *Format:* ``Term = [Def A | Def B — resolve at call site]``
+   * Keep reading 2–3 pages forward. Most ambiguities collapse automatically at the first real call site.
+4. **File a Bug Report Against the Text First:** When a sentence looks mathematically false or missing an edge case, assume *author compression* before assuming your foundation is broken. Ask: *"What single unstated precondition would make this sentence true?"*
+5. **Run a 10-Second Blast-Radius Check:**
+   * *Boundary-only convention* (e.g., `0 ∈ ℕ` vs. `1 ∈ ℕ`)? Shifts base cases by 1; never breaks core theorems.
+   * *Genuine overload mismatch* (e.g., internal vs. external disjoint union)? Surfaces loudly the moment an equation fails to type-check and takes 30 seconds to rebind—with zero permanent damage.
+
+| What Triggers the Freeze | What's Actually Happening | Immediate Fix |
+| :--- | :--- | :--- |
+| **Definition looks undefined on an edge case** *(e.g., `A ⊔ B` when `A ∩ B ≠ ∅`)* | Author hid a precondition (asserted/internal vs. constructed/external overload). | Jump to the first call site to see whether the author assumes disjointness or tags elements. |
+| **Two sources contradict each other** *(e.g., `⊂`, `0 ∈ ℕ`, subarray vs. subsequence)* | Different subfield conventions reusing the same symbol or word. | Record both overloads in a personal glossary; bind the local one for the current chapter. |
+| **Prose claim feels sloppy or inaccurate** *(e.g., "`O` = worst-case")* | Author compression bug conflating distinct concepts for brevity. | Separate the sloppy prose from the formal invariant/equation and keep moving. |
+
+---
+
+## 4. Stakeholder & Non-Technical Translation Matrix
 When working with product managers, executives, or non-technical interviewers, translate abstract structural moves into concrete scope, risk, and delivery outcomes.
 
 | Structural Instinct | Technical Framing | Non-Technical Translation |
@@ -88,11 +115,11 @@ When working with product managers, executives, or non-technical interviewers, t
 | **Refine the Problem Statement** | *"What are the exact constraints, bounds, and edge cases?"* | *"What does 'done' look like for this first milestone, and which edge cases can we safely defer?"* |
 | **Transform the Input Space** | *"Can we pre-sort, index, or normalize this data structure?"* | *"If we standardize how this information comes in upstream, we eliminate manual cleanup and delays later."* |
 | **Transform the Output Space** | *"Can we return a decision, count, or invariant instead of the full object?"* | *"Instead of building the full reporting suite today, can we ship the single alert metric you need first?"* |
-| **Baseline $\rightarrow$ Optimize** | *"Start with O(N²) brute force, then prune the bottleneck."* | *"Let's launch a reliable manual/simple version to validate value, then automate the slowest step."* |
+| **Baseline → Optimize** | *"Start with O(N²) brute force, then prune the bottleneck."* | *"Let's launch a reliable manual/simple version to validate value, then automate the slowest step."* |
 
 ---
 
-## 4. Filled-In Example Walkthroughs
+## 5. Filled-In Example Walkthroughs
 
 ### Example A: Coding Prompt — *Minimum Meeting Rooms (Overlapping Intervals)*
 * **Prompt:** Given an array of meeting time intervals `[[start, end], ...]`, return the minimum number of conference rooms required.
@@ -143,9 +170,21 @@ When working with product managers, executives, or non-technical interviewers, t
 * **Step 4 (Narrated Recovery):**
   * *Out loud:* `"Two days before the keynote, load testing surfaced a race condition when pilot accounts updated seats concurrently. I flagged it immediately to leadership, explained the exact blast radius, and pivoted by temporarily serializing seat updates per tenant via a lightweight queue—delivering a flawless keynote demo and clean pilot launch with zero production incidents."`
 
+### Example E: Study & Spec-Reading Scenario — *Overloaded Notation (`Disjoint Union ⊔`)*
+* **Trigger:** A notation cheat sheet defines `A ⊔ B` as *"Disjoint union (`A ∪ B` where `A ∩ B = ∅`)."* You immediately spot that if `A ∩ B ≠ ∅`, this makes `⊔` undefined—conflicting with the type-theory idea of a tagged/discriminated union that always works even on overlapping sets.
+* **Step 1 (Scoped Overload Reframe):**
+  * *Internal cue:* `"I'm not picking one 'true' definition for all of math—I'm checking which overload this author has in scope."`
+* **Step 2 (Call Sites Beat Docstrings — <2 Minutes):**
+  * Jump straight to the first real equation using `⊔`: `W_≤K(x) = W_=K(x) ⊔ W_≤K-1(x)`, followed immediately by `|W_≤K(x)| - |W_≤K-1(x)|`.
+* **Step 3 (Log Typed Placeholder & Resolve):**
+  * *Scratchpad:* ``⊔ = [Internal: A ∪ B + assert(A ∩ B = ∅) | External: tagged sum Either<A, B>]``
+  * The call site immediately binds it: both sets live in the same universe and are subtracted directly, so this guide uses the **internal (asserted)** overload.
+* **Step 4 (Bug Report Against Text & Blast-Radius Check):**
+  * *Takeaway:* `"My literal reading was right—the cheat sheet omitted that this is the internal overload. Both overloads now live cleanly in my glossary, zero foundation broken, keep reading."`
+
 ---
 
-## 5. Pre-Interview Practice Drills
+## 6. Pre-Interview Practice Drills
 
 ### Drill A: The 5-Minute Baseline Rule (with 60s Unblocker)
 * **Setup:** Pick any medium/hard algorithm problem.
@@ -162,12 +201,25 @@ When working with product managers, executives, or non-technical interviewers, t
   1. **Engineer summary:** Focus on data structures, invariants, and complexity trade-offs.
   2. **Executive summary:** Focus on what bottleneck was removed, what risk was mitigated, and what value ships first.
 
+### Drill D: The Two-Pass Placeholder Read (15-Minute Sprint)
+* **Setup:** Pick a dense CS chapter, textbook section, or paper and keep a "Typed Placeholder" scratchpad beside you.
+* **Constraint:** Read for 15 minutes straight. Whenever a definition looks ambiguous, partial, or contradictory, you are **forbidden** from stopping for more than 2 minutes—log `Term = [Def A | Def B]`, read 2–3 pages ahead to check the call sites, and only look up still-unresolved placeholders after the 15-minute timer ends.
+* **Why it works:** Retrains your brain from single-pass perfectionism to lazy-evaluated, two-pass comprehension and proves empirically how often call sites self-resolve ambiguity.
+
 ---
 
-## 6. Quick Pre-Call Checklist
+## 7. Quick Checklists
+
+### Pre-Call Interview Checklist
 * [ ] **Goal:** Progress over perfection.
-* [ ] **First 5 mins:** Clarify bounds & core invariant $\rightarrow$ State brute force / single-node baseline.
-* [ ] **If brute force stalls (>60s):** Shrink to `N = 2 or 3` $\rightarrow$ Trace manually out loud $\rightarrow$ Name search shape or `isValid()` verifier.
-* [ ] **When optimizing:** Identify the bottleneck $\rightarrow$ Test 1 lens (Input / Scope / Output).
-* [ ] **When wrong:** Name the broken assumption & blast radius out loud $\rightarrow$ Pivot cleanly.
+* [ ] **First 5 mins:** Clarify bounds, overloaded terms & core invariant → State brute force / single-node baseline.
+* [ ] **If brute force stalls (>60s):** Shrink to `N = 2 or 3` → Trace manually out loud → Name search shape or `isValid()` verifier.
+* [ ] **When optimizing:** Identify the bottleneck → Test 1 lens (Input / Scope / Output).
+* [ ] **When wrong:** Name the broken assumption & blast radius out loud → Pivot cleanly.
 * [ ] **With non-technical / leadership folks:** Anchor every trade-off to business goal, risk isolation, and incremental delivery.
+
+### Study-Session Anti-Freeze Checklist
+* [ ] **2-minute cap:** Never stall >2 minutes debating an isolated definition or docstring.
+* [ ] **Check the call site:** Jump to the first equation, proof, or example that uses the symbol/term.
+* [ ] **Log a union placeholder:** Write `Term = [Def A | Def B]` and keep reading 2–3 pages forward.
+* [ ] **Blame compression first & check blast radius:** Ask what unstated precondition makes the sentence true; confirm whether a mismatch is local and self-healing.
