@@ -1,6 +1,6 @@
 # Algorithmic Problem Structures & Complexity Study Guide
 
-A complete, bottom-up reference mapping **Input Structural Topologies** against **Computational Problem Classes**, grounded in formal problem formulation (**Computational Problem, Problem Instance, Feasibility Relation / Verifier, Feasible Solution / Certificate, Feasible Set, Computational Query / Objective Function, Ground-Truth Answer Set, Algorithm Output**), loop and structural invariants, asymptotic complexity bounds, problem reductions, dynamic/amortized structures, systems-scale hardware and distributed trade-offs, graduate computational theory, and verified TypeScript implementations.
+A complete, bottom-up reference mapping **Input Structural Topologies** against **Computational Problem Classes**, grounded in formal problem formulation (**Input Domain & Problem Instance, Output Codomain, Candidate Space & Certificate, Feasibility Relation / Verifier, Feasible Set, Computational Query / Objective Function, Ground-Truth Answer Set, Computational Problem, Algorithm Output**), loop and structural invariants, asymptotic complexity bounds, problem reductions, dynamic/amortized structures, systems-scale hardware and distributed trade-offs, graduate computational theory, and verified TypeScript implementations.
 
 ---
 
@@ -30,7 +30,7 @@ Every part builds directly on the concepts introduced before it. **Act I (Parts 
 
 | Act & Part | Perspective / Dimension Added | Builds Directly On |
 | :--- | :--- | :--- |
-| **Part 1** | Shared notation, proof templates, 8-part formulation `Π`, invariants `I(s)` | *(Baseline vocabulary — every symbol defined before use)* |
+| **Part 1** | Shared notation, proof templates, 9-part formulation & verification model, invariants `I(s)` | *(Baseline vocabulary — every symbol defined before use)* |
 | **Part 2** | **Axis 1:** Input Structural Topologies `(𝒳, R)` | Part 1's instance `x`, feasibility rules `R`, feasible set `W(x)`, and invariants |
 | **Part 3** | **Axis 2:** Computational Problem Classes `Φ` & promises `𝒳_promise` | Part 2's `(𝒳, R)` axis (holding shape fixed while varying the query `Φ`) |
 | **Part 4** | **2D Synthesis Matrix:** Intersecting `(𝒳, R) × Φ` into 30 archetypes | Part 2 (Rows) × Part 3 (Columns) |
@@ -45,7 +45,7 @@ Every part builds directly on the concepts introduced before it. **Act I (Parts 
 
 ## Part 1: Foundational Vocabulary — Notation, Problem Formulation & Invariants (The Shared Language)
 
-Before choosing a data structure or writing a loop, we establish a single shared vocabulary: **(1.1)** the mathematical symbols and proof patterns used throughout engineering and CS literature, **(1.2)** the eight components of any computational problem specification `Π`, and **(1.3)** the invariants that bridge rules to efficient code. Throughout this guide, every concept uses its **widely accepted academic and engineering term** in headings and formal definitions, while its **Plain-Word Definition** explicitly connects it to everyday colloquial phrasing.
+Before choosing a data structure or writing a loop, we establish a single shared vocabulary: **(1.1)** the mathematical symbols and proof patterns used throughout engineering and CS literature, **(1.2)** the nine components of computational problem formulation `Π` and algorithm verification, and **(1.3)** the invariants that bridge rules to efficient code. Throughout this guide, every concept uses its **widely accepted academic and engineering term** in headings and formal definitions, while its **Plain-Word Definition** explicitly connects it to everyday colloquial phrasing.
 
 ### 1.1 Mathematical Notation & Core Proof Techniques — The Symbol-to-Code Cheat Sheet
 
@@ -89,73 +89,77 @@ In software engineering, an ambiguous spec is a bug with one global runtime sema
 
 ---
 
-### 1.2 Computational Problem Formulation — The Eight Anatomy Components
+### 1.2 Computational Problem Formulation — The Nine Anatomy Components
 
-Confusing the roles inside a problem specification—for example, mixing up the *feasibility rules* (`R`) with one *concrete solution* (`w`), or confusing the *query* (`Φ`) with the *entire feasible set* (`W(x)`)—leads directly to storing unnecessary solutions (`O(N²)` memory when `O(1)` suffices), solving only one test case instead of the general problem, or picking the wrong algorithmic family entirely.
+Confusing the roles inside a problem specification—for example, mixing up the *feasibility rules* (`R`) with one *concrete candidate* (`w`), conflating the *output type* (`𝒴`) with the *expected answer set* (`A(x)`), or confusing the *specification* (`Π`) with your *code's return value* (`y = 𝒜(x)`)—leads directly to storing unnecessary solutions (`O(N²)` memory when `O(1)` suffices), solving only one test case instead of the general problem, or picking the wrong algorithmic family entirely.
+
+Below, we build the nine components strictly **bottom-up** with zero forward references: items **1–8** assemble the complete problem **specification** (`Π`), and item **9** crosses into **implementation** (`y = 𝒜(x)`) to define correctness.
 
 ```mermaid
 flowchart LR
-    Prob["1. COMPUTATIONAL PROBLEM (Π)<br/>(𝒳, 𝒴, R, Φ)"]
-    In["2. PROBLEM INSTANCE (x ∈ 𝒳)<br/>Specific input"]
-    Val["3. FEASIBILITY RELATION (R)<br/>Verifier rules R(x, w)"]
-    WitSet["5. FEASIBLE SET W(x)<br/>All w ∈ 𝒲 passing R(x, w)<br/>(each w is a 4. FEASIBLE SOLUTION / CERTIFICATE)"]
-    Query["6. QUERY / OBJECTIVE (Φ)<br/>∃, find, opt c, count, or F"]
-    Ans["7. GROUND-TRUTH ANSWER SET A(x) ⊆ 𝒴<br/>Expected outputs Φ(x, W(x))"]
-    Out["8. ALGORITHM OUTPUT y = 𝒜(x)<br/>Actual return value"]
+    subgraph Prob["8. COMPUTATIONAL PROBLEM Π = (𝒳, 𝒴, R, Φ) — Specification"]
+        direction LR
+        In["1. INPUT DOMAIN (𝒳)<br/>&amp; INSTANCE (x ∈ 𝒳)"]
+        OutType["2. OUTPUT CODOMAIN (𝒴)<br/>Return type &amp; sentinel ⊥"]
+        Cand["3. CANDIDATE SPACE (𝒲)<br/>Candidate w ∈ 𝒲"]
+        Val["4. FEASIBILITY RELATION (R)<br/>Verifier R(x, w) ⊆ 𝒳 × 𝒲"]
+        WitSet["5. FEASIBLE SET W(x)<br/>All feasible w ∈ 𝒲"]
+        Query["6. QUERY / OBJECTIVE (Φ)<br/>∃, find, opt c, count, or F"]
+        Ans["7. ANSWER SET A(x) ⊆ 𝒴<br/>Expected outputs Φ(x, W(x))"]
 
-    Prob --> In
-    In --> Val
-    Val --> WitSet
-    WitSet --> Query
-    Query --> Ans
-    In --> Out
-    Out -.->|"Correct iff y ∈ A(x)"| Ans
+        In --> Val
+        Cand --> Val
+        Val --> WitSet
+        WitSet --> Query
+        OutType --> Query
+        Query --> Ans
+    end
+
+    AlgoOut["9. ALGORITHM OUTPUT y = 𝒜(x) ∈ 𝒴<br/>Actual code return value"]
+    In --> AlgoOut
+    AlgoOut -.->|"Correct iff y ∈ A(x)"| Ans
 ```
 
-#### 1. Computational Problem (`Π`) — The General Rulebook
-* **Plain-Word Definition:** *(Colloquially: "the problem statement," "the task," or "the overall spec.")* A **computational problem** is the complete, general rulebook for a task—covering *every* legal input, the rules any valid solution must obey, and what kind of answer must be returned. It is the overarching specification (e.g., *"Given any integer array and target, find two indices summing to target"*), not just one specific test case.
-* **Formal Definition:** A **computational problem** is a tuple `Π = (𝒳, 𝒴, R, Φ)` (inducing a relation `Π ⊆ 𝒳 × 𝒴`) consisting of:
-  1. An **instance domain** `𝒳` of all valid inputs (potentially narrowed to a promised subdomain `𝒳_promise ⊂ 𝒳`),
-  2. An **output codomain** `𝒴` specifying the return type,
-  3. A **Feasibility Relation** `R ⊆ 𝒳 × 𝒲` defining which candidate objects `w ∈ 𝒲` are valid for instance `x`, and
-  4. A **Computational Query / Objective Function** `Φ` defining the set of acceptable answers `A(x) = Φ(x, W(x)) ⊆ 𝒴` over the feasible set `W(x)`.
+#### 1. Input Domain (`𝒳`) & Problem Instance (`x ∈ 𝒳`) — What Goes In
+* **Plain-Word Definition:** *(Colloquially: "the input type and one specific input," "test case," "request payload," or "function arguments.")* The **input domain `𝒳`** is the set of all legal inputs your algorithm must handle, and a **problem instance `x ∈ 𝒳`** is one specific piece of data handed to your algorithm on a single run—such as a particular array, string, tree root, or graph—along with any preconditions it satisfies.
+* **Formal Definition:** A domain `𝒳` of all valid inputs (encoded over a finite alphabet, `x ∈ Σ*`, with bit-length size measure `n = |x|`), from which each concrete finite **problem instance** `x ∈ 𝒳` is drawn. When a problem guarantees extra preconditions, valid inputs are restricted to a **promised subdomain** `𝒳_promise ⊂ 𝒳`.
 * **Importance & Relevance:**
-  * **Separates Instance from General Task:** You write an algorithm to solve the *problem* `Π` for all `x ∈ 𝒳`, not a single *test case*. Thinking at the level of `Π` forces you to check boundary instances (`N = 0`, empty feasible sets `W(x) = ∅`, negative weights, cycles).
-  * **Drives Matrix Classification & Reductions:** Every cell in the 2D Synthesis Matrix (Part 4) synthesizes `(𝒳, R)` with `Φ`, and every Problem Reduction (Part 5) transforms one problem `Π₁` into another `Π₂` by rewriting `R` or `Φ` while preserving solvability.
-
-#### 2. Problem Instance (`x ∈ 𝒳`) — One Specific Input
-* **Plain-Word Definition:** *(Colloquially: "the input," "test case," "request payload," or "function arguments.")* A **problem instance** is the specific piece of data handed to your algorithm on a single run—such as a particular array, string, tree root, or graph—along with the constraints and guarantees it satisfies.
-* **Formal Definition:** A finite **instance** `x ∈ 𝒳` drawn from the problem's input domain `𝒳` (encoded over a finite alphabet, `x ∈ Σ*`, with bit-length size measure `n = |x|`). When a problem carries preconditions, the instance is restricted to a promised subset `𝒳_promise ⊂ 𝒳`.
-* **Importance & Relevance:**
-  * **Dictates Traversal & Complexity Bounds:** The structure of `x` paired with `R` determines its **Input Structural Topology** (Part 2), while its size bounds (`n ≤ 10⁵` vs. `n ≤ 20`) immediately reveal which asymptotic classes (`O(N)`, `O(N log N)`, `O(N²)`, `O(2ᴺ)`) are viable.
+  * **Dictates Traversal & Complexity Bounds:** The structure of `x` paired with the validity rules (#4) determines its **Input Structural Topology** (Part 2), while its size bounds (`n ≤ 10⁵` vs. `n ≤ 20`) immediately reveal which asymptotic classes (`O(N)`, `O(N log N)`, `O(N²)`, `O(2ᴺ)`) are viable.
   * **Unlocks Promise Optimizations:** Any precondition guaranteed on `𝒳_promise` (such as *"sorted"*, *"acyclic"*, or *"majority exists"*) eliminates defensive validation and enables tighter invariants.
 
-#### 3. Feasibility Relation (`R`) / Verifier (`V(x, w)`) — The Validity Rules
-* **Plain-Word Definition:** *(Colloquially: "the rules," "constraints," "validation checks," or "acceptance criteria.")* The **Feasibility Relation** is the *rulebook for what counts as a legal solution*—the exact constraints that any candidate arrangement, path, or assignment must obey for a given instance `x`. It is the *test* a solution must pass, distinct from any single concrete object that passes it.
-* **Formal Definition:** A binary **feasibility relation** `R ⊆ 𝒳 × 𝒲`—equivalently a deterministic **verifier predicate** `V: 𝒳 × 𝒲 → {0, 1}` where `V(x, w) = 1 ⇔ R(x, w)`—separating feasible candidates from infeasible ones across candidate universe `𝒲`.
+#### 2. Output Codomain (`𝒴`) — The Legal Return Type
+* **Plain-Word Definition:** *(Colloquially: "the return type," "response schema," "output type," or "legal return values including sentinels like `null`, `-1`, `[]`.")* The **output codomain `𝒴`** is the *type contract* defining every value a solver is legally allowed to return—such as `boolean`, `number`, `[number, number] | null`, or a list of paths—including any failure sentinel (`⊥`) used when no valid solution exists. It specifies the *shape* of legal outputs up front, separate from which output is right (#7) or what your code actually returns (#9).
+* **Formal Definition:** A specification-defined set `𝒴` of all syntactically legal return values, optionally containing a distinguished **failure sentinel** `⊥ ∈ 𝒴` (such as `null`, `-1`, or `[]`) representing *"no valid solution exists."*
 * **Importance & Relevance:**
-  * **Separates Rules from Objects:** In *N-Queens*, `R` is the rule *"no two queens share a row, column, or diagonal"*, whereas a feasible solution `w` is one specific board satisfying that rule.
+  * **Pins Down the Function Signature Early:** Together with `𝒳` (#1), `𝒴` immediately establishes the contract `𝒳 → 𝒴` before any logic or constraints are chosen.
+  * **Prevents Sentinel & Schema Ambiguity:** Deciding upfront whether `⊥ ∈ 𝒴` forces you to clarify whether impossible inputs return a sentinel (`null`, `-1`, `[]`) or are excluded by an input promise (`𝒳_promise ⊂ 𝒳`).
+
+#### 3. Candidate Space (`𝒲`) & Candidate Object / Certificate (`w ∈ 𝒲`) — One Concrete Proposed Solution
+* **Plain-Word Definition:** *(Colloquially: "a candidate," "a proposed solution," "a witness," or "proof / evidence.")* The **candidate space `𝒲`** defines the *structural shape* of objects that could possibly solve the problem—such as an index pair `[i, j]`, a path through a maze, a subset of numbers, or a chessboard placement—and a **candidate object `w ∈ 𝒲`** is one concrete instance of that shape. Once a candidate passes the validity rules (#4), it is specifically called a **feasible solution**, **certificate**, or **witness**. Even when `𝒴` is just `boolean` or a minimum integer, a certificate is the underlying real object whose existence justifies that answer.
+* **Formal Definition:** A universe `𝒲` of syntactically well-formed **candidate objects** `w ∈ 𝒲` (distinct from the output codomain `𝒴`—e.g., `w` may be a full graph path while `𝒴 = boolean`). Once validated against an instance `x`, a passing candidate `w ∈ 𝒲` serves as a **feasible solution / certificate (witness)**. *(Conversely, for universal claims like "Is this tree a valid BST?", a single violating element serves as a **counterexample / counter-certificate** refuting the claim.)*
+* **Importance & Relevance:**
+  * **Separates Candidate Shape (`𝒲`) from Return Type (`𝒴`):** Only **Search** and **Enumeration** problems require returning `w` itself; Decision, Optimization, and Counting summarize over candidates without necessarily materializing `w` in memory.
+  * **Finding vs. Verifying:** Checking a single candidate `w ∈ 𝒲` is typically fast (`O(N)` or polynomial time), even when finding a valid `w` from scratch is hard (`NP` search). That asymmetry powers **Parametric Search** and **Self-Reducibility** (Part 5) and formalizes complexity classes in **Part 9**.
+
+#### 4. Feasibility Relation (`R ⊆ 𝒳 × 𝒲`) / Verifier (`V(x, w)`) — The Validity Rules
+* **Plain-Word Definition:** *(Colloquially: "the rules," "constraints," "validation checks," or "acceptance criteria.")* The **Feasibility Relation** is the *rulebook for what counts as a legal solution*—the exact constraints that a candidate object `w ∈ 𝒲` must obey for a given instance `x ∈ 𝒳`. It is the *test* a candidate must pass to qualify as a **feasible solution / certificate**, distinct from the candidate object itself.
+* **Formal Definition:** A binary **feasibility relation** `R ⊆ 𝒳 × 𝒲`—equivalently a deterministic **verifier predicate** `V: 𝒳 × 𝒲 → {0, 1}` where `V(x, w) = 1 ⇔ R(x, w)`—partitioning candidate space `𝒲` into feasible solutions (`V(x, w) = 1`) and infeasible candidates (`V(x, w) = 0`) for any instance `x ∈ 𝒳`.
+* **Importance & Relevance:**
+  * **Separates Rules from Objects:** In *N-Queens*, `𝒲` is all queen placements on an `N × N` board, `R` is the rule *"no two queens share a row, column, or diagonal"*, and a feasible solution `w` is one specific board passing `R`.
   * **Separates Problems That Share the Same Raw Input:** Two problems on the *exact same* raw type `𝒳` (like a 1D array `nums`) land in totally different rows of the 2D Matrix (Part 4) when `R` changes—e.g., contiguous window rules (*Sequential*), additive budget rules (*Dynamic Programming*), or global uniqueness rules (*Combinatorial Search*).
   * **Drives Pruning & Verification:** Testing `R` on partial candidates lets backtracking prune dead branches immediately, and folding a cost threshold (`c(x, w) ≤ X`) into `R` powers Parametric Search (Part 5).
 
-#### 4. Feasible Solution / Certificate (`w ∈ 𝒲`) — One Concrete Proof
-* **Plain-Word Definition:** *(Colloquially: "a valid solution," "a witness," "a candidate that works," or "proof / evidence.")* A **feasible solution** (also called a **certificate** or **witness** in complexity theory) is one concrete, verifiable object—such as an index pair, a path through a maze, a subset of numbers, or a chessboard placement—that passes the Feasibility Relation `R` for instance `x`. Even when a problem only asks you to return `true` or a minimum number, a certificate is an underlying real object whose existence justifies that answer.
-* **Formal Definition:** Given instance `x ∈ 𝒳` and Feasibility Relation `R ⊆ 𝒳 × 𝒲`, a **feasible solution / certificate (witness)** for `x` is any single object `w ∈ 𝒲` such that `R(x, w)` holds. (Conversely, for universal claims like *"Is this tree a valid BST?"*, a single violating element serves as a **counterexample / counter-certificate** refuting the claim.)
-* **Importance & Relevance:**
-  * **Finding vs. Verifying:** Checking `R(x, w)` on a single certificate `w` is typically fast (`O(N)` or polynomial time), even when finding `w` from scratch is hard (`NP` search). That asymmetry powers **Parametric Search** and **Self-Reducibility** (Part 5) and formalizes complexity classes in **Part 9**.
-  * **Clarifies What Must Be Materialized vs. Compressed:** Only **Search** problems require returning a concrete certificate `w` itself (`y = w`), forcing you to maintain backtracking state or parent pointers; most other problem classes summarize over `W(x)` without materializing `w`.
-
-#### 5. Feasible Set / Solution Space (`W(x)`) — All Valid Solutions
-* **Plain-Word Definition:** *(Colloquially: "all valid solutions," "the witness set," "every legal configuration," or "the valid search space.")* The **Feasible Set** is the *entire collection of all feasible solutions* that pass the Feasibility Relation `R` for a given instance `x`—whether that collection is empty (`0` solutions), contains one unique solution, or contains exponentially many solutions.
+#### 5. Feasible Set / Solution Space (`W(x) ⊆ 𝒲`) — All Valid Solutions
+* **Plain-Word Definition:** *(Colloquially: "all valid solutions," "the witness set," "every legal configuration," or "the valid search space.")* The **Feasible Set** is the *entire collection of all candidates in `𝒲`* that pass the Feasibility Relation `R` for a given instance `x`—whether that collection is empty (`0` solutions), contains one unique solution, or contains exponentially many solutions.
 * **Formal Definition:** The set-valued **feasible set (solution fiber)** `W(x) = {w ∈ 𝒲 | R(x, w)} ⊆ 𝒲` induced by fixing instance `x ∈ 𝒳` under Feasibility Relation `R`.
 * **Importance & Relevance:**
   * **Separates One Solution (`w`) from the Whole Space (`W(x)`):** **Decision** (`W(x) ≠ ∅`) and **Search** (`any w ∈ W(x)`) can stop on the very first element of `W(x)`, whereas **Optimization** (`opt_{w ∈ W(x)}`) and **Counting** (`|W(x)|`) depend on the *entire* set `W(x)` and cannot stop arbitrarily.
   * **Explains Why Brute Force Fails—and Why Compression Works:** Brute force enumerates every `w ∈ W(x)` explicitly. Structural invariants either prune non-members of `W(x)` early, merge distinct prefix solutions into shared DP states, or compute `|W(x)|` via disjoint partitioning without building the elements of `W(x)`.
-  * **Exposes Impossibility Edge Cases:** `W(x) = ∅` (empty feasible set) immediately dictates when an algorithm must emit a failure sentinel (`false`, `null`, `[]`, `0`, or `-1`).
+  * **Exposes Impossibility Edge Cases:** `W(x) = ∅` (empty feasible set) immediately dictates when a solver must emit the failure sentinel `⊥ ∈ 𝒴` (`false`, `null`, `[]`, `0`, or `-1`).
 
 #### 6. Computational Query / Objective Function (`Φ`, with optional Cost `c(x, w)`) — The Question Asked
-* **Plain-Word Definition:** *(Colloquially: "what the question is asking for," "the goal," "the scoring function / cost metric," or "yes-no / min-max / count.")* The **Computational Query** (paired with an **Objective Function** `c` when optimizing) is the *specific question being asked* about the Feasible Set `W(x)`—for example: *"Does at least one feasible solution exist?"*, *"Give me one feasible solution"*, *"What is the best score among all feasible solutions?"*, *"How many feasible solutions exist?"*, or *"Compute a direct deterministic transform."*
-* **Formal Definition:** An extraction/aggregation operator `Φ` (paired with an objective cost function `c: 𝒳 × 𝒲 → ℝ` for optimization) that maps `(x, W(x))` to the set of acceptable outputs `A(x) = Φ(x, W(x)) ⊆ 𝒴`:
+* **Plain-Word Definition:** *(Colloquially: "what the question is asking for," "the goal," "the scoring function / cost metric," or "yes-no / min-max / count.")* The **Computational Query** (paired with an **Objective Function** `c` when optimizing) is the *specific question being asked* about the Feasible Set `W(x)`—mapping `(x, W(x))` to acceptable values in Output Codomain `𝒴`. For example: *"Does at least one feasible solution exist?"*, *"Give me one feasible solution"*, *"What is the best score among all feasible solutions?"*, *"How many feasible solutions exist?"*, or *"Compute a direct deterministic transform."*
+* **Formal Definition:** An extraction/aggregation operator `Φ` (paired with an objective cost function `c: 𝒳 × 𝒲 → ℝ` for optimization) that maps `(x, W(x))` to a non-empty subset of `𝒴`:
   * **Decision (Existential `∃` vs. Universal `∀`):**
     * *Existential (`Φ_decide`, `NP`-style):* `Φ_decide(x, W(x)) = {true}` if `W(x) ≠ ∅`, else `{false}` (short-circuits `true` on the first feasible certificate).
     * *Universal / Co-Decision (`∀`, `co-NP`-style):* When a claim requires *every* component to satisfy property `P`, define `W_counter(x)` as violating counterexamples; `Φ_co-decide(x, W_counter(x)) = {true}` if `W_counter(x) = ∅`, else `{false}` (short-circuits `false` on the first counterexample).
@@ -163,32 +167,43 @@ flowchart LR
   * **Optimization:** `Φ_opt(x, W(x)) = {min_{w ∈ W(x)} c(x, w)}` (or `max`; `{⊥}` if `W(x) = ∅`)
   * **Counting:** `Φ_count(x, W(x)) = {|W(x)| mod p}`
   * **Function (`Φ_func` Transform) & Enumeration (`Φ_enum`):**
-    * *Canonical Deterministic Transform (`Φ_func`):* `R(x, y) ⇔ (y = F(x))` so `W(x) = {F(x)}` is a singleton and `Φ_func(x, W(x)) = {F(x)}` (no candidate search needed).
+    * *Canonical Deterministic Transform (`Φ_func`):* `R(x, w) ⇔ (w = F(x))` so `W(x) = {F(x)}` is a singleton and `Φ_func(x, W(x)) = {F(x)}` (no candidate search needed).
     * *All-Solution Enumeration (`Φ_enum`):* `Φ_enum(x, W(x)) = {W(x)}` returns the entire Feasible Set in canonical order.
 * **Importance & Relevance:**
-  * **Separates the Criterion (`Φ`) from the Evaluated Result (`A(x)`):** `Φ` is the *rule* (*"minimize total coin count"*), whereas `A(x)` is the *concrete ground-truth value* for a specific instance (`{3}`).
+  * **Separates the Criterion (`Φ`) from the Evaluated Result:** `Φ` is the *rule* (*"minimize total coin count"*), whereas evaluating `Φ(x, W(x))` yields the concrete expected answer for one specific instance (`{3}`).
   * **Controls Complexity on Identical `(𝒳, R)`:** Holding `x` and `R` completely fixed while changing only `Φ` can jump a problem from `O(V + E)` (Decision/Search for a simple path or topological order) to `#P`-complete (Counting all simple paths or topological orders — explored in Parts 7 & 9).
   * **Defines Columns 1–5 of the 2D Matrix (Parts 3 & 4):** Columns 1–5 represent distinct `Φ` problem classes, while Column 6 (`Promise`) represents an orthogonal input precondition (`𝒳_promise ⊂ 𝒳`) that simplifies solving whichever `Φ` is requested.
 
 #### 7. Ground-Truth Answer Set (`A(x) ⊆ 𝒴`) — The Expected Answers
-* **Plain-Word Definition:** *(Colloquially: "the right answer(s)," "expected output," or "ground truth.")* The **Ground-Truth Answer Set** is what the problem specification defines as *correct* for a given instance `x`—the result produced by applying `Φ` to `W(x)`. Sometimes only one answer is valid (like minimum cost `3`), and sometimes multiple answers are equally valid (like *any* feasible path in `W(x)`).
-* **Formal Definition:** A specification-defined **answer set** `A(x) = Φ(x, W(x)) ⊆ 𝒴` containing every output considered correct for instance `x`. An algorithm `𝒜` is **correct** if and only if `∀ x ∈ 𝒳, 𝒜(x) ∈ A(x)`.
+* **Plain-Word Definition:** *(Colloquially: "the right answer(s)," "expected output," or "ground truth.")* The **Ground-Truth Answer Set** is the subset of Output Codomain `𝒴` that the problem specification defines as *correct* for a given instance `x`—the concrete result of applying `Φ` to `W(x)`. Sometimes only one output in `𝒴` is valid (like minimum cost `3`), and sometimes multiple outputs are equally valid (like *any* feasible path in `W(x)`).
+* **Formal Definition:** A specification-defined **answer set** `A(x) = Φ(x, W(x)) ⊆ 𝒴` containing every output in `𝒴` considered correct for instance `x`.
   * For **Decision, Optimization, Counting, Function, and Enumeration** queries, `|A(x)| = 1` (a unique canonical answer).
   * For **Search** queries, `A(x) = W(x)` when `W(x) ≠ ∅`, so any feasible solution in `W(x)` is a valid answer (`|A(x)| ≥ 1`), and `A(x) = {⊥}` when `W(x) = ∅`.
 * **Importance & Relevance:**
-  * **Defines Correctness & Tie-Breaking:** Knowing whether `|A(x)| = 1` or `|A(x)| > 1` tells you whether any feasible solution is acceptable or whether a canonical tie-breaker (such as *"lexicographically smallest"*) narrows `A(x)` to a single answer.
-  * **Separates Specification from Implementation:** *Ground-Truth Answer Set* (`A(x)`) is the specification's target; *Algorithm Output* (`𝒜(x)`) is what your code actually returns. Proofs and property tests verify `𝒜(x) ∈ A(x)`.
+  * **Defines Tie-Breaking & Uniqueness:** Knowing whether `|A(x)| = 1` or `|A(x)| > 1` tells you whether any feasible solution is acceptable or whether a canonical tie-breaker (such as *"lexicographically smallest"*) narrows `A(x)` to a single answer.
+  * **Purely Specification-Level:** `A(x)` exists mathematically before any algorithm is written—it is the ground-truth target against which an implementation's actual output (#9) is verified.
 
-#### 8. Algorithm Output (`y = 𝒜(x) ∈ 𝒴`) — What Your Code Returns
-* **Plain-Word Definition:** *(Colloquially: "return value," "result," "response," or "sentinel like `null`, `-1`, `[]`.")* The **Algorithm Output** is the exact value your function builds and returns at the end of execution—whether that is `true`/`false`, an integer, an array, or `null`.
-* **Formal Definition:** A concrete value `y ∈ 𝒴` (or failure sentinel `⊥` such as `null`, `-1`, or `[]` indicating `W(x) = ∅`) produced by executing algorithm `𝒜` on instance `x`, written `y = 𝒜(x)`, where `𝒜: 𝒳 → 𝒴`.
+#### 8. Computational Problem (`Π = (𝒳, 𝒴, R, Φ)`) — The General Rulebook
+* **Plain-Word Definition:** *(Colloquially: "the problem statement," "the task," or "the overall spec.")* Assembling the specification components above, a **computational problem** is the complete, general rulebook for a task—covering *every* legal input in `𝒳`, the legal return type `𝒴`, the validity rules `R`, and the query `Φ`. It is the overarching specification (e.g., *"Given any integer array and target, find two indices summing to target"*), not just one specific test case `x`.
+* **Formal Definition:** A **computational problem** is a tuple `Π = (𝒳, 𝒴, R, Φ)` (equivalently inducing the input-to-acceptable-output relation `{(x, y) ∈ 𝒳 × 𝒴 | y ∈ A(x)}`) consisting of:
+  1. The **input domain** `𝒳` (potentially narrowed to a promised subdomain `𝒳_promise ⊂ 𝒳`),
+  2. The **output codomain** `𝒴`,
+  3. The **Feasibility Relation** `R ⊆ 𝒳 × 𝒲` over candidate space `𝒲`, and
+  4. The **Computational Query / Objective Function** `Φ` determining `A(x) = Φ(x, W(x)) ⊆ 𝒴` for every `x ∈ 𝒳`.
 * **Importance & Relevance:**
-  * **Controls Termination & Space:** The required problem class (Part 3) determines whether an algorithm can short-circuit early (Decision), must track parent pointers to construct an object (Search), or must visit every valid branch (Counting).
-  * **Prevents Format & Sentinel Bugs:** Common bugs include returning a full certificate `w` when `Φ` only asked for a scalar summary, or forgetting to translate internal DP sentinel states (`Infinity`) into the problem's required sentinel output (`-1`).
+  * **Separates General Task (`Π`) from Single Instance (`x`):** You write an algorithm to solve `Π` for *all* `x ∈ 𝒳`, not a single *test case*. Thinking at the level of `Π` forces you to check boundary instances (`N = 0`, empty feasible sets `W(x) = ∅`, negative weights, cycles).
+  * **Drives Matrix Classification & Reductions:** Every cell in the 2D Synthesis Matrix (Part 4) synthesizes `(𝒳, R)` with `Φ`, and every Problem Reduction (Part 5) transforms one problem `Π₁` into another `Π₂` by rewriting `R` or `Φ` while preserving solvability.
+
+#### 9. Algorithm Output (`y = 𝒜(x) ∈ 𝒴`) — What Your Code Returns
+* **Plain-Word Definition:** *(Colloquially: "return value," "actual result," "runtime response," or "what your function produced.")* Whereas items 1–8 define the *specification*, the **Algorithm Output** crosses into *implementation*: it is the exact concrete value your function computes and returns at the end of execution on instance `x`—whether that is `true`/`false`, an integer, an array, or a failure sentinel `⊥`.
+* **Formal Definition:** Given an algorithm (implementation) `𝒜: 𝒳 → 𝒴` and an instance `x ∈ 𝒳`, the **algorithm output** is the returned value `y = 𝒜(x) ∈ 𝒴`. Algorithm `𝒜` **solves** computational problem `Π` (is **correct**) if and only if `∀ x ∈ 𝒳, 𝒜(x) ∈ A(x)`.
+* **Importance & Relevance:**
+  * **Closes the Spec-vs-Implementation Loop:** `𝒴` (#2) is the *type* your function can return, `A(x) ⊆ 𝒴` (#7) is the subset of outputs the spec defines as *correct*, and `y = 𝒜(x)` (#9) is what your code *actually* returned. Proofs (Section 1.3) and property-based tests (Part 10) verify `𝒜(x) ∈ A(x)`.
+  * **Controls Termination, Space & Sentinel Hygiene:** The required query `Φ` determines whether `𝒜` can short-circuit early (Decision), must track parent pointers to construct a certificate `w` (Search), or must visit every valid branch (Counting)—and prevents bugs like returning a full certificate `w` when `Φ` asked for a scalar summary or leaking an internal DP sentinel (`Infinity`) instead of the contract sentinel `⊥ ∈ 𝒴` (`-1`).
 
 #### Prose-to-Spec Walkthrough & Quick Comparison — Building *Two Sum* from Text to Tuple
 
-In practice, problems arrive as **prose text** (an interview prompt, ticket, or PRD)—not as a pre-built tuple `Π = (𝒳, 𝒴, R, Φ)` or typed function signature. Reading `Π` top-down can feel circular until you see how its parts are extracted from raw text and how **spec-level modeling** separates cleanly from **instance-level execution**.
+In practice, problems arrive as **prose text** (an interview prompt, ticket, or PRD)—not as a pre-built tuple `Π = (𝒳, 𝒴, R, Φ)` or typed function signature. Extracting each component bottom-up from raw text keeps **spec-level modeling (1–8)** cleanly separated from **instance-level execution & implementation (9)**.
 
 > **Raw Problem Statement (*Two Sum*):**
 > *"Given an array of integers `nums` and an integer `target`, return indices of two numbers such that they add up to `target`. You may not use the same element twice. You can return the answer in any order."*
@@ -196,32 +211,34 @@ In practice, problems arrive as **prose text** (an interview prompt, ticket, or 
 Notice that real prose is **slightly underspecified**: *"same element twice"* means distinct indices (`i ≠ j`), not distinct values (`nums = [3, 3], target = 6` is valid), and the prompt hasn't yet said what happens if no pair exists (either you define a failure sentinel `⊥ = null` in `𝒴`, or the problem adds an explicit **Promise** `𝒳_promise` guaranteeing a pair exists). Extracting `Π` forces those ambiguities into the open *before* you write code:
 
 **Phase 1 — Spec-Level Extraction (Compile-Time: Quantified Over *All* Inputs)**
-1. **Instance Domain (`𝒳`)** *(and optional Promise `𝒳_promise`)*: Every pair `(nums, target)` where `nums ∈ ℤⁿ` (`n ≥ 0`) and `target ∈ ℤ`. *(If the prompt adds "exactly one solution exists," that narrows `𝒳` to `𝒳_promise ⊂ 𝒳`.)*
-2. **Output Codomain (`𝒴`)**: `[number, number] | null` — a 2-element index pair `[i, j]` (ordered array matching the candidate format), or failure sentinel `⊥ = null` if no solution exists.
-3. **Feasibility Relation (`R`) / Verifier (`V(x, w)`)**: Over candidate index pairs `w = [i, j] ∈ 𝒲 = ℕ × ℕ`, `R(x, [i, j])` holds iff `0 ≤ i, j < nums.length`, `i ≠ j`, and `nums[i] + nums[j] === target`. *(Note that `R` and `Φ` are lightly coupled: because `Φ` allows any order, `i ≠ j` works here; if `Φ` were **Counting** instead of Search, you would tighten `R` to `i < j` to avoid double-counting `[i, j]` and `[j, i]`.)*
-4. **Computational Query (`Φ`)**: **Search (`Φ_search`)** — *"Return any single feasible certificate `w ∈ W(x)` (or `⊥ = null` if `W(x) = ∅`)."*
-5. **Assemble the Computational Problem (`Π`)**: Combining those four extracted pieces yields the complete general rulebook:
+1. **Input Domain (`𝒳`)** *(and optional Promise `𝒳_promise`)*: Every pair `(nums, target)` where `nums ∈ ℤⁿ` (`n ≥ 0`) and `target ∈ ℤ`. *(If the prompt adds "exactly one solution exists," that narrows `𝒳` to `𝒳_promise ⊂ 𝒳`.)*
+2. **Output Codomain (`𝒴`)**: `[number, number] | null` — a 2-element index pair `[i, j]`, or failure sentinel `⊥ = null` if no solution exists.
+3. **Candidate Space (`𝒲`)**: `ℕ × ℕ` — all ordered index pairs `w = [i, j]` (syntactic candidates before checking validity).
+4. **Feasibility Relation (`R`) / Verifier (`V(x, w)`)**: `R(x, [i, j])` holds iff `0 ≤ i, j < nums.length`, `i ≠ j`, and `nums[i] + nums[j] === target`. *(Note that `R` and `Φ` are lightly coupled: because `Φ` allows any order, `i ≠ j` works here; if `Φ` were **Counting** instead of Search, you would tighten `R` to `i < j` to avoid double-counting `[i, j]` and `[j, i]`.)*
+5. **Computational Query (`Φ`)**: **Search (`Φ_search`)** — *"Return any single feasible certificate `w ∈ W(x)` (or `⊥ = null` if `W(x) = ∅`)."*
+6. **Assemble the Computational Problem (`Π`)**: Combining those extracted pieces yields the complete general rulebook:
    `Π_TwoSum = (𝒳, 𝒴, R, Φ_search)`
 
-**Phase 2 — Instance-Level Evaluation (Runtime: Fixing One Concrete Input `x`)**
+**Phase 2 — Instance-Level Evaluation & Implementation Verification (Runtime: Fixing One Concrete Input `x`)**
 Once `Π_TwoSum` is defined, hand it one specific **Problem Instance** `x = ([2, 7, 11, 15], 9) ∈ 𝒳`:
 * **Feasible Solution / Certificate (`w ∈ 𝒲`)**: `[0, 1]` passes `V(x, [0, 1]) = 1` because `0 ≠ 1` and `nums[0] + nums[1] = 2 + 7 = 9`.
 * **Feasible Set (`W(x)`)**: `{[0, 1], [1, 0]}` — every candidate passing `R` for this `x` *(for `target = 100`, `W(x) = ∅`)*.
 * **Ground-Truth Answer Set (`A(x)`)**: `Φ_search(x, W(x)) = {[0, 1], [1, 0]}` *(or `{null}` when `W(x) = ∅`)*. Either order is accepted.
-* **Algorithm Output (`y = 𝒜(x)`)**: Your code returns `[0, 1]`, which is **correct** because `[0, 1] ∈ A(x)`.
+* **Algorithm Output (`y = 𝒜(x)`)**: Your code returns `[0, 1] ∈ 𝒴`, which is **correct** because `[0, 1] ∈ A(x)`.
 
-**Quick-Lookup Summary — All Eight Concepts Grouped by Phase**
+**Quick-Lookup Summary — All Nine Concepts in Dependency Order**
 
-| Phase | Canonical Term | Colloquial Terms | *Two Sum* Derivation | Common Pitfall if Confused |
+| # & Concept | Phase | Colloquial Terms | *Two Sum* Derivation | Common Pitfall if Confused |
 | :--- | :--- | :--- | :--- | :--- |
-| **Spec (Parts)** | **3. Feasibility Relation (`R`) / Verifier (`V`)** | The rules, constraints, validation check | `0 ≤ i, j < n`, `i ≠ j`, and `nums[i] + nums[j] === target` on `w = [i, j]`. | Confusing distinct indices (`i ≠ j`) with distinct values, or forgetting to tighten `i ≠ j` to `i < j` in Counting variants. |
-| **Spec (Parts)** | **6. Computational Query / Objective (`Φ`)** | Question asked, goal, scoring metric | **Search:** *"Return any `w ∈ W(x)` (or `null` if `W(x) = ∅`)."* (vs. `W(x) ≠ ∅?` or <code>&#124;W(x)&#124;</code>). | Solving Counting/Optimization when only Decision/Search is asked, wasting time/space. |
-| **Spec (Tuple)** | **1. Computational Problem (`Π`)** | Problem statement, task, spec | Assembled tuple `Π_TwoSum = (𝒳, 𝒴, R, Φ_search)` with `𝒴 =` <code>[number, number] &#124; null</code> across all inputs. | Jumping to code before clarifying `𝒳` edge cases (empty arrays, duplicates) or whether `W(x) = ∅` needs `⊥` vs. `𝒳_promise`. |
-| **Instance** | **2. Problem Instance (`x ∈ 𝒳`)** | Input, test case, payload | `x = (nums = [2, 7, 11, 15], target = 9)` | Hardcoding for one sample case or ignoring topology/preconditions (sorted vs. unsorted). |
-| **Instance** | **4. Feasible Solution / Certificate (`w ∈ 𝒲`)** | Valid solution, witness, proof | One concrete index pair `[0, 1]` passing `V(x, [0, 1]) = 1`. | Assuming a concrete certificate must always be built even in Decision/Counting variants. |
-| **Instance** | **5. Feasible Set / Solution Space (`W(x)`)** | All valid solutions, witness set | `{[0, 1], [1, 0]}` (or `∅` when `target = 100`). | Failing to handle `W(x) = ∅` or double-counting symmetric pairs `[i, j]` and `[j, i]`. |
-| **Instance** | **7. Ground-Truth Answer Set (`A(x)`)** | Expected output, right answer(s) | `{[0, 1], [1, 0]}` (or `{null}` if `W(x) = ∅`). | Assuming <code>&#124;A(x)&#124; = 1</code> when any feasible certificate is valid, or vice versa. |
-| **Instance** | **8. Algorithm Output (`y = 𝒜(x)`)** | Return value, result, response | `[0, 1]` (correct iff `y ∈ A(x)`). | Returning values instead of indices, returning the wrong sentinel, or mutating shared state. |
+| **1. Input Domain (`𝒳`) & Instance (`x`)** | Spec / Instance | Input type, test case, payload | `𝒳`: all `(nums, target)`; `x = ([2, 7, 11, 15], 9)` | Hardcoding for one sample case or ignoring topology/preconditions (sorted vs. unsorted). |
+| **2. Output Codomain (`𝒴`)** | Spec (Type) | Return type, response schema, sentinel | <code>[number, number] &#124; null</code> (with `⊥ = null`) | Forgetting to specify `⊥` when `W(x) = ∅`, or mixing candidate shape with return type. |
+| **3. Candidate Space (`𝒲`) & Certificate (`w`)** | Spec / Instance | Candidate, valid solution, witness, proof | `𝒲 = ℕ × ℕ`; feasible certificate `w = [0, 1]` | Assuming a concrete certificate must always be built even in Decision/Counting variants. |
+| **4. Feasibility Relation (`R`) / Verifier (`V`)** | Spec (Rule) | The rules, constraints, validation check | `0 ≤ i, j < n`, `i ≠ j`, and `nums[i] + nums[j] === target` on `w = [i, j]`. | Confusing distinct indices (`i ≠ j`) with distinct values, or forgetting to tighten `i ≠ j` to `i < j` in Counting variants. |
+| **5. Feasible Set / Solution Space (`W(x)`)** | Instance (Spec) | All valid solutions, witness set | `{[0, 1], [1, 0]}` (or `∅` when `target = 100`). | Failing to handle `W(x) = ∅` or double-counting symmetric pairs `[i, j]` and `[j, i]`. |
+| **6. Computational Query / Objective (`Φ`)** | Spec (Rule) | Question asked, goal, scoring metric | **Search:** *"Return any `w ∈ W(x)` (or `null` if `W(x) = ∅`)."* (vs. `W(x) ≠ ∅?` or <code>&#124;W(x)&#124;</code>). | Solving Counting/Optimization when only Decision/Search is asked, wasting time/space. |
+| **7. Ground-Truth Answer Set (`A(x)`)** | Instance (Spec) | Expected output, right answer(s) | `{[0, 1], [1, 0]}` (or `{null}` if `W(x) = ∅`). | Assuming <code>&#124;A(x)&#124; = 1</code> when any feasible certificate is valid, or vice versa. |
+| **8. Computational Problem (`Π`)** | Spec (Tuple) | Problem statement, task, spec | Assembled tuple `Π_TwoSum = (𝒳, 𝒴, R, Φ_search)` across all inputs. | Jumping to code before clarifying `𝒳` edge cases (empty arrays, duplicates) or `⊥` vs. `𝒳_promise`. |
+| **9. Algorithm Output (`y = 𝒜(x)`)** | Implementation | Return value, actual result, response | `[0, 1]` (correct iff `y ∈ A(x)`). | Returning values instead of indices, leaking internal sentinels (`Infinity`), or mutating shared state. |
 
 ---
 
