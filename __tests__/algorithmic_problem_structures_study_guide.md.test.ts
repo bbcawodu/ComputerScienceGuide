@@ -45,11 +45,14 @@ function loadGuideExports(): Record<string, any> {
       searchRange,
       shortestGridPath,
       Trie,
+      bellmanFord,
+      kmpSearch,
       DisjointSetUnion,
       kruskalMST,
       FenwickTree,
       SegmentTree,
       LRUCache,
+      MedianFinder,
       BloomFilter,
       approximateVertexCover,
     };`;
@@ -145,7 +148,7 @@ describe("GitHub Markdown & Mermaid Rendering Integrity", () => {
 
   test("all Mermaid blocks avoid GitHub-breaking directives, raw <b> tags, and quoted inline dotted edges", () => {
     const mermaidBlocks = Array.from(GUIDE_TEXT.matchAll(/```mermaid\n([\s\S]*?)```/g), (m) => m[1]);
-    expect(mermaidBlocks.length).toBeGreaterThanOrEqual(6);
+    expect(mermaidBlocks.length).toBeGreaterThanOrEqual(14);
 
     for (const block of mermaidBlocks) {
       expect(block).not.toMatch(/%%\{init:/);
@@ -157,8 +160,51 @@ describe("GitHub Markdown & Mermaid Rendering Integrity", () => {
   test("all collapsible <details> diagnostic drills are balanced and complete", () => {
     const opens = (GUIDE_TEXT.match(/<details>/g) ?? []).length;
     const closes = (GUIDE_TEXT.match(/<\/details>/g) ?? []).length;
-    expect(opens).toBe(9);
+    expect(opens).toBe(11);
     expect(closes).toBe(opens);
+  });
+
+  test("companion anti-freeze guide links, tables, and notation stay in parity with the study guide", () => {
+    const companionPath = path.join(__dirname, "..", "anti-freeze-interview-prep-guide.md");
+    const companionText = fs.readFileSync(companionPath, "utf8");
+
+    const slugify = (title: string): string =>
+      title
+        .trim()
+        .toLowerCase()
+        .replace(/`/g, "")
+        .replace(/[^\w\s-]/g, "")
+        .replace(/ /g, "-");
+
+    const guideSlugs = new Set<string>();
+    for (const line of GUIDE_TEXT.split(/\r?\n/)) {
+      const m = line.match(/^#{1,6}\s+(.*)$/);
+      if (m) guideSlugs.add(slugify(m[1]));
+    }
+
+    const crossLinks = Array.from(
+      companionText.matchAll(/\]\(\.\/algorithmic_problem_structures_study_guide\.md#([^)]+)\)/g),
+      (m) => m[1]
+    );
+    expect(crossLinks.length).toBeGreaterThanOrEqual(10);
+    for (const anchor of crossLinks) {
+      expect({ anchor, exists: guideSlugs.has(anchor) }).toEqual({ anchor, exists: true });
+    }
+
+    // Ensure legacy W_<=K(x) notation stays refactored to F_<=K(d)
+    expect(companionText).not.toMatch(/W_≤K\(x\)/);
+
+    // Check consistent table column counts in companion guide
+    let currentCols: number | null = null;
+    for (const line of companionText.split(/\r?\n/)) {
+      if (line.trim().startsWith("|")) {
+        const cols = (line.match(/(?<!\\)\|/g) ?? []).length - 1;
+        if (currentCols === null) currentCols = cols;
+        else expect(cols).toBe(currentCols);
+      } else {
+        currentCols = null;
+      }
+    }
   });
 });
 
@@ -312,7 +358,7 @@ describe("Part 5: Problem Reductions (Edge Cases + Property Checks)", () => {
   });
 });
 
-describe("Part 6: Teaching Examples 1–21 (Edge Cases, Witnesses & Oracles)", () => {
+describe("Part 6: Teaching Examples 1–23 (Edge Cases, Witnesses & Oracles)", () => {
   test("Examples 1–3: Linear & Sequential", () => {
     expect(guide.lengthOfLongestSubstring("")).toBe(0);
     expect(guide.lengthOfLongestSubstring("abcabcbb")).toBe(3);
@@ -625,6 +671,77 @@ describe("Part 6: Teaching Examples 1–21 (Edge Cases, Witnesses & Oracles)", (
       }
     }
   });
+
+  test("Examples 22–23: Bellman-Ford & KMP String Matching (Edge Cases & Randomized Oracles)", () => {
+    // Example 22: Bellman-Ford edge cases
+    expect(guide.bellmanFord(3, [[0, 1, 4], [0, 2, 5], [2, 1, -3]], 0)).toEqual([0, 2, 5]);
+    expect(guide.bellmanFord(3, [[0, 1, 1], [1, 2, -2], [2, 0, 0]], 0)).toBeNull(); // Reachable neg cycle
+    expect(guide.bellmanFord(1, [[0, 0, -1]], 0)).toBeNull(); // Self-loop neg cycle at source
+    expect(guide.bellmanFord(4, [[0, 1, 5], [2, 3, -4], [3, 2, -4]], 0)).toEqual([0, 5, Infinity, Infinity]); // Unreachable neg cycle
+
+    // Randomized Bellman-Ford vs. independent Floyd-Warshall oracle
+    const rng = createRng(6060);
+    for (let trial = 0; trial < 40; trial++) {
+      const n = randInt(rng, 2, 7);
+      const edges: Array<[number, number, number]> = [];
+      const fw: number[][] = Array.from({ length: n }, (_, i) =>
+        Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity))
+      );
+      for (let u = 0; u < n; u++) {
+        for (let v = 0; v < n; v++) {
+          if (u !== v && rng() < 0.35) {
+            const wt = randInt(rng, -3, 10);
+            edges.push([u, v, wt]);
+            if (wt < fw[u][v]) fw[u][v] = wt;
+          }
+        }
+      }
+      for (let k = 0; k < n; k++) {
+        for (let i = 0; i < n; i++) {
+          if (fw[i][k] === Infinity) continue;
+          for (let j = 0; j < n; j++) {
+            if (fw[k][j] === Infinity) continue;
+            if (fw[i][k] + fw[k][j] < fw[i][j]) fw[i][j] = fw[i][k] + fw[k][j];
+          }
+        }
+      }
+      let hasReachableNegCycle = false;
+      for (let v = 0; v < n; v++) {
+        if (fw[0][v] !== Infinity && fw[v][v] < 0) {
+          hasReachableNegCycle = true;
+          break;
+        }
+      }
+      const actual = guide.bellmanFord(n, edges, 0);
+      if (hasReachableNegCycle) {
+        expect(actual).toBeNull();
+      } else {
+        expect(actual).toEqual(fw[0]);
+      }
+    }
+
+    // Example 23: KMP edge cases + randomized binary-alphabet oracle
+    expect(guide.kmpSearch("ababa", "aba")).toEqual([0, 2]);
+    expect(guide.kmpSearch("aaaa", "aa")).toEqual([0, 1, 2]);
+    expect(guide.kmpSearch("abc", "")).toEqual([]);
+    expect(guide.kmpSearch("ab", "abc")).toEqual([]);
+
+    const rngKmp = createRng(7070);
+    for (let trial = 0; trial < 60; trial++) {
+      const textLen = randInt(rngKmp, 0, 40);
+      const patLen = randInt(rngKmp, 1, 6);
+      let text = "";
+      let pat = "";
+      for (let i = 0; i < textLen; i++) text += rngKmp() < 0.5 ? "a" : "b";
+      for (let i = 0; i < patLen; i++) pat += rngKmp() < 0.5 ? "a" : "b";
+
+      const expected: number[] = [];
+      for (let i = 0; i + patLen <= textLen; i++) {
+        if (text.slice(i, i + patLen) === pat) expected.push(i);
+      }
+      expect(guide.kmpSearch(text, pat)).toEqual(expected);
+    }
+  });
 });
 
 describe("Parts 7–9: Dynamic Structures, Probabilistic SLAs & Approximation", () => {
@@ -792,6 +909,24 @@ describe("Parts 7–9: Dynamic Structures, Probabilistic SLAs & Approximation", 
           expect(cache.get(key)).toBe(expected);
         }
       }
+    }
+  });
+
+  test("MedianFinder matches naive sorted-array oracle across random streams", () => {
+    const mf = new guide.MedianFinder();
+    expect(mf.findMedian()).toBeNull(); // Empty sentinel
+
+    const rng = createRng(9191);
+    const seen: number[] = [];
+    for (let step = 0; step < 120; step++) {
+      const val = randInt(rng, -50, 50);
+      mf.addNum(val);
+      seen.push(val);
+      const sorted = [...seen].sort((a, b) => a - b);
+      const mid = sorted.length >>> 1;
+      const expected =
+        sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      expect(mf.findMedian()).toBe(expected);
     }
   });
 

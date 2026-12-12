@@ -1,5 +1,22 @@
 # Reusable Interview & Problem-Solving Prep Guide: The Anti-Freeze Protocol
 
+A tactical, bottom-up operational playbook for staying unstuck across **coding interviews**, **Staff+ system design rounds**, **cross-functional stakeholder pushback**, and **dense CS literature**—grounded in the shared formal model of the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md) and backed by an automated Jest verification suite.
+
+---
+
+## Table of Contents
+0. [Quick Notation & Mental-Model Key](#0-quick-notation--mental-model-key)
+1. [The 4-Step Technical Execution Loop (Coding & Algorithms)](#1-the-4-step-technical-execution-loop)
+2. [System Design & Architectural Deep-Dive Protocol](#2-system-design--architectural-deep-dive-protocol)
+3. [Study & Spec-Reading Anti-Freeze Protocol (Handling Ambiguous or Contradictory Definitions)](#3-study--spec-reading-anti-freeze-protocol-handling-ambiguous-or-contradictory-definitions)
+4. [Stakeholder & Non-Technical Translation Matrix](#4-stakeholder--non-technical-translation-matrix)
+5. [Filled-In Example Walkthroughs](#5-filled-in-example-walkthroughs)
+6. [Pre-Interview Practice & Active-Recall Anti-Freeze Drills](#6-pre-interview-practice--active-recall-anti-freeze-drills)
+7. [Quick Checklists](#7-quick-checklists)
+8. [Executable Verification — Closing the Loop](#8-executable-verification--closing-the-loop)
+
+---
+
 ## Core Mindset Shift
 **Goal:** Trade *performing universal mastery* for *delivering visible, incremental progress*.
 * Always secure a working baseline before hunting for optimal tricks.
@@ -7,76 +24,188 @@
 * Treat mistakes and dead ends as routine invariant updates, not failures.
 * Treat ambiguous or seemingly contradictory definitions as **locally scoped overloads**, not binary pass/fail foundation tests.
 
-> **Companion Reference:** For formal notation, proof templates, and algorithmic problem structures, see [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md).
+> **Companion Reference:** For deep definitions, formal proofs, and 28 worked implementations, see the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md) — covering mathematical notation ([1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet)), the 10-component problem formulation ([1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)), invariants & proof templates ([1.3](./algorithmic_problem_structures_study_guide.md#13-proving-algorithm-correctness--invariants-is--the-three-core-proof-templates)), recurrences ([1.4](./algorithmic_problem_structures_study_guide.md#14-analyzing-recursive-runtime--recurrence-relations--the-master-theorem)), the 2D Synthesis Matrix ([Part 4](./algorithmic_problem_structures_study_guide.md#part-4-the-2d-synthesis-matrix--combining-problem-shape-with-output-type)), reductions ([Part 5](./algorithmic_problem_structures_study_guide.md#part-5-problem-reductions--turning-hard-queries-into-simpler-neighbors)), dynamic structures & intractability ([7.2](./algorithmic_problem_structures_study_guide.md#72-dynamic-data-structures--maintaining-invariants-under-interleaved-updates--queries)–[7.3](./algorithmic_problem_structures_study_guide.md#73-computational-intractability--complexity-regimes--recognizing-when-exact-fast-algorithms-cannot-exist)), and systems-scale trade-offs ([Part 8](./algorithmic_problem_structures_study_guide.md#part-8-expanding-the-perspective-ii--systems-architecture-hardware--production-scale-beyond-the-idealized-single-machine-model)).
+
+---
+
+## 0. Quick Notation & Mental-Model Key
+
+Every symbol used in this playbook is defined below (one symbol per row) so this guide reads cleanly standalone and stays 100% aligned with [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet) and [Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components) of the Study Guide:
+
+| Symbol | Plain-Word Meaning | Tactical Role in Interviews & Specs |
+| :--- | :--- | :--- |
+| `v ∈ S` | "`v` is an element of set `S`." *(`∈` pronounced "in".)* | Membership check (`S.has(v)`). |
+| `∅` | **Empty set** *(`∅` pronounced "empty set")*: set with zero elements. | Impossible instance (`ℱ(d) = ∅`) requiring a failure sentinel. |
+| `A ⊂ B` | **Strict subset** *(`⊂` pronounced "strict subset of")*: every item in `A` is in `B`, and `A ≠ B`. | Promised subdomain `𝒟_promise ⊂ 𝒟` narrowing legal inputs. |
+| `A ∪ B` | **Union** *(`∪` pronounced "union")*: items in `A`, in `B`, or both. | Combining candidate or shard sets. |
+| `A ∩ B` | **Intersection** *(`∩` pronounced "intersect")*: items in both `A` and `B`. | Checking whether two sets overlap (`A ∩ B = ∅`). |
+| `A × B` | **Cartesian product** *(`×` pronounced "cross")*: all ordered pairs `(a, b)`. | Nested-loop search universe (distinct from variable `x`). |
+| `A ⊔ B` | **Internal disjoint union** *(`⊔` pronounced "disjoint union" or "square cup")*: `A ∪ B` asserting `A ∩ B = ∅`. | Counting partitions with zero double-counting (`Part 5`). |
+| `ℕ` | **Natural numbers** *(`ℕ` pronounced "the natural numbers")*: non-negative integers (`0, 1, 2, …`). | Common boundary-convention overload (`0 ∈ ℕ` vs. `1 ∈ ℕ`). |
+| `𝒟` & `d` | **Input Domain (`𝒟`)** & **Input (`d ∈ 𝒟`)** (or promised subdomain `𝒟_promise`). | Clarified in Step 1: input types, scale `N`, magnitude `W`, preconditions. |
+| `𝒞` & `w` | **Candidate Space (`𝒞`)** & **Candidate (`w ∈ 𝒞`)** *(Witness World)*. | All well-formed proposed solutions—valid and invalid alike. |
+| `R` & `V(d, w)` | **Feasibility Relation (`R`)** / **Verifier (`V`)** *(Witness World)*. | The exact validity rules separating valid solutions from invalid guesses. |
+| `ℱ(d)` | **Feasible Set** *(Witness World)*: <code>{w ∈ 𝒞 &#124; R(d, w)}</code> — all valid solutions for `d`. | What brute force enumerates and invariants prune or compress. |
+| `𝒴` & `⊥` | **Output Codomain (`𝒴`)** & **Failure Sentinel (`⊥`, pronounced "bottom")** *(Output World)*. | Legal return type plus explicit sentinel (`null`, `-1`, `[]`) when `ℱ(d) = ∅`. |
+| `Φ` | **Computational Query / Objective** *(`Φ`, capital Phi, pronounced "fye"; Output World)*. | What you return (`Φ_decide`, `Φ_search`, `Φ_opt`, `Φ_count`, `Φ_func` / `Φ_enum`). |
+| `A(d)` | **Ground-Truth Answer Set** (`A(d) ⊆ 𝒴`, *`⊆` pronounced "subset of"*): all correct outputs for `d`. | Target contract your function output `y` must satisfy (`y ∈ A(d)`). |
+| `Π` | **Computational Problem** *(`Π`, capital Pi, pronounced "pie")*: full spec `(𝒟, 𝒴, R, Φ)`. | What you extract in Step 1 (coding) or negotiate upstream (system design). |
+| `I(s)` | **Loop / Structural Invariant**: property preserved on every step `s`. | Guardrail that eliminates brute force and anchors Step 4 recovery. |
+| `O(f)` | **Asymptotic upper bound** (`≤ c·f`, independent of input case). | Always pair with input case (e.g., *"worst-case `O(N log N)`"*). |
+| `Ω(f)` | **Asymptotic lower bound** (`Ω`, *capital Omega, pronounced "oh-MAY-guh"*; `≥ c·f`). | Speed limit (e.g., comparison sorting is `Ω(N log N)`). |
+| `Θ(f)` | **Asymptotic tight bound** (`Θ`, *capital Theta, pronounced "THAY-tuh"*): both `O` and `Ω`. | Exact growth rate up to constants. |
+| `#P` | **Counting complexity class** *(`#P` pronounced "sharp-P")*: counting all witnesses <code>&#124;ℱ(d)&#124;</code>. | Intractability red flag on cyclic graphs (`Part 7.3`). |
+| `T_∞` | **Span / Critical Path** *(`∞` pronounced "infinity")*: longest sequential dependency chain. | Parallel latency floor in Brent's Theorem (`Part 8.4`). |
+
+### One 4-Step Engine Across Every High-Pressure Context
+
+Notice that the exact same four tactical moves govern every scenario in this guide:
+
+| Step | Coding Interviews (Section 1) | Staff+ System Design (Section 2) | Stakeholder Pushback (Section 4) | Dense CS Reading (Section 3) |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Refine & Bound** | Extract `Π = (𝒟, 𝒴, R, Φ)`, sentinel `⊥`, and 5s intractability smell-test | Bound QPS/SLAs, negotiate `R`/`Φ`, lock Safety/Liveness invariant | Clarify milestone goal & non-negotiable business invariant | Reframe ambiguity as a locally scoped overload |
+| **2. Concrete Baseline** | Naive scan of `𝒞` via verifier `V(d, w)` (or 60s `N = 2..3` trace) | Single-node functionally correct architecture + exact breaking point | Simplest reliable manual/async baseline shipping immediate value | Jump to first call site / equation (<2 min cap) |
+| **3. Structural Lenses** | Input/Topology (`𝒟, R`) · Reductions (`R, Φ`) · Witness/Output separation (`𝒴, Φ`) | Ingestion/Shards · Consistency/Span (`T_∞`) · Read Models/Sketches | Upstream cleanup · Scope isolation · Incremental milestone output | Log typed union placeholder (<code>[Def A &#124; Def B]</code>) and read forward |
+| **4. Narrated Recovery** | Name broken invariant `I(s)` cleanly and pivot state/boundary | Name broken assumption + blast radius and apply targeted mitigation | Acknowledge trade-off, isolate risk, and ship unblocked path | File bug report against prose compression & run blast-radius check |
 
 ---
 
 ## 1. The 4-Step Technical Execution Loop
-Use this strict, time-boxed sequence on every coding or system design prompt to prevent getting trapped in open-ended abstraction.
+Use this strict, time-boxed sequence on every coding prompt to prevent getting trapped in open-ended abstraction.
 
-### Step 1: Refine & Bound (Max 2 Minutes)
-* Clarify ambiguous requirements, input scale (`N`), data types, and edge cases.
-* Disambiguate any overloaded terms up front (e.g., *"subarray vs. subsequence," "tree vs. BST," "strictly increasing," "consistent"*).
+```mermaid
+flowchart TB
+    S1["STEP 1: REFINE &amp; BOUND (Max 2m)<br/>Extract Π = (𝒟, 𝒴, R, Φ) + Sentinel ⊥<br/>Run 5s Intractability Smell-Test"]
+    S2["STEP 2: CONCRETE BASELINE (Max 3m)<br/>State Brute Force via V(d, w) over 𝒞<br/>Lock In Worst-Case O(...) Floor"]
+    Check{"Stalled &gt; 60s<br/>on Baseline?"}
+    S2B["STEP 2B: EMERGENCY UNBLOCKER<br/>Shrink d to N = 2..3 -&gt; Trace Out Loud<br/>Define V(d, w) First -&gt; Scan 𝒞"]
+    S3["STEP 3: STRUCTURAL LENSES (1 at a Time)<br/>1. Input / Topology &amp; Dynamic (𝒟, R)<br/>2. Reduction / Greedy Collapse (R, Φ)<br/>3. Witness vs. Output Separation (𝒴, Φ)"]
+    S4["STEP 4: NARRATED RECOVERY<br/>Name Broken Invariant I(s) Neutrally<br/>Update State / Boundary &amp; Keep Moving"]
+
+    S1 --> S2 --> Check
+    Check -->|"Yes"| S2B --> S3
+    Check -->|"No"| S3
+    S3 -->|"Edge case / bottleneck hit"| S4
+    S4 --> S3
+```
+
+### Step 1: Refine & Bound — Extract `Π = (𝒟, 𝒴, R, Φ)` (Max 2 Minutes)
+* Extract the spec bottom-up from prose ([Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)) so **Witness World (`𝒞, R, ℱ(d)`)** stays separate from **Output World (`𝒴, Φ, A(d)`)**:
+  * **Input Domain `𝒟` & Promises `𝒟_promise`:** Input scale (`N`, and numeric magnitude `W` if values enter state), data types, and guaranteed preconditions (sorted, acyclic, positive-only, unique solution).
+  * **Feasibility Rules `R`:** Disambiguate overloaded terms up front (e.g., *"subarray vs. subsequence," "distinct indices vs. distinct values," "tree vs. BST [Binary Search Tree]," "strictly increasing," "consistent"*).
+  * **Output Codomain `𝒴`, Query `Φ`, & Sentinel `⊥`:** Confirm whether you return a boolean (`Φ_decide`), one concrete certificate (`Φ_search`), an optimal score (`Φ_opt`), a count (`Φ_count`), or a transform/enumeration (`Φ_func` / `Φ_enum`)—and what failure sentinel `⊥` (`null`, `-1`, `[]`) to return when `ℱ(d) = ∅`.
+* Run a 5-second **Intractability Smell-Test** ([Section 7.3](./algorithmic_problem_structures_study_guide.md#73-computational-intractability--complexity-regimes--recognizing-when-exact-fast-algorithms-cannot-exist)): if `N ≤ 20` expect exponential search; if `W` is huge (`10⁹+`) watch for pseudo-polynomial DP *(Dynamic Programming)* traps; if `R` couples 3-way conflicts or asks to count cyclic simple paths (`#P`), flag the complexity wall early.
 * State key assumptions out loud and lock them in.
-* *Script (Scope):* `"To make sure we're aligned on scope, I'll assume X and Y, and optimize for N up to Z."`
+* *Script (Scope & Sentinel):* `"To align on the contract, I'll assume N up to Z, non-negative values, and return -1 if no feasible solution exists (ℱ(d) = ∅)."`
 * *Script (Overloaded Term):* `"Just to align on the convention for [Term]—here does it mean [Definition A] or [Definition B]? I'll proceed with [A] unless you prefer [B]."`
 
 ### Step 2: Establish a Concrete Baseline (Max 3 Minutes)
-* State the brute-force or naive approach immediately, along with its time and space complexity.
+* State the brute-force or naive approach immediately—explicitly checking candidates `w ∈ 𝒞` against verifier `V(d, w)` to evaluate `Φ`—along with its **worst-case** time and space complexity (stating both input case and bound direction `O`/`Ω`/`Θ`, per [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet)).
 * Secure your safety floor before optimizing.
-* *Script:* `"This gives us a guaranteed working baseline in O(N²) time and O(1) space. Now let's look at the bottleneck to see how we can prune this search space."`
+* *Script:* `"Checking every candidate pair gives us a guaranteed working baseline in worst-case O(N²) time and O(1) auxiliary space. Now let's inspect the bottleneck to see which invariant prunes this feasible set."`
 
 ### Step 2B: Emergency Brute-Force Unblocker (When Step 2 Stalls > 60s)
 If a brute-force solution isn't immediately obvious, stop trying to design an algorithm and transcribe a tiny manual trace:
-1. **Shrink Input to N = 2 or 3:** Pick the smallest non-trivial, non-symmetrical example.
+1. **Shrink Input `d` to `N = 2` or `3`:** Pick the smallest non-trivial, non-symmetrical example.
 2. **Trace Manually Out Loud:** Solve it by hand without shortcuts, narrating every comparison or decision.
-3. **Name the Search Shape:** Map your manual trace into one of three mechanical buckets:
-   * **Nested Loops (Generate & Test):** *"For every X, check every Y against rule Z."*
-   * **Decision Tree (Pick / Skip):** *"At each step, try every valid choice, recurse, and backtrack."*
-   * **Graph Traversal (Explore Neighbors):** *"From state A, generate all valid next states until target."*
-4. **Verifier-First Fallback:** If candidate generation is clear but rules are messy, define `isValid(candidate)` first, then loop over all candidates.
+3. **Name the Search Shape** *(maps to [Part 2](./algorithmic_problem_structures_study_guide.md#part-2-input-structural-topologies--how-data-layout--constraints-shape-solutions))*:
+   * **Nested Loops (Generate & Test — Sequential):** *"For every X, check every Y against rule `R`."*
+   * **Decision Tree (Pick / Skip — Tree / DP / CSP [*Constraint Satisfaction Problem*]):** *"At each step, try every valid choice, recurse, and backtrack."*
+   * **Graph Traversal (Explore Neighbors — Graph):** *"From state A, generate all valid next states until target."*
+4. **Verifier-First Fallback (`V(d, w)`):** If candidate generation is clear but rules are messy, define the **Feasibility Verifier** `isValid(d, candidate)` first ([Section 1.2 #3](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)), then loop over Candidate Space `𝒞`.
 
 *Scripts to buy calm thinking time:*
 * `"Before jumping into code, let me walk through a tiny example with 3 elements by hand to make sure I have the mechanics crystal clear."`
-* `"Ignoring performance completely for a second, how would I verify if a given answer is valid? Once we have that verifier, our baseline is simply checking all candidates."`
+* `"Ignoring performance completely for a second, how would I verify if a given candidate w is valid? Once we have V(d, w), our baseline is simply scanning candidates in 𝒞."`
 
 | Why Brute Force Feels Hard | What's Happening | Immediate Fix |
 | :--- | :--- | :--- |
-| **Too many moving parts** | Optimizing while still defining rules | Define the `isValid(candidate)` verifier first, then loop over all candidates. |
-| **Unclear state transitions** | Backtracking, DP, or graph state space | Draw a 2-level tree from the starting input showing the immediate Step 1 choices. |
-| **Ambiguous output structure** | Unsure how to build the full object | Return just a `boolean` (`canSolve`) or `count` first; attach the full path/object later. |
+| **Too many moving parts** | Optimizing while still defining rules `R` | Define the `isValid(d, candidate)` verifier `V(d, w)` first, then loop over candidates `w ∈ 𝒞`. |
+| **Unclear state transitions** | Implicit DAG *(Directed Acyclic Graph)*, DP, or graph state space | Draw a 2-level tree from the starting input showing the immediate Step 1 choices. |
+| **Ambiguous output structure** | Conflating Witness World (`𝒞`) with Output World (`𝒴`) | Solve Decision (`Φ_decide` boolean) or Counting (`Φ_count`) first; attach certificate reconstruction (`Φ_search` / parent pointers) later. |
+
+#### Executable Mental Model: The Verifier-First Baseline Harness
+When Step 2 stalls, this exact decomposition turns *any* problem into a working baseline by keeping **Candidate Space `𝒞`**, **Verifier `V(d, w)`**, and **Query `Φ`** cleanly separated:
+
+```typescript
+// Generic Verifier-First Baseline: cleanly separates 𝒞, V(d, w), and Φ
+function solveByVerifierBaseline<Input, Candidate>(
+  input: Input,
+  candidates: Iterable<Candidate>,
+  isValid: (d: Input, w: Candidate) => boolean,
+  score?: (d: Input, w: Candidate) => number
+): {
+  exists: boolean;
+  firstWitness: Candidate | null;
+  count: number;
+  minScore: number | null;
+} {
+  let firstWitness: Candidate | null = null;
+  let count = 0;
+  let minScore = Infinity;
+
+  for (const w of candidates) {
+    if (!isValid(input, w)) continue; // Filter 𝒞 down to feasible set ℱ(d)
+    if (firstWitness === null) firstWitness = w;
+    count++;
+    if (score) {
+      const s = score(input, w);
+      if (s < minScore) minScore = s;
+    }
+  }
+
+  return {
+    exists: count > 0,
+    firstWitness,
+    count,
+    minScore: count > 0 && score ? minScore : null,
+  };
+}
+```
 
 ### Step 3: Apply Structural Lenses (One at a Time)
-Target the specific bottleneck from Step 2 using your three core instincts in sequence:
-1. **Input Transformation:** Does sorting, hashing, prefix sums, or changing the representation (e.g., array → graph/tree) remove repeated work?
-2. **Problem Refinement:** Can we solve a simpler subproblem first (e.g., 1D before 2D, fixed window before dynamic window) and generalize?
-3. **Output Transformation:** Instead of constructing the full result, can we compute a boolean, count, boundary, or running invariant first?
+Target the specific bottleneck from Step 2 by intersecting **Topology (`𝒟, R`)** with **Query (`Φ`)** ([Part 4](./algorithmic_problem_structures_study_guide.md#part-4-the-2d-synthesis-matrix--combining-problem-shape-with-output-type)):
+1. **Input & Topology Lens (`𝒟, R` → [Part 2](./algorithmic_problem_structures_study_guide.md#part-2-input-structural-topologies--how-data-layout--constraints-shape-solutions) & [7.2](./algorithmic_problem_structures_study_guide.md#72-dynamic-data-structures--maintaining-invariants-under-interleaved-updates--queries)):** Does sorting (on a non-mutating copy), hashing, prefix summaries, or viewing the input as a tree, graph, or state DAG collapse repeated work? If updates and queries are interleaved, switch to a dynamic structure (`DSU` *[Disjoint-Set Union]*, `FenwickTree`, `SegmentTree`, `LRUCache` *[Least Recently Used Cache]*, or `MedianFinder`).
+2. **Problem Refinement & Reduction Lens (`R, Φ` → [Part 5](./algorithmic_problem_structures_study_guide.md#part-5-problem-reductions--turning-hard-queries-into-simpler-neighbors)):** Can you shift horizontally across matrix columns—**Parametric Search** (`Φ_opt → Φ_decide`), **Self-Reducibility** (`Φ_search → Φ_decide`), **Prefix Differencing** (`atMost(K) - atMost(K - 1)`), or **Greedy Collapse** via an Exchange Argument ([Section 1.3](./algorithmic_problem_structures_study_guide.md#13-proving-algorithm-correctness--invariants-is--the-three-core-proof-templates))? Or solve a simpler 1D / fixed-window subproblem first?
+3. **Output & Witness Separation Lens (`𝒴, Φ` → [Part 3](./algorithmic_problem_structures_study_guide.md#part-3-computational-problem-classes--what-your-function-must-return)):** Does `Φ` actually require materializing a certificate `w ∈ ℱ(d)` (`Φ_search` / `Φ_enum`), or can you discard `w` and compress `ℱ(d)` into a scalar/boolean (`Φ_decide`, `Φ_opt`, `Φ_count`)?
 
-### Step 4: Narrated Recovery (Whenever You Hit a Snag)
-If you spot a bug, an edge-case failure, or a dead end, name it neutrally and pivot immediately:
-* *Script:* `"That invariant breaks on duplicate values because [Reason]. Let me adjust by tracking [New State] instead."`
-* *Script:* `"This path is hitting an O(N²) bottleneck here. I'm going to step back and test whether pre-sorting the input removes that inner loop."`
+### Step 4: Narrated Recovery — Update Invariant `I(s)` (Whenever You Hit a Snag)
+If you spot a bug, an edge-case failure, or a dead end, name the broken **invariant `I(s)`** or precondition ([Section 1.3](./algorithmic_problem_structures_study_guide.md#13-proving-algorithm-correctness--invariants-is--the-three-core-proof-templates)) neutrally and pivot immediately:
+* *Script:* `"That invariant breaks on duplicate values (or negative weights) because [Reason]. Let me adjust by tracking [New State / Bellman–Ford / half-open boundary] instead."`
+* *Script:* `"This path is hitting an O(N²) bottleneck here. I'm going to step back and test whether pre-sorting a copy of the input removes that inner loop."`
 
 ---
 
 ## 2. System Design & Architectural Deep-Dive Protocol
-Adapt the same 4-step anti-freeze loop to Staff+ architecture rounds so you never stall in abstract trade-offs.
+Adapt the same 4-step anti-freeze loop to Staff+ architecture rounds—aligning directly with **Part 8** of the [Study Guide](./algorithmic_problem_structures_study_guide.md#part-8-expanding-the-perspective-ii--systems-architecture-hardware--production-scale-beyond-the-idealized-single-machine-model) (upstream `Π` scoping, memory/I/O *(Input/Output)* physics, tail latency `p99`/`p999`, Work–Span & distributed invariants, and probabilistic SLAs).
 
-### Step 1: Bound the Envelope & Core Invariant (Max 4 Minutes)
-* Establish concrete scale: Read/Write QPS, data volume, payload size, and latency/availability SLAs.
-* Name the single non-negotiable invariant (e.g., *"No double-charges"*, *"Fail-open on rate limit checks"*, *"Read-your-own-writes"*).
-* *Script:* `"Before choosing storage or topology, let's lock in the envelope: 100k QPS, <10ms p99 reads, and a hard invariant that we never drop acknowledged writes."`
+```mermaid
+flowchart LR
+    D1["STEP 1: BOUND &amp; NEGOTIATE Π (4m)<br/>QPS, SLAs &amp; 𝒟_promise Quotas<br/>Lock Safety / Liveness Invariant"]
+    D2["STEP 2: SINGLE-NODE BASELINE (4m)<br/>Functionally Correct End-to-End<br/>Name Exact I/O or p99 Ceiling"]
+    D3["STEP 3: ARCHITECTURAL LENSES<br/>1. Ingestion, Layout &amp; Shards (8.2/8.4)<br/>2. Consistency &amp; Span T_inf (8.1/8.4)<br/>3. Read Models &amp; Sketches (8.5)"]
+    D4["STEP 4: FAILURE-MODE PIVOT<br/>Name Broken Assumption + Blast Radius<br/>Apply One Targeted Mitigation"]
+
+    D1 --> D2 --> D3
+    D3 -->|"Hot shard / outage injected"| D4
+    D4 --> D3
+```
+
+### Step 1: Bound the Envelope & Negotiate `Π` (Max 4 Minutes)
+* Establish concrete scale: Read/Write QPS *(Queries Per Second)*, data volume, payload size, and latency/availability SLAs *(Service-Level Agreements)*.
+* Challenge accidental constraints in `R` and `Φ` up front (Part 8.1): name the single non-negotiable **Safety or Liveness Invariant** (Part 8.4 — e.g., *"No double-charges"*, *"Fail-open on rate limit checks"*, *"Read-your-own-writes"*) and flag explicit `𝒟_promise` caller quotas.
+* *Script:* `"Before choosing storage or topology, let's lock in the envelope: 100k QPS, <10ms p99 reads, and a hard safety invariant that we never drop acknowledged writes."`
 
 ### Step 2: Single-Node / Naive Architecture Baseline (Max 4 Minutes)
-* Draw the simplest end-to-end architecture that satisfies functional correctness (Client → Stateless API → Single Relational DB / Cache).
-* Explicitly call out where it breaks under your Step 1 envelope (throughput ceiling, single point of failure, storage growth).
+* Draw the simplest end-to-end architecture that satisfies functional correctness (Client → Stateless API *[Application Programming Interface]* → Single Relational DB / Cache).
+* Explicitly call out where it breaks under your Step 1 envelope (throughput ceiling, disk/network I/O cliff from Part 8.2, `p99.9` tail-latency or adversarial spikes from Part 8.3, or single point of failure).
 * *Script:* `"This single-primary setup satisfies correctness out of the box, but breaks at ~10k writes/sec and introduces a single point of failure. Let's isolate the write bottleneck first."`
 
 ### Step 3: Architectural Structural Lenses
 Apply your three structural instincts to the exact bottleneck you just named:
-1. **Input Transformation (Ingestion & Partitioning):** Can we batch, buffer via a log/queue (Kafka), shard by tenant/key, or pre-aggregate incoming traffic?
-2. **Problem Refinement (Consistency & Scope):** Can we relax strong consistency to eventual consistency on non-critical paths, or separate the hot control plane from the cold data plane?
-3. **Output Transformation (Read Models & Materialization):** Instead of computing joins on read, can we pre-materialize views, push updates asynchronously, or return bounded approximations?
+1. **Input Transformation (Ingestion, Layout & Partitioning — Parts 8.2 & 8.4):** Can we batch I/O, buffer via a log/queue (Kafka), shard by tenant/key so `R` stays shard-local, or use page-friendly storage (`B`-trees / LSM-trees *[Log-Structured Merge-Trees]*)?
+2. **Problem Refinement (Consistency, Span & Scope — Parts 8.1 & 8.4):** Can we relax strong consistency to eventual consistency on non-critical paths, shrink critical-path span (`T_∞`), or separate the hot control plane from the cold data plane?
+3. **Output Transformation (Read Models & Approximate SLAs — Part 8.5):** Instead of computing exact joins or global counts on read, can we pre-materialize views, push updates asynchronously, or relax `Φ` to bounded probabilistic sketches (Bloom Filter, Count-Min Sketch, HyperLogLog)?
 
 ### Step 4: Narrated Failure-Mode Pivot
 When an interviewer injects a constraint (e.g., *"What if a celebrity tenant spikes 100x?"* or *"What if a region goes dark?"*):
@@ -86,10 +215,21 @@ When an interviewer injects a constraint (e.g., *"What if a celebrity tenant spi
 ---
 
 ## 3. Study & Spec-Reading Anti-Freeze Protocol (Handling Ambiguous or Contradictory Definitions)
-Use this time-boxed protocol whenever a definition, symbol, or prose claim in a textbook, CS paper, or study guide appears false, partial, or contradictory—triggering the *"if I pick the wrong definition, my whole foundation breaks"* stall. *(See also Section 1.1 of the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--core-proof-techniques--the-symbol-to-code-cheat-sheet).)*
+Use this time-boxed protocol whenever a definition, symbol, or prose claim in a textbook, CS paper, or study guide appears false, partial, or contradictory—triggering the *"if I pick the wrong definition, my whole foundation breaks"* stall. *(See also Section 1.1 of the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet).)*
+
+```mermaid
+flowchart LR
+    Trig["AMBIGUOUS SYMBOL / CLAIM<br/>Looks partial or contradictory"]
+    R1["1. Scoped Overload<br/>Which namespace is active?"]
+    R2["2. Call Site (&lt;2m Cap)<br/>Jump to first equation / proof"]
+    R3["3. Union Placeholder<br/>Log Term = [A | B], read ahead"]
+    R4["4. Bug Report &amp; Blast Radius<br/>Spot hidden precondition, keep moving"]
+
+    Trig --> R1 --> R2 --> R3 --> R4
+```
 
 ### The 5-Step Two-Pass Unblocker (Max 2 Minutes per Snag)
-1. **Reframe as a Scoped Overload, Not a Global Truth:** Academic CS and math reuse the same symbols across subfields (`⊔`, `⊂`, `0 ∈ ℕ`, `log` base, rooted vs. unrooted trees). Ask *"Which convention/namespace is this author using?"* instead of *"Which definition is universally right?"*
+1. **Reframe as a Scoped Overload, Not a Global Truth:** Academic CS and math reuse the same symbols across subfields (`⊔`, `⊂`, `x` vs. `×`, `0 ∈ ℕ`, `log` base, rooted vs. unrooted trees). Ask *"Which convention/namespace is this author using?"* instead of *"Which definition is universally right?"*
 2. **Call Sites Beat Docstrings (2-Minute Cap):** Prose summaries compress edge cases. Never debate a summary definition in isolation for more than 2 minutes—jump straight to the first 1–2 equations, proofs, or examples that actually *use* the term.
 3. **Log a Typed Union Placeholder (Two-Pass Reading):** Stop reading like a single-pass compiler that halts on the first type ambiguity. Jot down an explicit union placeholder on a scratchpad:
    * *Format:* ``Term = [Def A | Def B — resolve at call site]``
@@ -112,42 +252,88 @@ When working with product managers, executives, or non-technical interviewers, t
 
 | Structural Instinct | Technical Framing | Non-Technical Translation |
 | :--- | :--- | :--- |
-| **Refine the Problem Statement** | *"What are the exact constraints, bounds, and edge cases?"* | *"What does 'done' look like for this first milestone, and which edge cases can we safely defer?"* |
+| **Refine the Problem Statement** | *"What are the exact constraints `R`, bounds `𝒟`, and edge cases?"* | *"What does 'done' look like for this first milestone, and which edge cases can we safely defer?"* |
 | **Transform the Input Space** | *"Can we pre-sort, index, or normalize this data structure?"* | *"If we standardize how this information comes in upstream, we eliminate manual cleanup and delays later."* |
 | **Transform the Output Space** | *"Can we return a decision, count, or invariant instead of the full object?"* | *"Instead of building the full reporting suite today, can we ship the single alert metric you need first?"* |
-| **Baseline → Optimize** | *"Start with O(N²) brute force, then prune the bottleneck."* | *"Let's launch a reliable manual/simple version to validate value, then automate the slowest step."* |
+| **Baseline → Optimize** | *"Start with worst-case `O(N²)` brute force, then prune the bottleneck."* | *"Let's launch a reliable manual/simple version to validate value, then automate the slowest step."* |
 
 ---
 
 ## 5. Filled-In Example Walkthroughs
 
 ### Example A: Coding Prompt — *Minimum Meeting Rooms (Overlapping Intervals)*
+*(Matches **Drill 6** in [Part 10.1](./algorithmic_problem_structures_study_guide.md#101-active-recall-diagnostic-drill--classify-before-you-peek-11-unlabeled-problems) — `Sequential / Linear (Sweep-Line / Greedy Collapse) × Optimization`.)*
 * **Prompt:** Given an array of meeting time intervals `[[start, end], ...]`, return the minimum number of conference rooms required.
 * **Step 1 (Refine & Bound):**
-  * *Out loud:* `"To confirm bounds: can N be up to 10⁵, and if one meeting ends at 10 and another starts at 10, can they share a room? I'll assume yes and optimize for O(N log N)."`
+  * *Out loud:* `"To confirm bounds: can N be up to 10⁵, and if one meeting ends at 10 and another starts at 10, can they share a room? Also, should I avoid mutating the input array? I'll assume touching endpoints don't overlap, sort a copy, and target worst-case O(N log N)."`
 * **Step 2 (Baseline):**
-  * *Out loud:* `"For a working baseline, we can check every timestamp or compare every interval against all others to find maximum overlap—that's O(N²) time. The bottleneck is repeatedly scanning all intervals for every overlap check."`
+  * *Out loud:* `"For a working baseline, we can check every interval's start time against all others to count simultaneous meetings—that's worst-case O(N²) time and O(1) space. The bottleneck is repeatedly scanning all intervals for every overlap check."`
 * **Step 3 (Input Transformation):**
-  * *Out loud:* `"If we transform the input by sorting intervals by start time, we process meetings chronologically. Combining that with a min-heap of end times lets us immediately check if the earliest-ending room is free in O(log N) time, bringing total complexity to O(N log N)."`
-* **Step 4 (Narrated Recovery):**
-  * *Out loud (if you initially forgot to pop expired meetings):* `"Wait—if I only check the top of the heap once per meeting, multiple finished rooms stay stale in the heap. Actually, since each new meeting only needs one room, popping at most one freed room per iteration keeps the heap size equal to peak concurrent rooms."`
+  * *Out loud:* `"If we sort a copy of the intervals by start time, we process meetings chronologically. Combining that with a min-heap of active end times lets us check if the earliest-ending room is free in O(log N) time, bringing total complexity to worst-case O(N log N) time and O(N) auxiliary space—and by interval-graph duality (Part 9.2), peak simultaneous overlap is an exact lower bound on required rooms."`
+* **Step 4 (Narrated Recovery — Proving the High-Water-Mark Invariant):**
+  * *Out loud (if you initially wondered whether stale finished rooms break the heap):* `"Wait—if I pop at most one finished room per meeting, multiple finished rooms can stay in the heap. Why is heap.size still exact? Because whenever we allocate a new (k + 1)-th room, the minimum end time in the heap is > start—meaning all k rooms already in the heap started ≤ start and end > start, so all k + 1 meetings genuinely overlap at time start. That keeps heap.size equal to the exact peak concurrent rooms."`
+
+```typescript
+// Executable Reference for Example A: Non-mutating O(N log N) Min-Heap High-Water-Mark
+function minMeetingRooms(intervals: ReadonlyArray<readonly [number, number]>): number {
+  if (intervals.length === 0) return 0;
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]); // Never mutate caller input
+
+  // Lightweight binary min-heap storing active room end times
+  const heap: number[] = [];
+  const push = (val: number): void => {
+    heap.push(val);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >>> 1;
+      if (heap[p] <= heap[i]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const replaceMin = (val: number): void => {
+    heap[0] = val;
+    let i = 0;
+    const len = heap.length;
+    while (true) {
+      const l = (i << 1) + 1;
+      const r = l + 1;
+      let smallest = i;
+      if (l < len && heap[l] < heap[smallest]) smallest = l;
+      if (r < len && heap[r] < heap[smallest]) smallest = r;
+      if (smallest === i) break;
+      [heap[i], heap[smallest]] = [heap[smallest], heap[i]];
+      i = smallest;
+    }
+  };
+
+  for (const [start, end] of sorted) {
+    if (heap.length > 0 && heap[0] <= start) {
+      replaceMin(end); // Reuse earliest-ending room; heap.size stays at high-water mark
+    } else {
+      push(end); // All existing heap rooms overlap with start -> allocate new room
+    }
+  }
+  return heap.length;
+}
+```
 
 ### Example B: Cross-Functional Scenario — *Enterprise CSV Import Bottleneck*
-* **Scenario:** A VP of Customer Success escalates that onboarding enterprise customers takes 3 days because messy 500k-row CSV imports crash the web app, and asks for a complete rewrite of the import engine before quarter-end.
+* **Scenario:** A VP *(Vice President)* of Customer Success escalates that onboarding enterprise customers takes 3 days because messy 500k-row CSV *(Comma-Separated Values)* imports crash the web app, and asks for a complete rewrite of the import engine before quarter-end.
 * **Step 1 (Refine & Bound):**
-  * *Out loud:* `"Let's align on what success looks like for quarter-end: how many enterprise onboardings are queued, and is the core blocker runtime speed or silent row failures?"*
+  * *Out loud:* `"Let's align on what success looks like for quarter-end: how many enterprise onboardings are queued, and is the core blocker runtime speed or silent row failures?"`
 * **Step 2 (Concrete Baseline):**
   * *Out loud:* `"Right now, synchronous browser uploads time out on large files, forcing engineers to run manual scripts. Our simplest immediate baseline is moving file processing to an asynchronous background worker so uploads never time out—which we can ship this week."`
 * **Step 3 (Structural Lenses — Input & Output Transformation):**
-  * *Input Transformation:* `"Second, instead of building a complex auto-fixer for messy CSVs, let's add a lightweight pre-upload validator that catches malformed columns upfront so CS reps fix issues in minutes rather than waiting on engineering."`
-  * *Output Transformation:* `"Third, instead of a full real-time progress UI, we can emit a simple downloadable error-row CSV and completion email for this milestone."`
+  * *Input Transformation:* `"Second, instead of building a complex auto-fixer for messy CSVs, let's add a lightweight pre-upload validator that catches malformed columns upfront so CS [Customer Success] reps fix issues in minutes rather than waiting on engineering."`
+  * *Output Transformation:* `"Third, instead of a full real-time progress UI [User Interface], we can emit a simple downloadable error-row CSV and completion email for this milestone."`
 * **Step 4 (Narrated Recovery):**
   * *Out loud (if VP pushes back on pre-validation):* `"Fair point—if customers can't easily clean their exports, strict rejection slows onboarding. Let's adjust: we'll accept the file as-is, auto-import all valid rows immediately, and isolate only the invalid rows into a review file so onboarding isn't blocked."`
 
 ### Example C: System Design Prompt — *Distributed Multi-Tenant Rate Limiter*
 * **Prompt:** Design a distributed rate limiter for a public API gateway handling multi-tenant traffic with configurable per-tenant rules.
 * **Step 1 (Bound Envelope & Core Invariant):**
-  * *Out loud:* `"Let's bound the envelope: 100k QPS across 50 API gateway nodes, <2ms p99 overhead per request, and thousands of tenant rules. Our hard invariant is fail-open availability—if the rate-limiter state store degrades, valid customer traffic must still flow rather than causing a full outage."`
+  * *Out loud:* `"Let's bound the envelope: 100k QPS across 50 API gateway nodes, <2ms p99 overhead per request, and thousands of tenant rules. Our hard safety invariant is fail-open availability—if the rate-limiter state store degrades, valid customer traffic must still flow rather than causing a full outage."`
 * **Step 2 (Single-Node Baseline):**
   * *Out loud:* `"As a concrete baseline, every gateway node can query a centralized Redis cluster using an atomic fixed-window counter per tenant-minute. That guarantees strict accuracy out of the box, but introduces a network round-trip on every request and suffers from 2x boundary bursts at minute rollovers."`
 * **Step 3 (Architectural Structural Lenses):**
@@ -155,7 +341,7 @@ When working with product managers, executives, or non-technical interviewers, t
   * *Input Transformation (Window Representation):* `"To eliminate boundary bursts without storing every timestamp, we can transform the counter into a sliding-window approximation using weighted previous and current minute counts."`
   * *Output Transformation (Control Plane Separation):* `"Instead of fetching tenant rules on the hot request path, gateway nodes hold an in-memory rule cache updated asynchronously via pub/sub."`
 * **Step 4 (Narrated Failure-Mode Pivot):**
-  * *Out loud (when interviewer asks: 'What about tenants with a strict 5 requests/minute limit?'):* `"Good catch—local token leasing breaks accuracy for low-limit tenants because 50 nodes can't each lease tokens when the total quota is 5. Let's refine the routing: tenants with thresholds under 100 RPM bypass local leasing and hit the centralized Redis atomic path directly, while high-volume tenants use local leasing."`
+  * *Out loud (when interviewer asks: 'What about tenants with a strict 5 requests/minute limit?'):* `"Good catch—local token leasing breaks accuracy for low-limit tenants because 50 nodes can't each lease tokens when the total quota is 5. Let's refine the routing: tenants with thresholds under 100 RPM [Requests Per Minute] bypass local leasing and hit the centralized Redis atomic path directly, while high-volume tenants use local leasing."`
 
 ### Example D: Behavioral & Leadership Scenario — *High-Stakes Executive Pushback*
 * **Prompt:** *"Tell me about a time a senior executive pushed for an unrealistic launch deadline that threatened system stability, and how you handled it."*
@@ -175,36 +361,109 @@ When working with product managers, executives, or non-technical interviewers, t
 * **Step 1 (Scoped Overload Reframe):**
   * *Internal cue:* `"I'm not picking one 'true' definition for all of math—I'm checking which overload this author has in scope."`
 * **Step 2 (Call Sites Beat Docstrings — <2 Minutes):**
-  * Jump straight to the first real equation using `⊔`: `W_≤K(x) = W_=K(x) ⊔ W_≤K-1(x)`, followed immediately by `|W_≤K(x)| - |W_≤K-1(x)|`.
+  * Jump straight to the first real equation using `⊔` ([Part 5 Reduction #3](./algorithmic_problem_structures_study_guide.md#part-5-problem-reductions--turning-hard-queries-into-simpler-neighbors)): `ℱ_≤K(d) = ℱ_=K(d) ⊔ ℱ_≤K-1(d)`, followed immediately by `|ℱ_≤K(d)| - |ℱ_≤K-1(d)|`.
 * **Step 3 (Log Typed Placeholder & Resolve):**
   * *Scratchpad:* ``⊔ = [Internal: A ∪ B + assert(A ∩ B = ∅) | External: tagged sum Either<A, B>]``
-  * The call site immediately binds it: both sets live in the same universe and are subtracted directly, so this guide uses the **internal (asserted)** overload.
+  * The call site immediately binds it: both feasible sets live in the same universe and are subtracted directly, so this guide uses the **internal (asserted)** overload.
 * **Step 4 (Bug Report Against Text & Blast-Radius Check):**
   * *Takeaway:* `"My literal reading was right—the cheat sheet omitted that this is the internal overload. Both overloads now live cleanly in my glossary, zero foundation broken, keep reading."`
 
 ---
 
-## 6. Pre-Interview Practice Drills
+## 6. Pre-Interview Practice & Active-Recall Anti-Freeze Drills
 
-### Drill A: The 5-Minute Baseline Rule (with 60s Unblocker)
+### 6.1 Recurring Habit Drills (Build Muscle Memory)
+
+#### Drill A: The 5-Minute Baseline Rule (with 60s Unblocker)
 * **Setup:** Pick any medium/hard algorithm problem.
-* **Constraint:** You *must* verbalize a complete, working brute-force algorithm and its Big-O complexity within 5 minutes—even if you already see the optimal solution. If stuck at 60 seconds, immediately shrink to `N = 2 or 3` and trace out loud.
+* **Constraint:** You *must* verbalize a complete, working brute-force algorithm and its worst-case Big-O complexity within 5 minutes—even if you already see the optimal solution. If stuck at 60 seconds, immediately shrink `d` to `N = 2 or 3` and trace out loud.
 * **Why it works:** Builds muscle memory that you always have a safe, working floor under time pressure.
 
-### Drill B: The Narrated Wrong Turn
+#### Drill B: The Narrated Wrong Turn
 * **Setup:** Record yourself solving a coding or system design problem out loud for 10 minutes.
-* **Constraint:** Deliberately take a flawed approach mid-way, catch it, state why it fails in one sentence, and pivot to a better structure within 3 seconds.
+* **Constraint:** Deliberately take a flawed approach mid-way, catch it, state why its invariant `I(s)` fails in one sentence, and pivot to a better structure within 3 seconds.
 * **Why it works:** Desensitizes you to the discomfort of being wrong in front of others and turns recovery into a strength.
 
-### Drill C: Two-Audience Explanation
+#### Drill C: Two-Audience Explanation
 * **Setup:** After solving a problem or designing a system, write two 2-sentence summaries:
   1. **Engineer summary:** Focus on data structures, invariants, and complexity trade-offs.
   2. **Executive summary:** Focus on what bottleneck was removed, what risk was mitigated, and what value ships first.
 
-### Drill D: The Two-Pass Placeholder Read (15-Minute Sprint)
+#### Drill D: The Two-Pass Placeholder Read (15-Minute Sprint)
 * **Setup:** Pick a dense CS chapter, textbook section, or paper and keep a "Typed Placeholder" scratchpad beside you.
 * **Constraint:** Read for 15 minutes straight. Whenever a definition looks ambiguous, partial, or contradictory, you are **forbidden** from stopping for more than 2 minutes—log `Term = [Def A | Def B]`, read 2–3 pages ahead to check the call sites, and only look up still-unresolved placeholders after the 15-minute timer ends.
 * **Why it works:** Retrains your brain from single-pass perfectionism to lazy-evaluated, two-pass comprehension and proves empirically how often call sites self-resolve ambiguity.
+
+#### Drill E: Unlabeled Classification Sprint (Pairing with Part 10.1)
+* **Setup:** Open the 11 unlabeled diagnostic prompts in [Part 10.1 of the Study Guide](./algorithmic_problem_structures_study_guide.md#101-active-recall-diagnostic-drill--classify-before-you-peek-11-unlabeled-problems).
+* **Constraint:** Give yourself **90 seconds per prompt** before opening `<details>` to state out loud: `(𝒟, R)` topology or dynamic structure, query `Φ` (and sentinel `⊥`), matrix cell / reduction / intractability pivot, and core invariant `I(s)`.
+* **Why it works:** Trains fast Step 1 → Step 3 pattern recognition under interview time pressure without relying on section titles.
+
+---
+
+### 6.2 Active-Recall Anti-Freeze Diagnostic Scenarios (5 Unlabeled Freeze Triggers)
+
+For each freeze trigger below, pause and speak your **immediate next sentence + tactical move** out loud *before* expanding:
+
+#### Scenario 1 — Coding Baseline Stall (>60s Silence)
+> *"You are asked to partition an array of `N ≤ 15` tasks into `k` equal-load workers. You have been silent for 60 seconds trying to invent a clever DP state."*
+
+<details>
+<summary>Reveal Anti-Freeze Move &amp; Spoken Script</summary>
+
+* **Trigger:** Optimizing before securing a baseline (Section 1, Step 2B).
+* **Immediate Move:** Trigger the **60-Second Unblocker**—notice `N ≤ 15` (Combinatorial Search / CSP, not polynomial DP), shrink to `N = 3, k = 2`, trace assignments by hand, and define verifier `V(d, assignment)` checking whether all `k` buckets sum to `total / k`.
+* **Spoken Script:** `"Let me pause on optimizing and walk through a 3-task example by hand. Ignoring speed, our baseline assigns each task to one of k buckets (worst-case O(kᴺ)) and checks whether every bucket equals total / k—then we can prune symmetrical empty buckets and sort tasks descending."`
+
+</details>
+
+#### Scenario 2 — Hidden Intractability Wall (Step 1 Smell-Test)
+> *"An interviewer asks: 'Given a general undirected service mesh with `V = 150` services, return the exact number of simple request routes from Gateway A to Service B.'"*
+
+<details>
+<summary>Reveal Anti-Freeze Move &amp; Spoken Script</summary>
+
+* **Trigger:** Trying to force `O(V + E)` DFS/DP onto a `#P`-complete problem (Section 1 Step 1 + Study Guide Part 7.3).
+* **Immediate Move:** Flag the `#P`-complete counting wall immediately instead of freezing while searching for a non-existent polynomial DP; negotiate `𝒟_promise` (is the mesh a DAG?) or relax `Φ` (top-`K` paths / sampling).
+* **Spoken Script:** `"Quick structural check: finding one path is O(V + E), but counting all simple paths on a general cyclic graph is #P-complete. Is our service mesh guaranteed to be a DAG (which unlocks O(V + E) topological DP), or should we relax the query to shortest paths / Monte Carlo estimation?"`
+
+</details>
+
+#### Scenario 3 — System Design Failure-Mode Injection
+> *"Midway through your distributed telemetry design, the interviewer interrupts: 'One enterprise tenant suddenly produces 80% of all writes, saturating Shard 4 at 100% CPU.'"*
+
+<details>
+<summary>Reveal Anti-Freeze Move &amp; Spoken Script</summary>
+
+* **Trigger:** Mid-interview constraint injection (Section 2, Step 4).
+* **Immediate Move:** Name the broken assumption (uniform key distribution), bound the blast radius (tenants co-located on Shard 4 suffer `p99` timeouts), and apply one targeted mitigation (salted/virtual sub-shards or dedicated tenant isolation).
+* **Spoken Script:** `"That celebrity tenant breaks our uniform-hashing assumption and creates a noisy-neighbor blast radius for other tenants on Shard 4. I'll mitigate by salting high-volume tenant keys across M virtual sub-shards (or routing tier-1 tenants to isolated partitions), trading a small scatter-gather fan-in on reads."`
+
+</details>
+
+#### Scenario 4 — Executive Pushback on Scope vs. Deadline
+> *"A VP says: 'We need globally exact real-time unique-visitor counts per campaign across all regions by next Friday—no approximations.'"*
+
+<details>
+<summary>Reveal Anti-Freeze Move &amp; Spoken Script</summary>
+
+* **Trigger:** Conflicting accidental constraints in `R` and `Φ` (Section 4 + Study Guide Part 8.1/8.5).
+* **Immediate Move:** Translate the `Ω(distinct IDs)` memory + cross-region coordination wall into delivery risk, then propose an immediate baseline (`< 1%` error HyperLogLog live dashboard on Friday + exact overnight batch reconciliation).
+* **Spoken Script:** `"To ship reliably by Friday without cross-region latency risk, let's separate the two needs: we can launch a live dashboard using HyperLogLog (~0.8% error, fixed 12 KB/campaign) for real-time decisions on Friday, paired with an exact nightly reconciliation job for billing and final reporting."`
+
+</details>
+
+#### Scenario 5 — Dense Paper / Definition Freeze
+> *"While studying a graph paper, you see `T(n) = O(n)` written next to `A ⊂ B`, where the next proof silently relies on `A = B` being allowed—making you worry your definitions are wrong."*
+
+<details>
+<summary>Reveal Anti-Freeze Move &amp; Spoken Script</summary>
+
+* **Trigger:** Treating locally overloaded notation as a global foundation error (Section 3, 5-Step Two-Pass Unblocker).
+* **Immediate Move:** Apply the **2-minute cap**—jump to the call site (the proof uses `A = B`, binding `⊂` locally to `⊆`), recognize `=` in `T(n) = O(n)` as one-way set membership `T(n) ∈ O(n)`, log both in your glossary, and keep reading.
+* **Internal Cue:** `"Call site wins: this author uses ⊂ for non-strict subset ⊆, and one-way = for asymptotic membership. Both overloads are clean—zero foundation broken, move on."`
+
+</details>
 
 ---
 
@@ -212,10 +471,10 @@ When working with product managers, executives, or non-technical interviewers, t
 
 ### Pre-Call Interview Checklist
 * [ ] **Goal:** Progress over perfection.
-* [ ] **First 5 mins:** Clarify bounds, overloaded terms & core invariant → State brute force / single-node baseline.
-* [ ] **If brute force stalls (>60s):** Shrink to `N = 2 or 3` → Trace manually out loud → Name search shape or `isValid()` verifier.
-* [ ] **When optimizing:** Identify the bottleneck → Test 1 lens (Input / Scope / Output).
-* [ ] **When wrong:** Name the broken assumption & blast radius out loud → Pivot cleanly.
+* [ ] **First 5 mins:** Extract `(𝒟, 𝒴, R, Φ)`, sentinel `⊥`, overloaded terms & core invariant `I(s)` → Run 5s intractability smell-test → State brute force / single-node baseline.
+* [ ] **If brute force stalls (>60s):** Shrink `d` to `N = 2 or 3` → Trace manually out loud → Name search shape or verifier `V(d, w)`.
+* [ ] **When optimizing:** Identify the bottleneck → Test 1 lens (Input/Topology `𝒟, R` · Reduction/Scope `R, Φ` · Output/Witness Separation `𝒴, Φ`).
+* [ ] **When wrong:** Name the broken invariant `I(s)` or assumption & blast radius out loud → Pivot cleanly.
 * [ ] **With non-technical / leadership folks:** Anchor every trade-off to business goal, risk isolation, and incremental delivery.
 
 ### Study-Session Anti-Freeze Checklist
@@ -223,3 +482,15 @@ When working with product managers, executives, or non-technical interviewers, t
 * [ ] **Check the call site:** Jump to the first equation, proof, or example that uses the symbol/term.
 * [ ] **Log a union placeholder:** Write `Term = [Def A | Def B]` and keep reading 2–3 pages forward.
 * [ ] **Blame compression first & check blast radius:** Ask what unstated precondition makes the sentence true; confirm whether a mismatch is local and self-healing.
+
+---
+
+## 8. Executable Verification — Closing the Loop
+
+Like the companion Study Guide, this playbook's structural integrity and executable TypeScript templates (`solveByVerifierBaseline`, `minMeetingRooms`) are continuously verified by [__tests__/anti-freeze-interview-prep-guide.md.test.ts](./__tests__/anti-freeze-interview-prep-guide.md.test.ts):
+1. **Markdown, TOC & Cross-File Link Parity:** verifies consistent table column counts, zero HTML entities inside backticks, valid internal TOC `#anchor` slugs, valid cross-file links into [algorithmic_problem_structures_study_guide.md](./algorithmic_problem_structures_study_guide.md), GitHub-safe Mermaid syntax, and balanced `<details>` diagnostic scenarios.
+2. **Executable Reference Oracles:** extracts and compiles every `typescript` block directly from this Markdown file, testing `solveByVerifierBaseline` across empty/valid/optimization cases and fuzzing `minMeetingRooms` (including touching endpoints and caller non-mutation) against an exact brute-force sweep-line oracle.
+
+```bash
+npx jest __tests__/anti-freeze-interview-prep-guide.md.test.ts
+```

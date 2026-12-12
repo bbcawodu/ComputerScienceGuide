@@ -30,14 +30,14 @@ Every part builds directly on the concepts introduced before it. **Act I (Parts 
 
 | Act & Part | Perspective / Dimension Added | Builds Directly On |
 | :--- | :--- | :--- |
-| **Part 1** | Shared notation, proof templates, 10-part formulation & verification model, invariants `I(s)` | *(Baseline vocabulary — every symbol defined before use)* |
+| **Part 1** | Shared notation, 10-part formulation & verification model, correctness proofs & invariants `I(s)`, recurrences & Master Theorem | *(Baseline vocabulary — every symbol defined before use)* |
 | **Part 2** | **Axis 1:** Input Structural Topologies `(𝒟, R)` | Part 1's instance `d`, feasibility rules `R`, feasible set `ℱ(d)`, and invariants |
 | **Part 3** | **Axis 2:** Computational Problem Classes `Φ` *(capital Phi, pronounced "fye")* & promises `𝒟_promise` | Part 2's `(𝒟, R)` axis (holding shape fixed while varying the query `Φ`) |
 | **Part 4** | **2D Synthesis Matrix:** Intersecting `(𝒟, R) × Φ` into 30 archetypes | Part 2 (Rows) × Part 3 (Columns) |
 | **Part 5** | **Problem Reductions:** Navigating horizontally across matrix columns | Part 4's matrix (rewriting hard `Φ` or `R` into simpler neighboring cells) |
-| **Part 6** | **Complete Teaching Examples (1–21):** Full worked implementations | Parts 1–5 end-to-end, closing with the hidden assumptions of Act I |
+| **Part 6** | **Complete Teaching Examples (1–23):** Full worked implementations | Parts 1–5 end-to-end, closing with the hidden assumptions of Act I |
 | **Part 7** | **Perspective Expansion I (Time, State & Limits):** Amortized cost, dynamic data structures, intractability triage | Relaxes Act I's static-input and per-op assumptions; exposes polynomial walls |
-| **Part 8** | **Perspective Expansion II (Systems & Hardware):** Ambiguous specs, memory physics, tail latency, parallelism, SLAs | Relaxes pre-written `Π`, flat RAM, benign inputs, single core, and strict exactness |
+| **Part 8** | **Perspective Expansion II (Systems & Hardware):** Ambiguous specs, memory physics, tail latency, parallelism, SLAs *(Service-Level Agreements)* | Relaxes pre-written `Π`, flat RAM, benign inputs, single core, and strict exactness |
 | **Part 9** | **Perspective Expansion III (Computational Theory):** Lower bounds, duality, formal escape hatches, online decisions, unification & formal methods | Formalizes Part 7's walls, Part 8's relaxations, and Part 1's invariants |
 | **Part 10** | **Diagnostic Drill & Executable Verification:** Unlabeled prose classification drills + automated property-based Jest suite | Tests Parts 1–9 active recall and operationalizes Part 9.6's verification ladder |
 
@@ -45,23 +45,36 @@ Every part builds directly on the concepts introduced before it. **Act I (Parts 
 
 ## Part 1: Foundational Vocabulary — Notation, Problem Formulation & Invariants (The Shared Language)
 
-Before choosing a data structure or writing a loop, we establish a single shared vocabulary: **(1.1)** the mathematical symbols and proof patterns used throughout engineering and CS literature, **(1.2)** the ten components of computational problem formulation `Π` and algorithm verification, and **(1.3)** the invariants that bridge rules to efficient code. Throughout this guide, every concept uses its **widely accepted academic and engineering term** in headings and formal definitions, while its **Plain-Word Definition** explicitly connects it to everyday colloquial phrasing.
+Before choosing a data structure or writing a loop, we establish a single bottom-up foundation: **(1.1)** the mathematical symbols used throughout engineering and CS literature, **(1.2)** the ten components of computational problem formulation `Π` and algorithm verification, **(1.3)** invariants and proof templates for proving an algorithm is correct, and **(1.4)** recurrence relations and the Master Theorem for analyzing recursive runtime. Throughout this guide, every concept uses its **widely accepted academic and engineering term** in headings and formal definitions, while its **Plain-Word Definition** explicitly connects it to everyday colloquial phrasing.
 
-### 1.1 Mathematical Notation & Core Proof Techniques — The Symbol-to-Code Cheat Sheet
+### 1.1 Mathematical Notation — The Symbol-to-Code Cheat Sheet
 
 * **Plain-Word Definition:** *(Colloquially: "symbol-to-code cheat sheet," "reading CS papers," or "translating math into code.")* Formal notation is simply compact shorthand for logic, assertions, and runtime bounds you already write in production code. Every symbol used in Parts 1–10 maps directly to an everyday engineering construct:
 
 | Symbol / Term | Plain-Word Meaning | Code / Engineering Analogy |
 | :--- | :--- | :--- |
-| `∀ v ∈ S, P(v)` | "For every `v` in set `S`, predicate `P(v)` holds." *(`∀` pronounced "for all"; `∈` pronounced "in".)* | `S.every(v => P(v))` |
+| `v ∈ S` | "`v` is an element of set `S`." *(`∈` pronounced "in" or "is an element of".)* | `S.has(v)` |
+| `∀ v ∈ S, P(v)` | "For every `v` in set `S`, predicate `P(v)` holds." *(`∀` pronounced "for all".)* | `S.every(v => P(v))` |
 | `∃ v ∈ S, P(v)` | "There exists at least one `v` in `S` where `P(v)` holds." *(`∃` pronounced "there exists".)* | `S.some(v => P(v))` |
-| `A ⇒ B` / `A ⇔ B` | "If `A` then `B`" / "`A` if and only if `B`" *(`⇒` pronounced "implies"; `⇔` pronounced "if and only if").* | `if (A) assert(B)` / `Boolean(A) === Boolean(B)` |
-| `A ⊆ B` / `A ⊂ B` | "`A` is a subset of `B`" (allows `A = B`) / "`A` is a strict subset of `B`" (`A ⊊ B`, *pronounced "proper subset of"*). | Every item in `A` is also in `B` (a narrower type or filtered set). |
-| `A ∪ B`, `A ∩ B`, `∅` | **Union** (`∪`, *"union"*), **intersection** (`∩`, *"intersect"*), and the **empty set** (`∅`, *"empty set"*, `{}`). | `new Set([...A, ...B])`, `[...A].filter(v => B.has(v))`, and `new Set()`. |
+| `A ⇒ B` | "If `A`, then `B`." *(`⇒` pronounced "implies".)* | `if (A) assert(B)` |
+| `A ⇔ B` | "`A` if and only if `B`" (both true or both false). *(`⇔` pronounced "if and only if".)* | `Boolean(A) === Boolean(B)` |
+| `A ⊆ B` | "`A` is a **subset** of `B`" (allows `A = B`). *(`⊆` pronounced "subset of".)* | Every item in `A` is also in `B` (`[...A].every(v => B.has(v))`). |
+| `A ⊂ B` | "`A` is a **strict subset** of `B`" (`A ⊊ B`, *pronounced "proper subset of"*; `A ⊆ B` and `A ≠ B`). | Every item in `A` is in `B`, and `B` has at least one extra item (`A.size < B.size`). |
+| `A ∪ B` | **Union** *(`∪` pronounced "union")*: all items in `A`, in `B`, or in both. | `new Set([...A, ...B])` |
+| `A ∩ B` | **Intersection** *(`∩` pronounced "intersect")*: only items present in both `A` and `B`. | `new Set([...A].filter(v => B.has(v)))` |
+| `∅` | **Empty set** *(`∅` pronounced "empty set", `{}`)*: the unique set with zero elements. | `new Set()` |
 | `A × B` | **Cartesian product** *(`×` pronounced "cross"; colloquially "cross product" or "all ordered pairs")*: the set of all ordered pairs `(a, b)` with `a ∈ A` and `b ∈ B`. *(Distinct from the 3D vector cross product in linear algebra.)* | SQL `CROSS JOIN`, or a nested loop pairing every `a ∈ A` with every `b ∈ B` (`A.flatMap(a => B.map(b => [a, b]))`). |
 | `A ⊔ B` | **Internal disjoint union** *(`⊔` pronounced "disjoint union" or "square cup"; this guide's convention)*: `A ∪ B` **plus an asserted precondition** that `A ∩ B = ∅` (undefined/invalid if they overlap). *(External/type-theory overload: tagged sum `({0} × A) ∪ ({1} × B)`, always defined even if `A ∩ B ≠ ∅`.)* | Internal: partitioning records into non-overlapping shards so counts simply add (`count(A) + count(B)`). External: a TypeScript discriminated union or `Either<A, B>`. |
-| `O(f)`, `Ω(f)`, `Θ(f)`, `o(f)`, `ω(f)` | Asymptotic **upper** (`O`: `≤ c·f`), **lower** (`Ω`, *capital Omega, pronounced "oh-MAY-guh"*: `≥ c·f`), **tight** (`Θ`, *capital Theta, pronounced "THAY-tuh"*: both), **strictly smaller** (`o`, *little-o*: `g/f → 0`), and **strictly larger** (`ω`, *lowercase omega, pronounced "oh-MAY-guh"*: `g/f → ∞`, *`∞` pronounced "infinity"*) bounds on *any* chosen cost metric (worst-case, average-case, best-case, or amortized). | Growth direction (`≤`, `≥`, `=`, `<`, `>`), *not* input case: e.g., an algorithm on `N` items can have an `O(N)` best-case bound and an `Ω(N²)` worst-case bound; `o(1)` means vanishing toward `0`. *(Throughout this guide, `N` or `n` denotes input size—element count in algorithms, or bit length <code>n = &#124;d&#124;</code> in complexity theory.)* |
-| `E[X]`, `Pr[E]` | Expected value (weighted average) of random variable `X`; probability of event `E` *(used in Parts 8–9)*. | Mean latency across randomized hash seeds; false-positive rate of a Bloom filter. |
+| <code>&#124;S&#124;</code> | **Cardinality / length**: number of elements in a set `S`, or length (characters/bits) of a sequence or encoded input `d`. | `S.size` for a `Set`, or `arr.length` / `str.length`. |
+| `N` | **Input size (element count)**: number of items, nodes, or records in algorithm analysis. | `arr.length` |
+| `n` | **Input size (general / bit length)**: input size in runtime formulas (e.g., `T(n)`), or total bit length (<code>n = &#124;d&#124;</code>) in bit-level complexity theory. | `arr.length` in runtime formulas, or `Buffer.byteLength(input) * 8` (encoded bit length) in complexity proofs. |
+| `O(f)` | **Asymptotic upper bound** (`≤ c·f` for large `N`): cost grows *at most* as fast as `f` on any chosen case (worst, average, best, or **amortized** — *worst-case average cost per operation across a sequence of operations, spreading rare spikes like array resizes across cheap calls; formalized in Part 7.1*). | Like `≤` for scaling cost (`O` does *not* mean "worst case"). E.g., Insertion Sort is `O(N)` in its best case (at most linear) and `O(N²)` in its worst case. |
+| `Ω(f)` | **Asymptotic lower bound** (`Ω`, *capital Omega, pronounced "oh-MAY-guh"*; `≥ c·f` for large `N`): cost grows *at least* as fast as `f` on any chosen case. | Like `≥` for scaling cost (`Ω` does *not* mean "best case"). E.g., Insertion Sort is `Ω(N²)` in its worst case (at least quadratic on reversed arrays). |
+| `Θ(f)` | **Asymptotic tight bound** (`Θ`, *capital Theta, pronounced "THAY-tuh"*): both `O(f)` and `Ω(f)`—cost grows at the *exact* same rate as `f` up to constant factors. | Like `=` for scaling rate. E.g., Merge Sort is `Θ(N log N)` in all cases—never faster and never slower than `N log N`. |
+| `o(f)` | **Strictly smaller growth** (`o`, *little-o*; `g / f → 0` as `N → ∞`, *where `→` means "approaches" and `∞` is "infinity"*): cost grows strictly *slower* than `f` (never tight). | Like `<` for scaling cost. E.g., `N` is `o(N²)`, and `o(1)` means a cost that shrinks to `0` as `N` grows (like `1/N`). |
+| `ω(f)` | **Strictly larger growth** (`ω`, *lowercase omega, pronounced "oh-MAY-guh"*; `g / f → ∞` as `N → ∞`): cost grows strictly *faster* than `f` (never tight). | Like `>` for scaling cost. E.g., `N²` is `ω(N)`, and `ω(1)` means a cost that grows without bound as `N` grows (even slowly, like `log N`). |
+| `E[X]` | **Expected value**: weighted average outcome of random variable `X` *(used in Parts 8–9)*. | Mean latency across randomized hash seeds. |
+| `Pr[E]` | **Probability**: likelihood (between `0` and `1`) that event `E` occurs *(used in Parts 8–9)*. | False-positive rate of a Bloom filter. |
 | `A ≤_p B` | Problem `A` **polynomial-time reduces to** problem `B` ("`A` is no harder than `B`") *(used in Part 9)*. | Writing a fast adapter (`O(poly(N))`) that calls an existing solver for `B` to solve `A`. |
 | `α(N)` | Inverse Ackermann function (`α`, *alpha, pronounced "AL-fuh"*; grows unimaginably slowly: `α(N) ≤ 4` for all `N < 10⁸⁰`) *(used in Part 7)*. | Effectively constant (`≤ 4`) in practice, though mathematically `ω(1)`. |
 
@@ -84,22 +97,6 @@ In software engineering, an ambiguous spec is a bug with one global runtime sema
 > 3. **Read like a two-pass compiler:** Don't stall on an ambiguous symbol. Jot down a union placeholder (e.g., `⊔ = [asserted disjoint | tagged sum] — resolve at first use`) and read 2–3 pages ahead.
 > 4. **File a bug report against the text first:** When a definition looks false or partial, ask *"What unstated precondition makes this sentence true?"* before assuming your foundation is broken.
 > 5. **Run a quick blast-radius check:** Boundary conventions (`0 ∈ ℕ` vs. `1 ∈ ℕ`, where `ℕ` is *blackboard-bold N, pronounced "the natural numbers"*) rarely affect core theorems, and genuine overload mismatches surface loudly at the very next equation—taking seconds to update with zero permanent damage.
-
-#### The Three Proof Templates Behind 90% of CS Papers — How Correctness Is Proven
-1. **Mathematical Induction** *(colloquially: "base-case + step proof," "recursion / loop invariant proof")*: Prove a base case (`n = 0` or `1`), assume the claim holds for all smaller inputs (`< n`), and show one step preserves it for `n`. Every loop invariant in **Section 1.3** (`Initialization`, `Maintenance`, `Termination`) *is* an induction proof.
-2. **Proof by Contradiction** *(colloquially: "assume a counter-example exists and break it")*: Assume your claim is false (suppose a counter-certificate exists) and follow legal logical steps until you hit an impossibility (`1 = 0` or violating a known constraint). Therefore no counter-example can exist.
-3. **Exchange Argument** *(colloquially: "swap proof for greedy algorithms")*: Take *any* hypothetical optimal solution. Show that if it disagrees with your greedy choice at the first differing step, you can **swap** your greedy choice into it without breaking any validity rule or worsening the objective score. Repeating swaps transforms the hypothetical optimum into your greedy solution, proving greedy is optimal *(worked end-to-end in Example 18)*.
-
-#### Recurrence Analysis & The Master Theorem — Deriving Divide-and-Conquer Bounds
-*(Colloquially: "how fast is my recursion?" or "comparing leaf work vs. combine work.")* When a divide-and-conquer algorithm splits an input of size `n` into `a` subproblems of size `n / b` and spends `f(n)` work splitting/combining them (`T(n) = a · T(n / b) + f(n)` with `a ≥ 1, b > 1`), compare the **recursion-tree leaf count** `n^(log_b a)` against the **combine work** `f(n)`:
-
-| Case | Condition (Leaf Work vs. Combine Work) | Tight Bound `T(n)` | Canonical Examples |
-| :--- | :--- | :--- | :--- |
-| **Case 1 (Leaf-Heavy)** | `f(n) = O(n^(log_b a - ε))` for some `ε > 0` *(`ε`, epsilon, pronounced "EP-sih-lon")* | `Θ(n^(log_b a))` | Binary tree traversal (`2T(n/2) + O(1) = Θ(n)`); linear-time `heapify` (`2T(n/2) + O(log n) = Θ(n)`); Karatsuba multiplication *(fast divide-and-conquer using 3 half-size products instead of 4: `3T(n/2) + O(n) = Θ(n^1.585)`)* |
-| **Case 2 (Balanced Across Levels)** | `f(n) = Θ(n^(log_b a) · logᵏ n)` (`k ≥ 0`) | `Θ(n^(log_b a) · log^(k+1) n)` | Binary Search (`T(n/2) + O(1) = Θ(log n)`); Merge Sort (`2T(n/2) + Θ(n) = Θ(n log n)`) |
-| **Case 3 (Root-Heavy)** | `f(n) = Ω(n^(log_b a + ε))` *(plus regularity `a·f(n/b) ≤ c·f(n)` for `c < 1`)* | `Θ(f(n))` | QuickSelect expected (`T(n/2) + Θ(n) = Θ(n)`); `3T(n/4) + Θ(n log n) = Θ(n log n)` |
-
-*(When subproblems have unequal sizes—such as `T(n) = T(n - 1) + O(n)` or `T(n/3) + T(2n/3) + n`—sketch the **recursion tree** level-by-level or use **substitution by induction** instead of the Master Theorem.)*
 
 ---
 
@@ -197,7 +194,7 @@ block-beta
 * **Formal Definition:** A universe `𝒞` of syntactically well-formed **candidate objects** `w ∈ 𝒞` (both feasible and infeasible). Once validated against an input `d ∈ 𝒟`, a passing candidate `w ∈ 𝒞` serves as a **feasible solution / certificate (witness)**. *(Conversely, for universal claims like "Is this tree a valid BST?", a single violating element serves as a **counterexample / counter-certificate** refuting the claim.)*
 * **Importance & Relevance:**
   * **Separates Possible Shapes (`𝒞`) from Valid Solutions (`ℱ(d)`):** In *N-Queens*, `𝒞` includes *every* way to place `N` queens on the board—even boards where queens attack each other. Keeping `𝒞` separate from the rules (#3) prevents conflating the search space's size with the valid subset inside it.
-  * **Finding vs. Verifying:** Checking a single candidate `w ∈ 𝒞` is typically fast (`O(N)` or polynomial time), even when finding a valid `w` from scratch is hard (`NP` search). That asymmetry powers **Parametric Search** and **Self-Reducibility** (Part 5) and formalizes complexity classes in **Part 9**.
+  * **Finding vs. Verifying:** Checking a single candidate `w ∈ 𝒞` is typically fast (`O(N)` or polynomial time), even when finding a valid `w` from scratch is hard (`NP` — *problems whose valid YES-certificates can be verified in polynomial time*). That asymmetry powers **Parametric Search** and **Self-Reducibility** (Part 5) and formalizes complexity classes in **Parts 7.3 & 9**.
 
 ##### 3. Feasibility Relation (`R ⊆ 𝒟 × 𝒞`) / Verifier (`V(d, w)`) — The Validity Rules
 * **Plain-Word Definition:** *(Colloquially: "the rules," "constraints," "validation checks," or "acceptance criteria.")* The **Feasibility Relation** is the *rulebook for what counts as a valid solution*—the exact constraints that a candidate object `w ∈ 𝒞` must obey for a given input `d ∈ 𝒟`. It is the *filter* that separates valid solutions from invalid candidates in `𝒞`.
@@ -212,7 +209,7 @@ block-beta
 * **Formal Definition:** The set-valued **feasible set** *(also called the **solution fiber**—the slice of relation `R` obtained by fixing one concrete input `d`)* `ℱ(d) = {w ∈ 𝒞 | R(d, w)} ⊆ 𝒞` induced by `d ∈ 𝒟` under Feasibility Relation `R`. *(Also commonly written `W(x)` in complexity theory or `Sol(x)` in combinatorial optimization.)*
 * **Importance & Relevance:**
   * **Separates One Solution (`w`) from the Whole Valid Space (`ℱ(d)`):** **Decision** (`ℱ(d) ≠ ∅`) and **Search** (`any w ∈ ℱ(d)`) can stop on the very first element of `ℱ(d)`, whereas **Optimization** (`opt_{w ∈ ℱ(d)}`) and **Counting** (`|ℱ(d)|`) depend on the *entire* set `ℱ(d)` and cannot stop arbitrarily.
-  * **Explains Why Brute Force Fails—and Why Compression Works:** Brute force enumerates every `w ∈ ℱ(d)` explicitly. Structural invariants either prune non-members of `ℱ(d)` early, merge distinct prefix solutions into shared DP states, or compute `|ℱ(d)|` via disjoint partitioning without building the elements of `ℱ(d)`.
+  * **Explains Why Brute Force Fails—and Why Compression Works:** Brute force enumerates every `w ∈ ℱ(d)` explicitly. Structural invariants either prune non-members of `ℱ(d)` early, merge distinct prefix solutions into shared cached subproblem states, or compute `|ℱ(d)|` via disjoint partitioning without building the elements of `ℱ(d)`.
   * **Exposes Impossibility Edge Cases:** `ℱ(d) = ∅` (empty feasible set) explicitly represents *"no valid solution exists for `d`,"* signaling when the Output / Answer layer (Layer 3) must return a failure sentinel.
 
 ---
@@ -231,7 +228,7 @@ block-beta
 * **Formal Definition:** An extraction/aggregation operator `Φ` (paired with an objective cost function `c: 𝒟 × 𝒞 → ℝ`, where `ℝ` is *blackboard-bold R, pronounced "the real numbers"*, for optimization) that maps `(d, ℱ(d))` to a non-empty subset of `𝒴`:
   * **Decision (Existential `∃` vs. Universal `∀`):**
     * *Existential (`Φ_decide`, `NP`-style):* `Φ_decide(d, ℱ(d)) = {true}` if `ℱ(d) ≠ ∅`, else `{false}` (short-circuits `true` on the first feasible certificate).
-    * *Universal / Co-Decision (`∀`, `co-NP`-style):* When a claim requires *every* component to satisfy property `P`, define `ℱ_counter(d)` as violating counterexamples; `Φ_co-decide(d, ℱ_counter(d)) = {true}` if `ℱ_counter(d) = ∅`, else `{false}` (short-circuits `false` on the first counterexample).
+    * *Universal / Co-Decision (`∀`, `co-NP`-style — problems whose NO-answers have fast-to-verify counterexamples):* When a claim requires *every* component to satisfy property `P`, define `ℱ_counter(d)` as violating counterexamples; `Φ_co-decide(d, ℱ_counter(d)) = {true}` if `ℱ_counter(d) = ∅`, else `{false}` (short-circuits `false` on the first counterexample).
   * **Search:** `Φ_search(d, ℱ(d)) = ℱ(d)` if `ℱ(d) ≠ ∅`, else `{⊥}`
   * **Optimization:** `Φ_opt(d, ℱ(d)) = {min_{w ∈ ℱ(d)} c(d, w)}` (or `max`; `{⊥}` if `ℱ(d) = ∅`)
   * **Counting:** `Φ_count(d, ℱ(d)) = {|ℱ(d)| mod p}` *(where `p` is an optional prime modulus such as `10⁹ + 7` to prevent integer overflow)*
@@ -280,13 +277,13 @@ block-beta
 * **Formal Definition:** For a given algorithm `𝒜: 𝒟 → 𝒴` and problem instance `d ∈ 𝒟`, the **algorithm output** is the concrete returned value `y = 𝒜(d) ∈ 𝒴`. Execution on instance `d` is **correct** if and only if `y ∈ A(d)`.
 * **Importance & Relevance:**
   * **Closes the Spec-vs-Implementation Loop:** `𝒴` (#5) is the *type* your function can return, `A(d) ⊆ 𝒴` (#7) is the subset of outputs the spec defines as *correct* for `d`, and `y = 𝒜(d)` (#10) is what `𝒜` *actually* returned on `d`. Proofs (Section 1.3) and property-based tests (Part 10) verify `y ∈ A(d)`.
-  * **Enforces Sentinel & Contract Hygiene:** Checking `y ∈ A(d)` catches concrete runtime bugs like returning values instead of indices, leaking an internal DP sentinel (`Infinity`) instead of the contract sentinel `⊥ ∈ 𝒴` (`-1`), or mutating caller state.
+  * **Enforces Sentinel & Contract Hygiene:** Checking `y ∈ A(d)` catches concrete runtime bugs like returning values instead of indices, leaking an internal placeholder sentinel (`Infinity`) instead of the contract sentinel `⊥ ∈ 𝒴` (`-1`), or mutating caller state.
 
 ---
 
 #### Prose-to-Spec Walkthrough & Quick Comparison — Building *Two Sum* from Text to Tuple
 
-In practice, problems arrive as **prose text** (an interview prompt, ticket, or PRD)—not as a pre-built tuple `Π = (𝒟, 𝒴, R, Φ)` or typed function signature. Extracting each component bottom-up from raw text keeps **spec-level modeling (1–8)** cleanly separated from **implementation & instance-level execution (9–10)**.
+In practice, problems arrive as **prose text** (an interview prompt, ticket, or PRD — *Product Requirements Document*)—not as a pre-built tuple `Π = (𝒟, 𝒴, R, Φ)` or typed function signature. Extracting each component bottom-up from raw text keeps **spec-level modeling (1–8)** cleanly separated from **implementation & instance-level execution (9–10)**.
 
 > **Raw Problem Statement (*Two Sum*):**
 > *"Given an array of integers `nums` and an integer `target`, return indices of two numbers such that they add up to `target`. You may not use the same element twice. You can return the answer in any order."*
@@ -337,24 +334,77 @@ In *Two Sum* above, `ℱ(d)` and `A(d)` look identical (`{[0, 1], [1, 0]}`) **on
 
 ---
 
-### 1.3 Loop & Structural Invariants (`I(s)`) — The Guardrails Connecting Rules to Answers
+### 1.3 Proving Algorithm Correctness — Invariants (`I(s)`) & The Three Core Proof Templates
 
-* **Plain-Word Definition:** *(Colloquially: "guardrail," "contract," "what stays true every step," or "data-structure rule.")* An **invariant** is a rule, boundary, or summary that **stays true after every single step** of your algorithm. As long as your code keeps the invariant true on every iteration on instance `d`, mathematical induction (Section 1.1) guarantees you arrive at a valid output `y ∈ A(d)` without enumerating every candidate in `ℱ(d)`.
-* **Formal Definition:** A logical predicate `I(s)` over algorithm state `s` (for instance `d ∈ 𝒟` under Feasibility Relation `R` and Query `Φ`) proved by induction across three stages:
+Section 1.2 (#9–#10) defined what it means for an algorithm `𝒜` to be **correct**: for **every** legal input `d ∈ 𝒟`, `𝒜` halts and produces `y = 𝒜(d) ∈ A(d)`. Unit tests can only check individual instances `d`—they can expose a bug, but they can never verify infinitely many inputs. **Correctness proofs** close that gap by proving `y ∈ A(d)` holds universally across all `d ∈ 𝒟` using two complementary tools: **invariants** (for step-by-step state tracking) and **three recurring proof templates**.
+
+#### Loop & Structural Invariants (`I(s)`) — The Guardrails Connecting Rules to Answers
+* **Plain-Word Definition:** *(Colloquially: "guardrail," "contract," "what stays true every step," or "data-structure rule.")* An **invariant** is a rule, boundary, or summary that **stays true after every single step** of your algorithm. As long as your code keeps the invariant true on every iteration on instance `d`, mathematical induction (Proof Template #1 below) guarantees you arrive at a valid output `y ∈ A(d)` without enumerating every candidate in `ℱ(d)`.
+* **Formal Definition:** A logical predicate `I(s)` over algorithm state `s` (for instance `d ∈ 𝒟` under Feasibility Relation `R` and Query `Φ`) proved across three stages:
   * **Initialization:** `I(s₀)` holds before the first iteration or recursive call begins.
   * **Maintenance:** If `I(sₖ)` holds before step `k`, the state transition preserves `I(sₖ₊₁)` after step `k`.
   * **Termination:** When the stopping condition triggers at step `n`, `I(sₙ)` directly implies `y ∈ A(d) = Φ(d, ℱ(d))`—either by constructing a feasible certificate `w ∈ ℱ(d)`, proving `ℱ(d) = ∅`, or computing the exact aggregate over `ℱ(d)`.
 
-#### Why Invariants Matter — Eliminating Brute Force & Boundary Bugs
+**Why Invariants Matter — Eliminating Brute Force & Boundary Bugs**
 * **Eliminates Brute-Force Enumeration of `ℱ(d)`:** By proving that discarded candidates cannot satisfy `R(d, w)` or improve upon `Φ`, you safely prune exponential or quadratic feasible sets down to linear or logarithmic passes.
-* **Prevents Off-by-One & Boundary Bugs:** Explicitly stating what is inside vs. outside your active boundary (e.g., whether `[left..right]` is inclusive or exclusive) removes guesswork when updating pointers.
+  * *Concrete Example (Sorted Two Sum):* Checking all pairs takes `O(N²)`. On a sorted array with pointers `left = 0` and `right = N - 1`, maintaining the invariant *"no pair outside `[left..right]` sums to `target`"* lets you prune an entire slice in `O(1)`: if `nums[left] + nums[right] < target`, then `nums[left]` paired with *any* smaller element `≤ nums[right]` is also too small, so advancing `left++` safely discards all remaining pairs using `left` at once—collapsing `O(N²)` to `O(N)`.
+* **Prevents Off-by-One & Boundary Bugs:** Explicitly stating what is inside vs. outside your active boundary (e.g., whether `[low, high)` is half-open or inclusive) removes guesswork when updating pointers.
+  * *Concrete Example (Binary Search):* Stating the half-open invariant *"every index `< low` has `nums[i] < target`, and every index `≥ high` has `nums[i] ≥ target`"* locks in every line with zero guesswork: initialize `low = 0, high = N` (both outer regions start empty), loop `while (low < high)`, and update `low = mid + 1` (when `nums[mid] < target`) or `high = mid` (when `nums[mid] ≥ target`)—eliminating classic `high = mid - 1` / infinite-loop off-by-one bugs.
 * **Anchors Engineering & Formal Reasoning:** Naming the exact state property you preserve turns an ad-hoc code walkthrough into a verifiable proof connecting `(d, R, Φ)` to `A(d)`—the exact foundation that scales to amortized potential (Part 7), distributed safety (Part 8), and mechanized proofs (Part 9).
+  * *Concrete Example (From One-Pass Two Sum to Production Leases):* In Section 1.2's hash-map *Two Sum*, writing down the invariant *"`seen` contains every `(nums[k], k)` for `0 ≤ k < i`"* immediately proves why `i ≠ j` is guaranteed and why no earlier pair can be missed. At production scale, the same habit turns vague intuition into a verifiable safety contract—such as *"at most one worker holds lease `L` at any moment"* (enforced in code review, amortized via a potential function in Part 7.1, or model-checked in Part 9.6).
+
+#### The Three Core Proof Templates Behind 90% of CS Papers
+1. **Mathematical Induction** *(colloquially: "base-case + step proof," "recursion / loop invariant proof")*: Prove a base case (`n = 0` or `1`), assume the claim holds for all smaller inputs (`< n`), and show one step preserves it for `n`. Every loop invariant above (`Initialization`, `Maintenance`, `Termination`) *is* an induction proof over execution steps.
+2. **Proof by Contradiction** *(colloquially: "assume a counterexample exists and break it")*: Assume your claim is false—suppose a violating counter-certificate (Section 1.2 #2) exists—and follow legal logical steps until you hit an impossibility (`1 = 0` or violating `R`). Therefore no counterexample can exist.
+3. **Exchange Argument** *(colloquially: "swap proof for greedy algorithms")*: Take *any* hypothetical optimal feasible solution `w* ∈ ℱ(d)`. Show that if `w*` disagrees with your greedy choice at the first differing step, you can **swap** your greedy choice into `w*` without violating `R(d, w*)` or worsening the objective cost `c(d, w*)`. Repeating swaps transforms `w*` into your greedy solution, proving greedy is optimal *(worked end-to-end in Example 18)*.
+
+---
+
+### 1.4 Analyzing Recursive Runtime — Recurrence Relations & The Master Theorem
+
+Section 1.2 (#9) established the two obligations of every algorithm `𝒜`: **correctness** (proved via Section 1.3) and **asymptotic efficiency** (`O`, `Ω`, `Θ`). For simple iterative loops, you can count operations directly. When an algorithm calls itself **recursively** on smaller subproblems—such as binary search, tree traversals, divide-and-conquer, and dynamic programming in Parts 2–6—its total runtime `T(n)` on input size `n` depends on its own runtime on smaller sizes. Modeling and solving that self-referential runtime is the job of **recurrence analysis**.
+
+#### Core Concepts — Recurrences, Predicativity, Well-Foundedness & Closed-Form
+* **Recurrence Relation (`T(n)`):** *(Colloquially: "a recursive cost formula.")* An equation that defines a function's value at size `n` in terms of its values on strictly smaller inputs, anchored by one or more **base cases** (e.g., `T(1) = O(1)`). For example, Merge Sort splits an array of size `n` into two halves and merges them in linear time: `T(n) = 2 · T(n / 2) + Θ(n)`.
+* **Predicativity (Non-Circular Layering):** *(Colloquially: "no circular definitions—build only from already-defined smaller pieces.")* A definition is **predicative** when each value `T(n)` is defined strictly in terms of *previously established, smaller values* (`T(k)` for `k < n`), never in terms of `T(n)` itself or a totality that already includes `T(n)`. *(In formal logic and type theory, an **impredicative** definition quantifies over a set that already contains the object being defined—the source of circular paradoxes; in recurrences, the same principle rules out circular self-dependency.)*
+  * *Why It Matters:* On the surface, `T(n) = 2T(n/2) + n` looks circular because `T` appears on both sides. Predicativity explains why it is mathematically valid: each layer depends strictly on earlier layers—just like an acyclic build graph (a **DAG**, *Directed Acyclic Graph*) or a bottom-up lookup table where entry `table[i]` only reads `table[k]` with `k < i` (never a cycle).
+* **Well-Foundedness (Guaranteed Base-Case Termination):** *(Colloquially: "every chain hits rock bottom—no infinite descent.")* An ordering on input sizes is **well-founded** if **there is no infinite strictly decreasing chain** `n₀ > n₁ > n₂ > …`—meaning every recursive step shrinks the problem toward a base case that is reached in finitely many steps.
+  * *Why It Matters:* Predicativity alone isn't enough—over real numbers or negative integers you can shrink forever (`1 → 1/2 → 1/4 → …` or `0 → -1 → -2 → …`) and never stop. Well-foundedness (such as non-negative integers `ℕ` bounded below by `n ≤ 1`, using integer division `⌊n / 2⌋`, *pronounced "floor of n over 2"*) guarantees two essentials: **(1)** the algorithm `𝒜` actually **halts** (required by Section 1.2 #9), and **(2)** both induction (Section 1.3) and recurrence evaluation uniquely determine `T(n)` because unfolding always bottoms out at the base cases. *(Engineering analogy: a strictly decreasing loop variant—forgetting `mid + 1` in binary search breaks well-foundedness and causes an infinite loop.)*
+* **Closed-Form Expression (Direct Non-Recursive Formula):** *(Colloquially: "direct formula with no recursion left.")* A **closed-form expression** writes `T(n)` purely as a finite combination of standard operations (arithmetic, powers, logarithms, etc.) in terms of `n` alone—with **no remaining calls to `T(...)` and no variable-length summations `Σ`**.
+  * *Why It Matters:* Turning `T(n) = T(n - 1) + n` into `n(n + 1) / 2` (or turning `T(n) = 2T(n/2) + Θ(n)` into the asymptotic closed-form `Θ(n log n)`) lets you plug in `n = 10⁶`, compare competing algorithms, and check latency budgets instantly without tracing the call tree.
+
+#### What Recurrence Relations Trade Off (Recurrence Form vs. Closed-Form)
+
+| Dimension | Recurrence Form (e.g., `T(n) = 2T(n/2) + Θ(n)`) | Closed-Form / Asymptotic Bound (e.g., `Θ(n log n)`) |
+| :--- | :--- | :--- |
+| **Ease of Writing from Code** | **High:** Maps 1-to-1 onto recursive calls (branch count `a`, subproblem shrink `b`, local work `f(n)`). | **Requires Solving:** Must be derived by unrolling a recursion tree, induction, or a theorem. |
+| **Global Scaling Intuition** | **Hidden:** Small coefficient tweaks (`2T(n/2)` vs. `3T(n/2)` vs. `4T(n/2)`) jump growth from `Θ(n log n)` to `Θ(n^1.585)` to `Θ(n²)`—not obvious at a glance. | **Immediate:** Directly reveals growth rate and lets you rank algorithms (`O`, `Ω`, `Θ`) instantly. |
+| **Direct Evaluation** | **Slow:** Computing `T(n)` directly requires unfolding every level down to the base cases. | **Instant:** Plug in `n` once to estimate operations. |
+| **Exactness vs. Simplicity** | Can preserve exact per-level work and base-case constants. | Asymptotic closed-forms (`Θ(...)`) trade away exact constant factors and lower-order terms for clarity *(exact constants resurface in systems tuning, Part 8)*. |
+
+#### Solving Balanced Divide-and-Conquer Recurrences — The Master Theorem
+*(Colloquially: "a shortcut from recurrence form to asymptotic closed-form," or "does the root, each level, or the bottom layer do the most work?")*
+
+For balanced divide-and-conquer algorithms—splitting size `n` into `a` subproblems of size `n / b` and spending `f(n)` work splitting/combining at the current call—the recurrence has the form:
+
+`T(n) = a · T(n / b) + f(n)` *(with `a ≥ 1`, `b > 1`)*
+
+Think of the recursion as a tree of depth `log_b n` that branches `a` ways at each level. That tree has `a^(log_b n) = n^(log_b a)` leaves at the bottom. The **Master Theorem** compares **leaf count** `n^(log_b a)` (bottom-of-tree work) against **root work** `f(n)` (top-of-tree work) to jump straight to an asymptotic closed-form:
+
+| Case | Plain-English Intuition ("Who Wins?") | Formal Condition | Tight Bound `T(n)` | Canonical Examples |
+| :--- | :--- | :--- | :--- | :--- |
+| **Case 1 (Leaves Win)** | Work *grows* as you go down the tree, so the bottom layer of leaves dominates. | `f(n)` is polynomially smaller than `n^(log_b a)`: `f(n) = O(n^(log_b a - ε))` for some `ε > 0` *(`ε`, epsilon, pronounced "EP-sih-lon")* | `Θ(n^(log_b a))` | Binary tree traversal (`2T(n/2) + O(1) = Θ(n)`); linear-time `heapify` (`2T(n/2) + O(log n) = Θ(n)`); Karatsuba multiplication *(3 half-size products instead of 4: `3T(n/2) + O(n) = Θ(n^1.585)`)* |
+| **Case 2 (Every Level Ties)** | Every level of the tree does roughly the same total work, so multiply one level by the `log n` levels. | `f(n)` matches `n^(log_b a)` up to log factors: `f(n) = Θ(n^(log_b a) · logᵏ n)` (`k ≥ 0`) | `Θ(n^(log_b a) · log^(k+1) n)` | Binary Search (`T(n/2) + O(1) = Θ(log n)`); Merge Sort (`2T(n/2) + Θ(n) = Θ(n log n)`) |
+| **Case 3 (Root Wins)** | Work *shrinks* geometrically each level down (e.g., `n + n/2 + n/4 + …`), so the very first call dominates. | `f(n)` is polynomially larger than `n^(log_b a)`: `f(n) = Ω(n^(log_b a + ε))` *(and work shrinks per level: `a·f(n/b) ≤ c·f(n)` for some `c < 1`)* | `Θ(f(n))` | QuickSelect expected (`T(n/2) + Θ(n) = Θ(n)`); sort-then-recurse on one half (`T(n/2) + Θ(n log n) = Θ(n log n)`) |
+
+* **Quick Worked Check (Merge Sort):** `T(n) = 2T(n/2) + Θ(n)` gives `a = 2`, `b = 2`, and `f(n) = Θ(n)`. Leaf count is `n^(log₂ 2) = n¹ = n`, which matches `f(n)` (with `k = 0`) → **Case 2** → `Θ(n log n)`.
+* **When the Master Theorem Doesn't Apply:** If subproblems have unequal sizes (like `T(n) = T(n - 1) + O(n)` or `T(n/3) + T(2n/3) + n`), sketch the **recursion tree** level-by-level or prove the closed-form bound directly by **induction** (Section 1.3).
 
 ---
 
 ## Part 2: Input Structural Topologies — How Data Layout & Constraints Shape Solutions
 
-Part 1 defined the anatomy of a computational problem `Π = (𝒟, 𝒴, R, Φ)` and the invariants `I(s)` that solve it. Now we classify the **first structural axis**: **Input & Decision-Space Topologies**—the **shape, ordering, and dependency rules formed when Problem Instance `d ∈ 𝒟` is paired with Feasibility Relation `R`**. Notice this axis forms a structural spectrum: **Topologies 1–3** (*Sequential, Tree, Graph*) are **explicit input topologies** visible directly in the data layout, whereas **Topologies 4–5** (*Subproblem Directed Acyclic Graphs / DAGs & DP, Combinatorial Search & Constraint Satisfaction / CSP*) are **implicit decision-space topologies** induced by how `R` structures multi-step choices over raw inputs (such as a 1D array `nums`). Together, `(𝒟, R)` shapes the **Feasible Set `ℱ(d)`** and reveals which invariants prune `ℱ(d)` without brute-force enumeration.
+Part 1 established our shared notation, the 10-component anatomy of a computational problem `Π = (𝒟, 𝒴, R, Φ)`, correctness proofs via invariants `I(s)`, and recurrence analysis for recursive runtimes. Now we classify the **first structural axis**: **Input & Decision-Space Topologies**—the **shape, ordering, and dependency rules formed when Problem Instance `d ∈ 𝒟` is paired with Feasibility Relation `R`**. Notice this axis forms a structural spectrum: **Topologies 1–3** (*Sequential, Tree, Graph*) are **explicit input topologies** visible directly in the data layout, whereas **Topologies 4–5** (*Subproblem Directed Acyclic Graphs / DAGs & DP, Combinatorial Search & Constraint Satisfaction / CSP*) are **implicit decision-space topologies** induced by how `R` structures multi-step choices over raw inputs (such as a 1D array `nums`). Together, `(𝒟, R)` shapes the **Feasible Set `ℱ(d)`** and reveals which invariants prune `ℱ(d)` without brute-force enumeration.
 
 ### Input Topology Hierarchy — Visual Map of the Five Problem Shapes
 
@@ -443,9 +493,9 @@ Every node group in the diagram above breaks an input topology into three struct
   * *Move Zeroes* (In-Place Partition Pointers)
 
 #### Topology 2: Hierarchical / Tree Structures — Rooted Subtrees & Divide-and-Conquer
-* **Plain-Word Definition:** *(Colloquially: "trees, tries, ASTs, parent-child hierarchies, and divide-and-conquer.")* Data branches downward from a single root into independent child subtrees with no loops. Every child reports a summary up to its parent.
+* **Plain-Word Definition:** *(Colloquially: "trees, tries, ASTs [Abstract Syntax Trees], parent-child hierarchies, and divide-and-conquer.")* Data branches downward from a single root into independent child subtrees with no loops. Every child reports a summary up to its parent.
 * **Formal Definition:** A connected, acyclic undirected graph `T = (V, E)` with `|E| = |V| - 1`, rooted at `r ∈ V`, inducing a strict partial order of ancestors and descendants with disjoint subtrees `Tᵥ`.
-* **Core Invariant (Subtree Post-Order Invariant):** When recursion returns from child `c` to parent `p`, the return value completely summarizes all required properties of subtree `T꜀` without needing to re-visit `T꜀`.
+* **Core Invariant (Subtree Post-Order Invariant):** When recursion returns from child `c` to parent `p`, the return value completely summarizes all required properties of subtree `T_c` without needing to re-visit `T_c`.
 * **Primary Algorithms & Data Structures:** Recursive DFS (pre-order, in-order, post-order), BFS level-order queue, Lowest Common Ancestor (**binary lifting** — precomputing `2ᵏ`-th ancestors for `O(log N)` upward jumps), Trie prefix traversal.
 * **Role of `(R, Φ)` & Feasible Set `ℱ(d)`:** Under hierarchical **Feasibility Relations `R`**, certificates are subtrees, root-to-node paths, or violating counterexample nodes (e.g., a BST key out of range). Subtree independence ensures each child subtree passes up only the compact summary needed by **Query `Φ`** rather than passing entire subtree structures upward.
 * **Key Pitfalls:** Confusing global path answers (which can pass *through* a node using both left and right children) with single-branch return values passed *up* to a parent.
@@ -503,7 +553,7 @@ Every node group in the diagram above breaks an input topology into three struct
 * **When Axis 1 and Axis 2 Couple (Explicit vs. Implicit Topologies):** Because Rows 1–3 describe *explicit input structure* while Rows 4–5 describe *implicit decision spaces*, real problems occasionally sit at intersections or shift rows when `Φ` changes:
   * **Tree DP (`Row 2 ∩ Row 4`):** Problems like *Binary Tree Maximum Path Sum* and *House Robber III* traverse an explicit tree (Row 2) while running optimal-substructure DP recurrences over subtrees (Row 4).
   * **Query-Driven Row Shift (`Subset Sum` vs. `Combination Sum II`):** Holding the exact same array and target-sum constraint fixed, asking `Φ_decide` / `Φ_count` lets distinct prefix subsets merge into a scalar budget state `dp[s]` (**Row 4**), whereas asking `Φ_enum` (list every distinct multiset) forbids merging prefixes and forces a pruned search tree (**Row 5**).
-* **Greedy Collapse (Pruning Row 4's DAG to 1 Optimal Branch):** Where do **Greedy** algorithms (*Activity Selection*, *Huffman Coding*, *Minimum Spanning Tree*, *Jump Game II*) live? They occur when a problem has Row 4's **optimal substructure** *plus* the **greedy-choice property**—meaning one locally optimal choice is provably safe via an **Exchange Argument** (Section 1.1, Proof Template #3; formalized in general by **Matroid theory**, algebraic structures characterizing exactly when greedy exchange works). Instead of exploring every branch in a DP DAG, Greedy collapses the DAG into a single sorted sweep (`O(N log N)` or `O(N)` — worked end-to-end with a full Exchange Argument proof in **Example 18**).
+* **Greedy Collapse (Pruning Row 4's DAG to 1 Optimal Branch):** Where do **Greedy** algorithms (*Activity Selection*, *Huffman Coding*, *Minimum Spanning Tree*, *Jump Game II*) live? They occur when a problem has Row 4's **optimal substructure** *plus* the **greedy-choice property**—meaning one locally optimal choice is provably safe via an **Exchange Argument** (Section 1.3, Proof Template #3; formalized in general by **Matroid theory**, algebraic structures characterizing exactly when greedy exchange works). Instead of exploring every branch in a DP DAG, Greedy collapses the DAG into a single sorted sweep (`O(N log N)` or `O(N)` — worked end-to-end with a full Exchange Argument proof in **Example 18**).
 * **The DP ↔ Combinatorial Bridge (`Bitmask DP` & `Meet-in-the-Middle`):** Problems like *Traveling Salesperson (TSP)* and *Partition to K Equal Sum Subsets* exhibit overlapping subproblems (Topology 4), yet the state key still requires remembering an entire visited subset (`2ᴺ` states) rather than a polynomial scalar. Because `N ≤ 20`, they sit on the boundary between **Topology 4 (DP)** and **Topology 5 (Combinatorial Search)**.
 * **Sweep-Line / Overlapping Intervals:** Simple interval merging or greedy scheduling (*Merge Intervals*, *Non-Overlapping Intervals*, *Meeting Rooms*) relies on sorting endpoints and scanning left-to-right (**Topology 1: Sequential / Linear** + Greedy Collapse). Only *Interval DP* (*Burst Balloons*, matrix chain multiplication)—where sub-intervals `[l..r]` split at `k`—belongs in **Topology 4**.
 * **What Sits Outside Static Topologies:** Stateful **Dynamic Data Structures** (*LRU Cache*, *Median from Data Stream*, *Disjoint-Set / Union-Find*, *Binary Indexed / Segment Trees*)—where the instance is a mutating stream of interleaved updates and queries rather than a frozen snapshot `d`—and **Pure Number Theory / Bitwise Algebra** operate primarily on representation and amortized potential invariants rather than static traversal topologies. *(This is the exact assumption we relax first in **Part 7: Expanding the Perspective I**.)*
@@ -726,7 +776,7 @@ function solveFunction<Item, Acc>(
 * **Role of `(R, Φ)` & Feasible Set `ℱ(d)`:** Note that `Promise` is **orthogonal** to `Φ`: it modifies the *instance domain* `𝒟_promise` rather than being a separate output operator. Narrowing `𝒟` strengthens what `R` guarantees about `ℱ(d)`—such as `ℱ(d) ≠ ∅`, uniqueness `|ℱ(d)| = 1`, or existence of a cycle certificate—eliminating defensive scans and enabling `O(1)`-space invariants.
 * **Execution Strategy:** Replace general-purpose hash maps or full scans with `O(1)`-space invariants (like **Boyer–Moore majority voting** — where pairing off distinct elements cancels at most half the array, guaranteeing the promised `> ⌊n / 2⌋` majority survives as the final `candidate` — or binary search) that rely directly on the promise.
 * **Example Problem Statement:**
-  * *Majority Element:* Given an array `nums` of size `n`, return the majority element—the element that appears more than `⌊n / 2⌋` *(pronounced "floor of n over 2")* times. **You may assume that the majority element always exists in the array.**
+  * *Majority Element:* Given an array `nums` of size `n`, return the majority element—the element that appears more than `⌊n / 2⌋` times. **You may assume that the majority element always exists in the array.**
 
 ```typescript
 // Example Promise: Majority element (> N/2 occurrences) is guaranteed to exist
@@ -1129,7 +1179,7 @@ function isValidBST(root: TreeNode | null): boolean {
   * *Example:* `root = [-10,9,20,null,null,15,7]` → `42` (`15 -> 20 -> 7`).
   * *Constraints:* Number of nodes in `[1, 3 × 10⁴]`; `-1000 ≤ Node.val ≤ 1000`.
 * **Problem Formulation (`Instance` / `Feasibility R` / `Feasible Set ℱ(d)` / `Query Φ` / `Output & Answer`):** **Instance:** tree `root`. **Feasibility Relation `R`:** non-empty simple path `[v₁, ..., vₖ]` of adjacent tree nodes. **Feasible Set `ℱ(d)`:** all non-empty simple paths in `root`. **Query `Φ`:** `max_{w ∈ ℱ(d)} sum(w)` (Optimization). **Output & Answer:** maximum path sum (`number`), or explicit sentinel `⊥ = null` if `root === null` (`ℱ(d) = ∅`, avoiding a leaky `0` sentinel that collides with a `[0]` tree). Because `Φ` asks only for the scalar max, each subtree returns a single `maxGain` upward instead of passing path arrays.
-* **Structural Invariant:** `maxGain(node)` returns the maximum downward single-branch sum starting at `node` (clamped at 0), while `globalMax` tracks the best arch path (`leftGain + node.val + rightGain`) seen across all subtrees.
+* **Structural Invariant:** `maxGain(node)` returns the maximum downward single-branch sum starting at `node` (while its caller clamps negative child branches to `0` via `Math.max(0, ...)`), and `globalMax` tracks the best arch path (`leftGain + node.val + rightGain`) seen across all subtrees.
 * **Complexity:** Time `O(N)`; Auxiliary Space `O(H)` recursion stack (`O(log N)` balanced, `O(N)` skewed).
 
 ```typescript
@@ -1519,6 +1569,10 @@ class MinHeap<T> {
     return this.data.length;
   }
 
+  peek(): T | undefined {
+    return this.data[0];
+  }
+
   push(item: T): void {
     this.data.push(item);
     let idx = this.data.length - 1;
@@ -1668,7 +1722,7 @@ function dailyTemperatures(temperatures: number[]): number[] {
   * *Example:* `intervals = [[1, 2], [2, 3], [3, 4], [1, 3]]` → `1` (remove `[1, 3]`).
   * *Constraints:* `0 ≤ intervals.length ≤ 10⁵`; `startᵢ < endᵢ`.
 * **Problem Formulation (`Instance` / `Feasibility R` / `Feasible Set ℱ(d)` / `Query Φ` / `Output & Answer`):** **Instance:** `intervals`. **Feasibility Relation `R`:** subset `w` of pairwise non-overlapping intervals (`endₐ ≤ start_b` for adjacent intervals in sorted order). **Feasible Set `ℱ(d)`:** all valid non-overlapping schedules. **Query `Φ`:** equivalently maximize `|w|` over `w ∈ ℱ(d)` and return `intervals.length - max |w|` (Optimization). **Output & Answer:** minimum removal count (`number`).
-* **Exchange-Argument Proof (Section 1.1, Proof Template #3 — Why Greedy Collapses Row 4's DP DAG):**
+* **Exchange-Argument Proof (Section 1.3, Proof Template #3 — Why Greedy Collapses Row 4's DP DAG):**
   1. Sort a copy of `intervals` by **earliest end time** (`endᵢ`). Let `g₁` be the interval with the smallest end time.
   2. Take *any* optimal non-overlapping schedule `w* = [a₁, a₂, ..., aₖ] ∈ ℱ(d)` ordered by end time.
   3. Because `g₁` ends earliest of *all* intervals, `end(g₁) ≤ end(a₁) ≤ start(a₂)`. Therefore **swapping `a₁` for `g₁`** yields `w' = [g₁, a₂, ..., aₖ]`, which remains **feasible** (`R(d, w')` holds) and has the **exact same optimal size `k`**.
@@ -1747,7 +1801,7 @@ function searchRange(nums: number[], target: number): [number, number] {
   * *Example:* `grid = [[0,0,0],[1,1,0],[0,0,0]]` → `4`.
   * *Constraints:* `1 ≤ m, n ≤ 500`; `grid[r][c] ∈ {0, 1}`.
 * **Problem Formulation (`Instance` / `Feasibility R` / `Feasible Set ℱ(d)` / `Query Φ` / `Output & Answer`):** **Instance:** implicit 4-neighbor unweighted graph `grid`. **Feasibility Relation `R`:** sequence of adjacent open cells from `(0, 0)` to `(m - 1, n - 1)` staying in bounds and avoiding walls (`1`). **Feasible Set `ℱ(d)`:** all valid open paths (`∅` if start/end is blocked or disconnected). **Query `Φ`:** `min_{w ∈ ℱ(d)} steps(w)` (Optimization). **Output & Answer:** minimum move count (`number`), or sentinel `-1`.
-* **Structural Invariant:** The FIFO queue expands strictly in non-decreasing distance layers (`dist = 0, 1, 2, ...`). Marking a cell in the flat `Uint8Array` `visited` **at enqueue time** (never mutating caller `grid`) ensures every open cell enters the queue at most once, so the first time `(m - 1, n - 1)` is reached is provably globally shortest.
+* **Structural Invariant:** The FIFO *(First-In, First-Out)* queue expands strictly in non-decreasing distance layers (`dist = 0, 1, 2, ...`). Marking a cell in the flat `Uint8Array` `visited` **at enqueue time** (never mutating caller `grid`) ensures every open cell enters the queue at most once, so the first time `(m - 1, n - 1)` is reached is provably globally shortest.
 * **Complexity:** Time `O(M · N)`; Auxiliary Space `O(M · N)` for `visited` and `queue` (using an index pointer `head` to avoid `O(M · N)` `Array.shift()` overhead).
 
 ```typescript
@@ -1842,6 +1896,97 @@ class Trie {
 
 ---
 
+### Example 22: Bellman–Ford Shortest Paths — Negative Edge Weights & Negative-Cycle Detection
+* **Classification:** Graph / Network × Optimization (`Φ_opt` with Negative-Cycle Guard)
+* **Problem Statement:** Given a directed graph with `n` vertices (`0` to `n - 1`), weighted edges `[u, v, weight]` (**weights may be negative**), and a `source` vertex, return the shortest-path distance array `dist[]` from `source` to every vertex (`Infinity` if unreachable), or `null` if a **negative-weight cycle** is reachable from `source`.
+  * *Example:* `n = 3, edges = [[0, 1, 4], [0, 2, 5], [2, 1, -3]], source = 0` → `[0, 2, 5]` *(Dijkstra fails here by locking `dist[1] = 4` too early)*.
+  * *Constraints:* `1 ≤ n ≤ 1000`; `0 ≤ source < n`; negative edge weights allowed.
+* **Problem Formulation (`Instance` / `Feasibility R` / `Feasible Set ℱ(d)` / `Query Φ` / `Output & Answer`):** **Instance:** `(n, edges, source)`. **Feasibility Relation `R`:** directed path from `source` to `v`. **Query `Φ`:** single-source `min_{w ∈ ℱ(d)} weight(w)` for all `v`, returning sentinel `⊥ = null` if a reachable negative cycle makes optimal cost unbounded (`-∞`). **Output & Answer:** `number[] | null`. *(Connects directly to Part 9.2's Primal–Dual theory: once all `V - 1` rounds finish with zero remaining relaxations, `dist[v] ≤ dist[u] + weight` holds on every reachable edge, forming an `O(E)`-verifiable dual optimality certificate.)*
+* **Structural Invariant:** After `k` relaxation passes (`1 ≤ k ≤ V - 1`), `dist[v]` is at most the minimum weight of any path from `source` to `v` using **at most `k` edges**. Because any shortest simple path has at most `V - 1` edges, a `V`-th pass can relax an edge if and only if a negative-weight cycle is reachable from `source`.
+* **Complexity:** Time `O(V · E)` worst-case (with early exit once a pass performs zero relaxations); Auxiliary Space `O(V)` for `dist` (does not mutate caller `edges`).
+
+```typescript
+function bellmanFord(
+  n: number,
+  edges: Array<[number, number, number]>,
+  source: number
+): number[] | null {
+  if (n <= 0 || source < 0 || source >= n) return [];
+  const dist = new Array<number>(n).fill(Infinity);
+  dist[source] = 0;
+
+  // V - 1 relaxation passes settle every simple shortest path (<= V - 1 edges)
+  for (let round = 0; round < n - 1; round++) {
+    let updated = false;
+    for (const [u, v, weight] of edges) {
+      if (dist[u] !== Infinity && dist[u] + weight < dist[v]) {
+        dist[v] = dist[u] + weight;
+        updated = true;
+      }
+    }
+    if (!updated) break;
+  }
+
+  // V-th pass: any further relaxation proves a reachable negative-weight cycle
+  for (const [u, v, weight] of edges) {
+    if (dist[u] !== Infinity && dist[u] + weight < dist[v]) {
+      return null; // Explicit sentinel ⊥: unboundedly negative path cost
+    }
+  }
+  return dist;
+}
+```
+
+---
+
+### Example 23: Knuth–Morris–Pratt (`KMP`) String Matching — Linear-Time Prefix-Function Search
+* **Classification:** Sequential / Linear × Enumeration (`Φ_enum` of Match Offsets)
+* **Problem Statement:** Given strings `text` (length `N`) and `pattern` (length `M`), return all starting indices `i` where `text.slice(i, i + M) === pattern` (including overlapping matches), in worst-case `O(N + M)` time without ever moving the text pointer backward.
+  * *Example:* `text = "ababa", pattern = "aba"` → `[0, 2]`.
+  * *Constraints:* `0 ≤ N, M ≤ 10⁵`; return `[]` if `M === 0` or `M > N`.
+* **Problem Formulation (`Instance` / `Feasibility R` / `Feasible Set ℱ(d)` / `Query Φ` / `Output & Answer`):** **Instance:** `(text, pattern)`. **Feasibility Relation `R`:** index `i` (`0 ≤ i ≤ N - M`) where `text[i..i + M - 1] === pattern`. **Feasible Set `ℱ(d)`:** all matching start offsets. **Query `Φ`:** enumerate all offsets in `ℱ(d)` in ascending order. **Output & Answer:** `number[]`. *(Naive nested scanning degrades to `O(N · M)` on repetitive strings like `"aaaa...ab"`; `KMP` precomputes a failure table so the `text` cursor `i` never rewinds.)*
+* **Structural Invariant (`LPS` / Failure-Function Invariant):** `lps[k]` stores the length of the **longest proper prefix** of `pattern[0..k]` that is also a suffix of `pattern[0..k]`. During the scan at index `i`, `j` is always the length of the longest prefix of `pattern` matching the suffix of `text[0..i - 1]`. On a mismatch, jumping `j = lps[j - 1]` skips every impossible alignment in `O(1)` amortized time (using **Part 7.1's** potential method with `Φ_pot = j`: `j` increases by at most `1` per step and strictly decreases on each fallback).
+* **Complexity:** Time `O(N + M)` worst-case (`O(M)` LPS build + `O(N)` text scan); Auxiliary Space `O(M)` for `lps` (plus output `matches`).
+
+```typescript
+function kmpSearch(text: string, pattern: string): number[] {
+  const n = text.length;
+  const m = pattern.length;
+  if (m === 0 || m > n) return [];
+
+  // Build LPS (Longest Proper Prefix-Suffix) failure table
+  const lps = new Int32Array(m);
+  let len = 0;
+  for (let i = 1; i < m; i++) {
+    while (len > 0 && pattern[i] !== pattern[len]) {
+      len = lps[len - 1];
+    }
+    if (pattern[i] === pattern[len]) {
+      len++;
+      lps[i] = len;
+    }
+  }
+
+  const matches: number[] = [];
+  let j = 0; // Length of currently matched prefix of pattern
+  for (let i = 0; i < n; i++) {
+    while (j > 0 && text[i] !== pattern[j]) {
+      j = lps[j - 1];
+    }
+    if (text[i] === pattern[j]) {
+      j++;
+      if (j === m) {
+        matches.push(i - m + 1);
+        j = lps[j - 1]; // Preserve overlapping matches without rewinding i
+      }
+    }
+  }
+  return matches;
+}
+```
+
+---
+
 ### The Five Idealized Assumptions of Parts 1–6 — Why We Zoom Out Next
 
 Every algorithm in **Act I (Parts 1–6)** operated inside a clean, closed-world model built on five hidden assumptions:
@@ -1906,6 +2051,31 @@ Our first perspective shift relaxes **Assumptions 1 and 2** from Act I: the prob
 
 * **Plain-Word Definition:** *(Colloquially: "mutable / online data structures," "stateful indexes," or "interleaved reads and writes.")* When the instance `d` is no longer a static snapshot—instead arriving as a live sequence of `update()` and `query()` calls—you maintain a **representation invariant** (backed by Section 7.1's amortized or worst-case bounds) so both mutations and queries stay fast:
 
+```mermaid
+flowchart TB
+    Start["MUTATING STREAM d(t)<br/>Interleaved update() &amp; query() Calls"]
+    Q1{"Track dynamic connectivity<br/>or disjoint sets?"}
+    Q2{"Range queries over a<br/>mutable indexed array?"}
+    Q3{"Is the range operator<br/>invertible (e.g., +, XOR)?"}
+    Q4{"Evict least-recent keys<br/>or track running median?"}
+
+    DSU["Disjoint-Set (DSU)<br/>O(α(N)) amortized / O(N) S"]
+    BIT["Fenwick Tree (BIT)<br/>O(log N) / compact O(N) S"]
+    Seg["Iterative Segment Tree<br/>O(log N) / any associative monoid"]
+    LRU["LRU Cache<br/>O(1) get &amp; put / O(C) S"]
+    Med["Two-Heap MedianFinder<br/>O(log N) add / O(1) median"]
+
+    Start --> Q1
+    Q1 -->|"Yes"| DSU
+    Q1 -->|"No"| Q2
+    Q2 -->|"Yes"| Q3
+    Q3 -->|"Yes (prefix subtraction works)"| BIT
+    Q3 -->|"No (min, max, gcd, non-commutative)"| Seg
+    Q2 -->|"No"| Q4
+    Q4 -->|"Recency eviction"| LRU
+    Q4 -->|"Streaming median"| Med
+```
+
 | Canonical Data Structure | Colloquial Name | Dynamic Operations Supported | Time Complexity (Update / Query) | Space | Governing Representation Invariant |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Disjoint-Set Data Structure (Union-Find / DSU)** | *"Union-Find," "connected-components tracker"* | `union(a, b)`, `connected(a, b)` | `O(α(N))` amortized (~`≤ 4` ops for all realistic `N`) | `O(N)` | Each equivalence class is a shallow tree; path compression flattens visited nodes to the root while union-by-rank bounds height. |
@@ -1957,7 +2127,7 @@ class DisjointSetUnion {
 ```
 
 ##### Applied Bridge: Kruskal's Minimum Spanning Tree (`kruskalMST`) — Uniting DSU + Greedy Cut Property
-Sorting edges by ascending weight and accepting an edge `(u, v, weight)` whenever `dsu.union(u, v)` merges two distinct components solves **Minimum Spanning Tree (MST)** in `O(E log E)` time and `O(V + E)` space. By the **Cut Property** (an Exchange Argument from Section 1.1: the lightest edge crossing any cut between two disjoint vertex sets can always be swapped into an optimal spanning tree without increasing cost), Kruskal's greedy sweep is provably optimal—and returns `null` when `dsu.components > 1` (disconnected graph, `ℱ(d) = ∅`).
+Sorting edges by ascending weight and accepting an edge `(u, v, weight)` whenever `dsu.union(u, v)` merges two distinct components solves **Minimum Spanning Tree (MST)** in `O(E log E)` time and `O(V + E)` space. By the **Cut Property** (an Exchange Argument from Section 1.3: the lightest edge crossing any cut between two disjoint vertex sets can always be swapped into an optimal spanning tree without increasing cost), Kruskal's greedy sweep is provably optimal—and returns `null` when `dsu.components > 1` (disconnected graph, `ℱ(d) = ∅`).
 
 ```typescript
 // Kruskal's MST using DisjointSetUnion: O(E log E) time, non-mutating copy
@@ -2120,6 +2290,31 @@ class LRUCache<K, V> {
 }
 ```
 
+#### Executable Implementation E: Two-Heap Streaming Median (`MedianFinder`) — Balanced Order-Statistic Partition
+Reusing `MinHeap<T>` from Part 6 (Example 15) with opposing comparators—a max-heap `low` for the smaller half and a min-heap `high` for the larger half—maintains two coupled representation invariants: **(1)** `max(low) ≤ min(high)` and **(2)** `0 ≤ low.size - high.size ≤ 1`. Each `addNum` runs in `O(log N)` and `findMedian` answers in `O(1)` (returning sentinel `null` when empty).
+
+```typescript
+class MedianFinder {
+  private readonly low = new MinHeap<number>((a, b) => b - a);  // Max-heap: smaller half
+  private readonly high = new MinHeap<number>((a, b) => a - b); // Min-heap: larger half
+
+  addNum(num: number): void {
+    // Funnel through low -> high so ordering invariant max(low) <= min(high) holds unconditionally
+    this.low.push(num);
+    this.high.push(this.low.pop()!);
+    if (this.low.size < this.high.size) {
+      this.low.push(this.high.pop()!);
+    }
+  }
+
+  findMedian(): number | null {
+    if (this.low.size === 0) return null; // Explicit sentinel ⊥ when stream is empty
+    if (this.low.size > this.high.size) return this.low.peek()!;
+    return (this.low.peek()! + this.high.peek()!) / 2;
+  }
+}
+```
+
 ---
 
 ### 7.3 Computational Intractability & Complexity Regimes — Recognizing When Exact Fast Algorithms Cannot Exist
@@ -2129,7 +2324,7 @@ class LRUCache<K, V> {
 ```mermaid
 flowchart TB
     Start["NEW PROBLEM Π = (𝒟, 𝒴, R, Φ)"]
-    Q1{"Does R couple global choices<br/>without a small Markov state key?"}
+    Q1{"Does R couple global choices<br/>without a small poly(N) Markov state key?"}
     Q2{"Does the DP key depend on a<br/>numeric magnitude W (not length N)?"}
     Q3{"Is Φ asking to COUNT all<br/>solutions in a cyclic/global R?"}
 
@@ -2186,7 +2381,7 @@ Part 7 relaxed static inputs and exposed complexity ceilings. Our second perspec
 * **Naive Formalization (Breaks at Scale):**
   * `R`: exact set of distinct URLs per IP over a rolling 60s window across all 40 global PoPs *(Points of Presence / edge datacenters)*.
   * `Φ`: exact `Decision` (`|distinctURLs| > 100`) synchronously before every HTTP response.
-  * *Why it fails:* Synchronizing exact URL sets globally adds `100ms+` cross-region coordination to every request and stores unbounded URL strings per IP (OOM under DDoS).
+  * *Why it fails:* Synchronizing exact URL sets globally adds `100ms+` cross-region coordination to every request and stores unbounded URL strings per IP (OOM under DDoS — *Distributed Denial of Service*).
 * **Systems-Level Specification Relaxation:**
   * Relax `R` from *global exact sliding window* to *per-PoP approximate 60s tumbling window* *(fixed non-overlapping time buckets)* with async cross-PoP gossip for heavy hitters.
   * Relax `Φ` from exact distinct count to **HyperLogLog / fixed-size Bloom filter** (bounded `O(1)` memory per IP, `< 2%` error — *detailed in Part 8.5*).
@@ -2206,9 +2401,21 @@ Part 7 relaxed static inputs and exposed complexity ceilings. Our second perspec
 | **Local NVMe SSD** | ~20–100 µs *(`µ`, mu, pronounced "myoo" — microseconds)* | `~50,000×` | Random `O(log N)` pointer hops kill throughput; batch reads in **4 KB–64 KB pages** (`B`-trees, LSM-trees). |
 | **Same-AZ / Cross-Region Network** | ~0.5 ms – 80 ms | `500,000×+` | One unnecessary network round-trip dwarfs millions of local CPU instructions. |
 
+```mermaid
+flowchart LR
+    L1["L1 / L2 Cache<br/>~1–15 ns (1x–15x)<br/>Lever: Flat Typed Arrays &amp; CSR"]
+    RAM["Main RAM (DRAM)<br/>~100 ns (100x)<br/>Lever: Avoid Pointer Chasing"]
+    SSD["NVMe SSD<br/>~50 µs (50,000x)<br/>Lever: Page-Sized B-Trees &amp; LSM"]
+    NET["Network Round-Trip<br/>~0.5–80 ms (500,000x+)<br/>Lever: Local Shards &amp; Batching"]
+
+    L1 -->|"~10x slower"| RAM
+    RAM -->|"~500x slower"| SSD
+    SSD -->|"~10x–1,000x slower"| NET
+```
+
 #### Three Hardware-Aware Rules — When Memory Layout Beats Naive Big-O
 1. **Contiguous Layout Beats Pointer Chasing:**
-   * A textbook adjacency list `number[][]` or heap-allocated `TreeNode` graph scatters objects across the heap, causing a cache miss on every edge traversal plus GC mark/sweep overhead.
+   * A textbook adjacency list `number[][]` or heap-allocated `TreeNode` graph scatters objects across the heap, causing a cache miss on every edge traversal plus GC *(Garbage Collection)* mark/sweep overhead.
    * **Systems Upgrade (Compressed Sparse Row / CSR & Struct-of-Arrays):** Store all edges in one flat `Int32Array` `targets[]` indexed by `offsets[u]..offsets[u+1]`, or split record fields into separate contiguous typed arrays (**Struct-of-Arrays**) instead of an array of heap objects. An `O(N log N)` sort + sequential scan over flat typed arrays routinely beats an `O(N)` heap-allocated hash/pointer structure for `N ≤ 10⁶`.
 2. **Branch Misprediction Penalties:**
    * Modern CPUs speculate 15–20 pipeline stages ahead. Unpredictable `if (data[i] < threshold)` branches on unsorted data stall for ~15 cycles per misprediction; pre-sorting or branchless arithmetic eliminates stalls.
@@ -2223,7 +2430,7 @@ Part 7 relaxed static inputs and exposed complexity ceilings. Our second perspec
 
 ### 8.3 Tail Latency (`p99` / `p999`) & Algorithmic Complexity Attacks — Surviving Worst-Case Spikes & Adversaries
 
-* **Plain-Word Definition:** *(Colloquially: "latency spikes," "hash-flooding," or "worst-case DoS inputs.")* Part 7.1 showed that **amortized** `O(1)` bounds total throughput across `m` calls—but in production services handling thousands of RPCs per second, a single request hitting a worst-case resize or an adversarial payload can trigger an outage:
+* **Plain-Word Definition:** *(Colloquially: "latency spikes," "hash-flooding," or "worst-case DoS [Denial of Service] inputs.")* Part 7.1 showed that **amortized** `O(1)` bounds total throughput across `m` calls—but in production services handling thousands of RPCs *(Remote Procedure Calls)* per second, a single request hitting a worst-case resize or an adversarial payload can trigger an outage:
 
 | Textbook Assumption | Production Failure Mode | Systems-Level Mitigation |
 | :--- | :--- | :--- |
@@ -2247,6 +2454,24 @@ When a single core or single machine is no longer enough, the computational mode
 * **Key Insight:** Adding more cores only speeds up the `T₁ / P` term; `T_∞` is an immovable latency floor.
   * *Why Prefix Sum Can Parallelize:* Naively `prefix[i] = prefix[i-1] + a[i]` looks strictly sequential (`T_∞ = O(N)`). Using a **Blelloch tree-reduction scan** *(an up-sweep/down-sweep binary tree pass over the array)*, you compute all `N` prefix sums in `T₁ = O(N)` work and **`T_∞ = O(log N)` span**!
   * *Why BFS Level-by-Level Parallelizes Better Than DFS:* BFS frontiers expand in parallel (`T_∞ = O(diameter)`), whereas lexicographic DFS is **`P`-complete** *(solvable in polynomial time, yet believed inherently sequential—not parallelizable down to polylogarithmic span)*.
+
+```mermaid
+flowchart LR
+    subgraph Seq["Sequential Chain (High Span: T_1 = O(N), T_inf = O(N))"]
+        direction LR
+        A0["a0"] --> A1["a0+a1"] --> A2["+a2"] --> A3["+a3 (Cannot Parallelize)"]
+    end
+
+    subgraph Par["Tree Reduction (Low Span: T_1 = O(N), T_inf = O(log N))"]
+        direction TB
+        P0["a0"] --> S01["a0+a1"]
+        P1["a1"] --> S01
+        P2["a2"] --> S23["a2+a3"]
+        P3["a3"] --> S23
+        S01 --> SAll["Total Sum (log N depth)"]
+        S23 --> SAll
+    end
+```
 
 #### 2. Concurrency & Distributed Invariants — Safety, Liveness & Consistency
 Generalizing Part 1.3's single-threaded invariant `I(s)` to concurrent and distributed systems splits invariants into two halves:
@@ -2340,7 +2565,7 @@ Parts 1–6 asked *"How do I solve `Π`?"* Part 7 asked *"What happens when `d` 
 * How do dozens of separate algorithms **unify into four master engines**? (**Section 9.5**)
 * How do Part 1.3's prose invariants climb into **mechanized, machine-checked proofs**? (**Section 9.6** → **Part 10**)
 
-*(All mathematical symbols and proof templates used here were introduced in **Part 1.1**.)*
+*(All mathematical symbols and proof templates used here were introduced in **Parts 1.1 and 1.3**.)*
 
 ---
 
@@ -2500,7 +2725,7 @@ Reading pre-labeled examples builds vocabulary, but mastery requires two indepen
 
 ---
 
-### 10.1 Active-Recall Diagnostic Drill — Classify Before You Peek (9 Unlabeled Problems)
+### 10.1 Active-Recall Diagnostic Drill — Classify Before You Peek (11 Unlabeled Problems)
 
 For each raw prompt below, pause and identify **before expanding**: **(1)** `(𝒟, R)` topology / dynamic model, **(2)** query `Φ` (or promise `𝒟_promise`), **(3)** Matrix cell / Reduction / Perspective shift, **(4)** target complexity & core invariant, and **(5)** the main trap.
 
@@ -2612,6 +2837,32 @@ For each raw prompt below, pause and identify **before expanding**: **(1)** `(�
 
 </details>
 
+#### Drill 10
+> *"You maintain an array of `N ≤ 10⁵` server latency readings receiving `Q ≤ 10⁵` interleaved live operations: `update(i, newVal)` sets `arr[i] = newVal`, and `queryMax(l, r)` returns the maximum latency in `arr[l..r]`."*
+
+<details>
+<summary>Reveal Classification &amp; Invariant</summary>
+
+* **Perspective Shift:** **Dynamic Data Structure (Part 7.2)** — interleaved mutations break static prefix tables or precomputed range arrays (`O(N)` rebuild per update → `O(Q · N)` TLE).
+* **Algorithm & Bound:** **Iterative Segment Tree (`2N` array)** — `O(log N)` Time per `update` and `queryMax` / `O(N)` Space.
+* **Core Invariant:** Every internal node `tree[p]` maintains `max(tree[2p], tree[2p + 1])` over its leaf interval, letting any inclusive range `[l, r]` decompose into at most `O(log N)` disjoint tree nodes.
+* **Trap:** Reaching for a **Fenwick Tree (BIT)** fails here because `max` is **not invertible** (unlike `+`, you cannot recover `max(l..r)` by subtracting `prefixMax(l - 1)` from `prefixMax(r)`).
+
+</details>
+
+#### Drill 11
+> *"Given a directed financial settlement network with `V ≤ 500` accounts, `E ≤ 5,000` weighted edges (some rebates have **negative** weights), a source `src`, and a destination `dst`: return the **actual sequence of accounts** on a minimum-cost path from `src` to `dst`, `[]` if unreachable, or `null` if a negative-weight arbitrage cycle is reachable from `src`."*
+
+<details>
+<summary>Reveal Classification &amp; Invariant</summary>
+
+* **Matrix Cell:** `3. Graph / Network × Search + Optimization` (`Φ_search` achieving `Φ_opt`, plus explicit negative-cycle sentinel `⊥ = null`).
+* **Algorithm & Bound:** **Bellman–Ford (Example 22) + `parent[]` Predecessor Array (Example 15)** — `O(V · E)` Time / `O(V)` Space.
+* **Core Invariant:** Record `parent[v] = u` whenever edge `(u, v, wt)` relaxes `dist[v]`. After `V - 1` relaxation rounds, any edge still relaxing on pass `V` proves a reachable negative cycle (`return null`); otherwise, walking `parent[]` backward from `dst` reconstructs an optimal path certificate `w* ∈ ℱ(d)`.
+* **Trap:** Running **Dijkstra** fails silently on negative weights by settling `dist[u]` prematurely; conversely, computing only scalar `dist[]` without `parent[]` fails `Φ_search` by discarding the required path certificate.
+
+</details>
+
 ---
 
 ### 10.2 Executable Verification & Property-Based Testing — Proving Code Matches Spec
@@ -2621,7 +2872,7 @@ Part 9.6 introduced **Property-Based Testing** as Rung 1 of the formal verificat
 This repository closes that loop with an executable Jest verification suite at [__tests__/algorithmic_problem_structures_study_guide.md.test.ts](./__tests__/algorithmic_problem_structures_study_guide.md.test.ts) that **reads this Markdown file directly**, extracts and compiles every `typescript` implementation block from Parts 3–9, and verifies them against:
 1. **Deterministic Edge Cases:** empty instances (`n = 0`), singletons, negative numbers, disconnected graphs, duplicate values, impossible targets (`ℱ(d) = ∅`), and boundary constraints.
 2. **Formal Verifier Predicates (`R(d, w)`):** asserts that reconstructed certificates (such as `shortestPathWithWitness`, `coinChangeWitness`, `constructSubsetSum`, `findOrder`, `solveNQueens`, `combinationSum2`, and `approximateVertexCover`) satisfy their exact Feasibility Relation `R(d, w)` and optimality/approximation bounds (`cost(w) === OPT` or `≤ 2 · OPT`).
-3. **Randomized Property-Based Oracle Checks:** generates hundreds of seeded pseudo-random instances comparing optimized algorithms (`searchRange`, `shortestGridPath`, `Trie`, `kruskalMST`, `SegmentTree`, `LRUCache`, `dailyTemperatures`, `eraseOverlapIntervals`, `subarraysWithKDistinct`, `FenwickTree`, `DisjointSetUnion`) against naive brute-force reference oracles (`𝒜_fast(d) ∈ A_oracle(d)`), plus zero-false-negative invariant checks on `BloomFilter`.
+3. **Randomized Property-Based Oracle Checks:** generates hundreds of seeded pseudo-random instances comparing optimized algorithms (`searchRange`, `shortestGridPath`, `Trie`, `bellmanFord`, `kmpSearch`, `kruskalMST`, `SegmentTree`, `LRUCache`, `MedianFinder`, `dailyTemperatures`, `eraseOverlapIntervals`, `subarraysWithKDistinct`, `FenwickTree`, `DisjointSetUnion`) against naive brute-force reference oracles (`𝒜_fast(d) ∈ A_oracle(d)`), plus zero-false-negative invariant checks on `BloomFilter`.
 4. **GitHub Rendering Integrity:** checks every Markdown table for consistent column counts, forbids HTML entities inside backticks, verifies all Table of Contents `#anchor` links resolve to valid GitHub heading slugs, and guards all Mermaid diagrams against GitHub-breaking syntax.
 
 #### Running the Verification Suite — Executing All Proofs & Oracles Locally
