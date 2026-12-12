@@ -2027,7 +2027,7 @@ function approximateVertexCover(n: number, edges: Array<[number, number]>): numb
 
 Part 9.6 introduced **Property-Based Testing** as Rung 1 of the formal verification ladder. A study guide whose algorithms are only *read*—never executed against edge cases and formal verifier predicates—still leaves a gap between specification (`𝒜(d) ∈ A(d)`) and running code.
 
-This repository closes that loop with an executable Jest verification suite at [guide_verification.test.ts](./guide_verification.test.ts) that **reads this Markdown file directly**, extracts and compiles every `typescript` implementation block from Parts 3–9, and verifies them against:
+This repository closes that loop with an executable Jest verification suite at [__tests__/algorithmic_problem_structures_study_guide.md.test.ts](./__tests__/algorithmic_problem_structures_study_guide.md.test.ts) that **reads this Markdown file directly**, extracts and compiles every `typescript` implementation block from Parts 3–9, and verifies them against:
 1. **Deterministic Edge Cases:** empty instances (`n = 0`), singletons, negative numbers, disconnected graphs, duplicate values, impossible targets (`ℱ(d) = ∅`), and boundary constraints.
 2. **Formal Verifier Predicates (`R(d, w)`):** asserts that reconstructed certificates (such as `shortestPathWithWitness`, `coinChangeWitness`, `constructSubsetSum`, `findOrder`, `solveNQueens`, `combinationSum2`, and `approximateVertexCover`) satisfy their exact Feasibility Relation `R(d, w)` and optimality/approximation bounds (`cost(w) === OPT` or `≤ 2 · OPT`).
 3. **Randomized Property-Based Oracle Checks:** generates hundreds of seeded pseudo-random instances comparing optimized algorithms against brute-force reference oracles (`𝒜_fast(d) ∈ A_oracle(d)`), plus zero-false-negative invariant checks on `BloomFilter` and range-sum equivalence checks on `FenwickTree` and `DisjointSetUnion`.
@@ -2035,5 +2035,5 @@ This repository closes that loop with an executable Jest verification suite at [
 
 ### Running the Verification Suite — Executing All Proofs & Oracles Locally
 ```bash
-npx jest guide_verification.test.ts
+npx jest __tests__/algorithmic_problem_structures_study_guide.md.test.ts
 ```

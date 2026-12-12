@@ -3,7 +3,7 @@ import * as path from "path";
 import * as vm from "vm";
 import { transformSync } from "@babel/core";
 
-const GUIDE_PATH = path.join(__dirname, "algorithmic_problem_structures_study_guide.md");
+const GUIDE_PATH = path.join(__dirname, "..", "algorithmic_problem_structures_study_guide.md");
 const GUIDE_TEXT = fs.readFileSync(GUIDE_PATH, "utf8");
 
 function loadGuideExports(): Record<string, any> {
