@@ -1,4 +1,10 @@
+<div align="center">
+
 # Computational Theory from First Principles
+
+[<kbd>&nbsp;Guide Hub&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;Notation Key&nbsp;</kbd>](#part-0-foundational-notation--the-symbol-to-logic-cheat-sheet) [<kbd>&nbsp;3D Space&nbsp;</kbd>](#part-1-the-three-dimensional-conceptual-space) [<kbd>&nbsp;Levels 0–9&nbsp;</kbd>](#part-2-climbing-the-expression-axis-levels-09) [<kbd>&nbsp;Master Table&nbsp;</kbd>](#part-3-master-reference-table-levels-09-across-all-three-axes) [<kbd>&nbsp;Takeaways&nbsp;</kbd>](#part-4-three-architectural-takeaways-for-software-engineers) [<kbd>&nbsp;Drills & Tests&nbsp;</kbd>](#part-5-active-recall-diagnostic-drills--executable-verification--closing-the-loop)
+
+</div>
 
 A bottom-up, first-principles map of logic, type theory, and computation organized inside a **3-dimensional conceptual space** (**Reference × Stratification × Expression**), climbing rung-by-rung from **Level 0 (Pure State Ontology)** to **Level 9 (Turing-Complete Computation)**—complete with executable TypeScript implementations, active-recall diagnostic drills, and automated Jest verification.
 

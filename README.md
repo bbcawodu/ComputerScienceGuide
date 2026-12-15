@@ -8,7 +8,7 @@
 ![Jest Tested](https://img.shields.io/badge/Jest-Code%20%26%20Guide%20Tests-22c55e.svg)
 ![Organization](https://img.shields.io/badge/Structure-Hierarchical%20Tracks-0ea5e9.svg)
 
-[CS Foundations & Theory](./guides/cs-foundations/algorithmic_problem_structures_study_guide.md) · [Principal Engineering](./guides/principal-engineering/principal_systems_breadth_guide.md) · [Algorithm Implementations](./algorithms/)
+[<kbd>&nbsp;CS Foundations & Theory&nbsp;</kbd>](./guides/cs-foundations/algorithmic_problem_structures_study_guide.md) [<kbd>&nbsp;Computational Theory&nbsp;</kbd>](./guides/cs-foundations/computational_theory_from_first_principles.md) [<kbd>&nbsp;Anti-Freeze Protocol&nbsp;</kbd>](./guides/cs-foundations/anti-freeze-interview-prep-guide.md) [<kbd>&nbsp;Principal Systems&nbsp;</kbd>](./guides/principal-engineering/principal_systems_breadth_guide.md) [<kbd>&nbsp;Executive RFCs&nbsp;</kbd>](./guides/principal-engineering/principal_rfc_and_business_impact_guide.md) [<kbd>&nbsp;Algorithms&nbsp;</kbd>](./algorithms/)
 
 </div>
 

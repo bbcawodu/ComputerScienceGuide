@@ -1,4 +1,10 @@
+<div align="center">
+
 # Algorithmic Problem Structures & Complexity Study Guide
+
+[<kbd>&nbsp;Guide Hub&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;Act I: Core Model&nbsp;</kbd>](#act-i--the-core-problem-solving-model-single-shot-static-exact) [<kbd>&nbsp;2D Matrix&nbsp;</kbd>](#part-4-the-2d-synthesis-matrix--combining-problem-shape-with-output-type) [<kbd>&nbsp;Examples&nbsp;</kbd>](#part-6-complete-teaching-examples--applying-the-core-model-end-to-end) [<kbd>&nbsp;Act II: Scale & Theory&nbsp;</kbd>](#act-ii--expanding-the-perspective-relaxing-idealized-assumptions) [<kbd>&nbsp;Drills & Tests&nbsp;</kbd>](#part-10-active-recall-diagnostic-drill--executable-verification--closing-the-loop)
+
+</div>
 
 A complete, bottom-up reference mapping **Input Structural Topologies** against **Computational Problem Classes**, grounded in formal problem formulation (**Input Domain & Input, Candidate Space & Certificate, Feasibility Relation / Verifier, Feasible Set, Output Codomain, Computational Query / Objective Function, Ground-Truth Answer Set, Computational Problem, Algorithm, Algorithm Output**), loop and structural invariants, asymptotic complexity bounds, problem reductions, dynamic/amortized structures, systems-scale hardware and distributed trade-offs, graduate computational theory, and verified TypeScript implementations.
 

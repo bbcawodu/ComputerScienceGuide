@@ -1,4 +1,10 @@
+<div align="center">
+
 # Closing the L6 → L7 Gap: End-to-End Systems Breadth Beyond Client
+
+[<kbd>&nbsp;Guide Hub&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;16-Week Roadmap&nbsp;</kbd>](#16-week-roadmap-at-a-glance) [<kbd>&nbsp;Pillar 1: Distributed&nbsp;</kbd>](#pillar-1-distributed-systems-foundations-weeks-15) [<kbd>&nbsp;Pillar 2: APIs & Edge&nbsp;</kbd>](#pillar-2-api-contract--edge-routing-architecture-weeks-69) [<kbd>&nbsp;Pillar 3: Observability&nbsp;</kbd>](#pillar-3-observability-qoe-telemetry-pipelines--slos-weeks-1013) [<kbd>&nbsp;Pillar 4: RFCs & L7&nbsp;</kbd>](#pillar-4-executive-rfcs-capacity-math--l7-system-design-weeks-1416) [<kbd>&nbsp;Reading List&nbsp;</kbd>](#minimal-high-signal-reading-list-no-bloat)
+
+</div>
 
 **Target Audience:** Staff Client / Platform Engineer (React/TS/Smart TV + AWS CDK/Terraform/Node/Python) closing the backend, distributed systems, API/edge contract, and observability gap for **Principal (L7)** scope and interviews.
 
@@ -35,7 +41,7 @@ A Staff client engineer focuses on keeping *one client* correct under bad networ
 | **Bulkheads** | A slow Recommendations API starves the connection pool needed by Auth/Playback | Isolate thread pools, HTTP connection pools, and queues by criticality tier (Tier 0: Auth/DRM/Playback; Tier 2: Recommendations/Badges). |
 | **Load Shedding** | Queue grows unboundedly → latency hits 30s → every request times out (0% useful throughput) | Reject excess low-priority requests immediately with `429` / `503` (LIFO queue or token bucket) so Tier-0 traffic stays fast. |
 
-**Direct Streaming Tie-In:** If Crunchyroll's Playhead Sync endpoint (`playhead_update_period_ms: 30000`) slows down from 50ms to 5s, naive retries from millions of TVs multiply QPS by 4× and starve the DRM license server unless playhead updates are isolated in a separate bulkhead and shed gracefully under load.
+**Direct Streaming Tie-In:** If a streaming service's Playhead Sync endpoint (`playhead_update_period_ms: 30000`) slows down from 50ms to 5s, naive retries from millions of TVs multiply QPS by 4× and starve the DRM license server unless playhead updates are isolated in a separate bulkhead and shed gracefully under load.
 
 ### 1.2 Idempotency, Delivery Guarantees & Consistency Models
 **Core Invariant:** *True "exactly-once delivery" over an unreliable network does not exist; you achieve **exactly-once effects** via `at-least-once delivery + idempotent processing`.*

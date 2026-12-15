@@ -1,4 +1,10 @@
+<div align="center">
+
 # Reusable Interview & Problem-Solving Prep Guide: The Anti-Freeze Protocol
+
+[<kbd>&nbsp;Guide Hub&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;Notation Key&nbsp;</kbd>](#0-quick-notation--mental-model-key) [<kbd>&nbsp;4-Step Coding Loop&nbsp;</kbd>](#1-the-4-step-technical-execution-loop) [<kbd>&nbsp;System Design&nbsp;</kbd>](#2-system-design--architectural-deep-dive-protocol) [<kbd>&nbsp;Spec Reading&nbsp;</kbd>](#3-study--spec-reading-anti-freeze-protocol-handling-ambiguous-or-contradictory-definitions) [<kbd>&nbsp;Walkthroughs&nbsp;</kbd>](#5-filled-in-example-walkthroughs) [<kbd>&nbsp;Checklists&nbsp;</kbd>](#7-quick-checklists)
+
+</div>
 
 A tactical, bottom-up operational playbook for staying unstuck across **coding interviews**, **Staff+ system design rounds**, **cross-functional stakeholder pushback**, and **dense CS literature**—grounded in the shared formal model of the [Algorithmic Problem Structures Study Guide](./algorithmic_problem_structures_study_guide.md) and backed by an automated Jest verification suite.
 
