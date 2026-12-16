@@ -41,7 +41,7 @@ npm test
 
 This repository is strictly a personal study-guide and DSA workspace — it does **not** publish npm packages or provision AWS infrastructure. For npm publishing (`npmjs.org` Org `NPM_TOKEN`) and AWS CDK onboarding across the companion engineering ecosystems, see each repo's `CONTRIBUTING.md`:
 
-- **Engineering RFCs:** https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md
+- **Engineering RFCs (v2.6 Executable Manifest & FM-5 Parity Gate):** https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md
 - **Build-Once SPA Platform (`@build-once-spa/*`):** https://github.com/build-once-spa/Build-Once-SPA-Platform/blob/main/CONTRIBUTING.md
 - **OpenWebClient Components (`@openwebclient/*`):** https://github.com/openwebclient/openwebclient/blob/main/CONTRIBUTING.md
 - **Media Composer (`best-media-software-system-ever`):** https://github.com/openwebclient/best-media-software-system-ever/blob/main/CONTRIBUTING.md
