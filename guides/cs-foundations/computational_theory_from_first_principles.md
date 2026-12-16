@@ -49,7 +49,8 @@ A bottom-up, first-principles map of logic, type theory, and computation organiz
 | `δ` | **State transition function** *(`δ`, lowercase delta, pronounced "DEL-tuh")*: maps `(state, input) → nextState`. | Reducer / DFA *(Deterministic Finite Automaton)* `step(state, event)`. |
 | `Σ` | **Alphabet / Dependent pair** *(`Σ`, capital Sigma, pronounced "SIG-muh")*: input symbol set (Level 1), or dependent sum type (Level 8). | Event union `FetchEvent`, or `[x, Proof<x>]`. |
 | `λ` | **Lambda abstraction** *(`λ`, lowercase lambda, pronounced "LAM-duh")*: anonymous function binder `λx. e`. | Arrow function `(x) => e`. |
-| `β` | **Beta reduction** *(`β`, lowercase beta, pronounced "BAY-tuh")*: substituting an argument into a lambda body `((λx. e) a) → e[x := a]`. | Evaluating a function call by binding its parameter. |
+| `:=` | **Substitution / binding operator** *(`:=` pronounced "is replaced by" or "substituted with")*: inside `e[x := a]`, replace every free occurrence of variable `x` in expression `e` with argument `a` without accidentally capturing shadowed binders. | Binding parameter `x` to argument `a` when calling `(x) => e`. |
+| `β` | **Beta reduction** *(`β`, lowercase beta, pronounced "BAY-tuh")*: evaluating a function application by substituting an argument into a lambda body, written `((λx. e) a) →ᵦ e[x := a]` *(where `→ᵦ` denotes one beta-reduction step)*. | Calling an anonymous function and substituting its argument into the body. |
 | `Π` | **Dependent function type** *(`Π`, capital Pi, pronounced "pie")*: `(x: A) → B(x)` where return type depends on input value `x`. | Generalizes `∀` and `→` (Level 8). *(Distinct from computational problem `Π` in the Study Guide.)* |
 | `⊥` | **Bottom** *(`⊥` pronounced "bottom")*: absurdity / empty type (`never`, Level 4), or non-termination / divergence (Level 9). | Uninhabited type `never`, or an infinite loop. |
 | `⋅` | **Multiplication** *(`⋅` pronounced "times")*: non-linear product `x ⋅ y` enabling Peano arithmetization (Level 8). | `x * y` (banned in decidable Level 6 linear arithmetic). |
@@ -477,7 +478,7 @@ function simplifyZero(expr: Expr): Expr {
 * **Syntactic Axioms (Form):**
   * **K (Weakening):** `A → (B → A)`
   * **S (Distribution):** `(A → (B → C)) → ((A → B) → (A → C))`
-  * **Modus Ponens / β-Reduction:** `((λx. e) a) →ᵦ e[x := a]`
+  * **Modus Ponens / β-Reduction:** `((λx. e) a) →ᵦ e[x := a]` *(apply `λx. e` to `a` by substituting `a` for every free `x` in `e`)*
 * **Semantic World (Meaning):** Cartesian Closed Categories (CCCs) and pure functions over sets.
 * **Stratification Shift:** Blurs the boundary—functions can now take other functions as object-level inputs and return functions as outputs (higher-order composition and currying).
 * **Decidability:** **Decidable** (Type checking explicitly annotated terms is linear `O(|e|)`; type inhabitation / implicational provability is **PSPACE-complete** — *solvable in polynomial memory, believed strictly harder than `NP`*).
