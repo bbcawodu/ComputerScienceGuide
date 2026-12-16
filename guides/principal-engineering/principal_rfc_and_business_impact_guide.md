@@ -2,7 +2,7 @@
 
 # Closing the L6 → L7 Gap: Executive RFCs & Business-Quantified Architecture (From First Principles)
 
-[<kbd>&nbsp;Guide Hub&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;1. What an RFC Is&nbsp;</kbd>](#1-first-principles-what-an-executive-rfc-actually-is) [<kbd>&nbsp;2. Translation Math&nbsp;</kbd>](#2-the-four-translation-equations-mechanism--dollars--risk) [<kbd>&nbsp;3. 3-Page Anatomy&nbsp;</kbd>](#3-first-principles-anatomy-of-a-3-page-principal-rfc) [<kbd>&nbsp;4. Async Alignment&nbsp;</kbd>](#4-the-async-alignment-algorithm-getting-yes-without-office-politics) [<kbd>&nbsp;5. Worked Examples&nbsp;</kbd>](#5-worked-principal-rfc-examples-before-vs-after) [<kbd>&nbsp;6. 6-Week Plan&nbsp;</kbd>](#6-six-week-deliberate-practice-plan-23-hoursweek) [<kbd>&nbsp;7. Invariant Framing&nbsp;</kbd>](#7-framing-systems-through-invariants-benefits-trade-offs--worked-shift)
+**Jump to:** &nbsp; [**🏠 Guide Hub →**](../../README.md) &nbsp;·&nbsp; [**1. What an RFC Is →**](#1-first-principles-what-an-executive-rfc-actually-is) &nbsp;·&nbsp; [**2. Translation Math →**](#2-the-four-translation-equations-mechanism--dollars--risk) &nbsp;·&nbsp; [**3. 3-Page Anatomy →**](#3-first-principles-anatomy-of-a-3-page-principal-rfc) &nbsp;·&nbsp; [**4. Async Alignment →**](#4-the-async-alignment-algorithm-getting-yes-without-office-politics) &nbsp;·&nbsp; [**5. Worked Examples →**](#5-worked-principal-rfc-examples-before-vs-after) &nbsp;·&nbsp; [**6. 6-Week Plan →**](#6-six-week-deliberate-practice-plan-23-hoursweek) &nbsp;·&nbsp; [**7. Invariant Framing →**](#7-framing-systems-through-invariants-benefits-trade-offs--worked-shift) &nbsp;·&nbsp; [**8. Tacit-to-Executive Vocabulary →**](#8-closing-the-tacit-mastery-gap-intuitive-work--executive-vocabulary)
 
 </div>
 
@@ -261,3 +261,52 @@ Merely fixing the broken links in that one file leaves the underlying generator 
 2. **Mechanical Gate:** Added an automated link auditor checking HTTP `200` / soft-`404` redirects, zero `file://` URIs inside Markdown, and disk existence of every relative `./` target.
 3. **Hard vs. Soft Distinction:** Kept hard invariants binary (`0` broken links, `0` fabricated contacts, `0` mislabeled speculative postings) while keeping strategic estimates as transparent calibrated ranges with stated assumptions.
 4. **Design-Shift Ratchet:** Codified a meta-rule into both engineering governance (RFC lifecycle) and AI tooling: whenever a significant shift in design thinking or a recurring high-leverage defect class is detected, automatically draft the **RFC amendment + tooling/skill update + mechanical check** in the same turn rather than leaving the insight trapped in chat history.
+
+---
+
+## 8. Closing the Tacit-Mastery Gap: Intuitive Work → Executive Vocabulary
+
+### Why Deep Builders Often Get Under-Leveled in Spoken Reviews & Interviews
+Many elite hands-on engineers solve L6/L7 architectural problems **intuitively**—then describe their work in tactical implementation verbs (*"I kept user-agent checks out of components," "I fixed duplicate refreshes," "I added linter checks"*). Decision-makers and interviewers hear **Senior IC bug fixes** instead of **Staff/Principal/Head-of-Engineering leverage**.
+
+Fixing this gap does not require hype or buzzword stuffing. It requires pairing **one precise architectural term** with **one plain-language explanation** and **one measurable team/product outcome**.
+
+### Personal Translation Playbook (Intuitive Mechanism → Executive Framing)
+
+- **Intuitive Mechanism:** Keeping device, browser, or vendor quirks out of UI and core domain logic behind simple capability flags or interfaces.
+  - **Formal Architectural Term:** **Capability-Driven Abstraction Boundaries / Dependency Inversion (Hexagonal Architecture)** *(plain language: product code talks to a clean contract, never directly to a specific TV, browser, or vendor API)*.
+  - **Executive Framing:** *"I isolated product surfaces from hardware and vendor quirks behind declarative capability contracts—allowing one codebase to swap models, backends, or client targets without rewriting UI."*
+- **Intuitive Mechanism:** Ensuring concurrent `401` token refreshes share a single request, avoiding logouts during transient `5xx`/`429` blips, and enforcing uniform timeouts.
+  - **Formal Architectural Term:** **Single-Flight Request Coalescing & Fault-Domain Isolation** *(plain language: concurrent expired calls share one refresh and never confuse a brief outage with a revoked login)*.
+  - **Executive Framing:** *"I standardized client-side API resilience—single-flight token refresh, bounded timeouts, and isolating terminal auth revocation from transient upstream blips—eliminating retry storms and spurious user logouts."*
+- **Intuitive Mechanism:** Writing smaller, simpler modules, catching shallow mocks in PRs, and encoding standards into automated linters and CI workflows so quality holds after team rotation.
+  - **Formal Architectural Term:** **Executable Architecture Governance / Policy-as-Code (Shift-Left Guardrails)** *(plain language: turning tribal engineering rules into automated CI checks synced from a single spec)*.
+  - **Executive Framing:** *"Instead of relying on manual PR policing or tribal knowledge, I encoded our architectural invariants into automated AST, contract, and coverage gates—letting a small team ship weekly with high reliability even as engineers rotate."*
+- **Intuitive Mechanism:** Scoping every backend function strictly to its own database key prefix, eliminating wildcard IAM permissions, and capping cloud/API spend.
+  - **Formal Architectural Term:** **Blast-Radius Containment, Attribute-Based Access Control (`LeadingKeys` ABAC), & Denial-of-Wallet / FinOps Guardrails** *(plain language: each function gets the key only to its own locked drawer, with hard caps preventing runaway bills)*.
+  - **Executive Framing:** *"I enforce privacy and cost boundaries at the infrastructure layer—per-service least-privilege isolation, hardware KMS signing, and hard concurrency/TTL caps so a single bug or viral spike cannot leak user data or blow up cloud/inference bills."*
+- **Intuitive Mechanism:** Compiling an application once and promoting the exact same SHA-verified bytes through PR preview, staging, and production with instant rollback.
+  - **Formal Architectural Term:** **Immutable Build-Once Artifact Promotion & Deterministic Canary Rollout** *(plain language: build once per commit, never rebuild per environment, and roll back instantly without rebuilding)*.
+  - **Executive Framing:** *"I eliminated environment drift by promoting one immutable, SHA-verified artifact from isolated PR previews through production with cache-safe canary routing—cutting hosting overhead by >95%."*
+- **Intuitive Mechanism:** Tearing down video elements, listeners, and off-screen heavy media rails deterministically on navigation or scroll.
+  - **Formal Architectural Term:** **Deterministic Resource Teardown & Viewport Memory Reclamation** *(plain language: immediately releasing media decoders and off-screen UI memory so constrained devices never leak or crash)*.
+  - **Executive Framing:** *"I eliminated ghost playback and OOM crashes on constrained devices through deterministic component teardown and viewport-based memory reclamation with zero layout shift."*
+
+### The 3-Beat Executive Narrative Formula (Use Before Diving Into Code)
+
+Before explaining *how* you built something in an interview, board update, or founder conversation, always open with this 3-sentence spine:
+
+```text
+1. Concrete Pain First:
+   "We had [failure mode costing reliability, velocity, cloud spend, or user trust]."
+
+2. Named Structural Pattern (+ Plain-Language Gloss):
+   "I designed [Formal Term] — in practice, [1-line plain-language explanation of the invariant]."
+
+3. Org & Product Leverage:
+   "That enabled [X engineers / Y platforms] to ship [Z business outcome] consistently every week, and stayed enforced automatically after I moved on."
+```
+
+#### Spoken Before vs. After Example
+- **Before (Tactical IC framing):** *"I refactored the API client so 401s didn't fire five refresh calls at once, cleaned up empty catch blocks, and added a linter script to check PRs."*
+- **After (Principal / Head-of-Eng 3-Beat framing):** *"Upstream traffic blips were triggering refresh storms and logging out active viewers across our client apps. I introduced single-flight token coalescing with fault-domain isolation—so concurrent expired requests share one refresh and transient 5xx outages never wipe valid sessions—and encoded those API/error invariants into an automated CI gate. That cut auth-related playback failures across every surface and let a small team ship weekly without regressions."*

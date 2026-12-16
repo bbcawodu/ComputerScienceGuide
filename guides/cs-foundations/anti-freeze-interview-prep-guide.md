@@ -263,6 +263,15 @@ When working with product managers, executives, or non-technical interviewers, t
 | **Transform the Output Space** | *"Can we return a decision, count, or invariant instead of the full object?"* | *"Instead of building the full reporting suite today, can we ship the single alert metric you need first?"* |
 | **Baseline → Optimize** | *"Start with worst-case `O(N²)` brute force, then prune the bottleneck."* | *"Let's launch a reliable manual/simple version to validate value, then automate the slowest step."* |
 
+### 4.1 The 3-Beat Executive Story Protocol (Preventing Under-Leveling in Behavioral & Architecture Rounds)
+When asked *"Tell me about a hard system you built"*—especially when you built it intuitively without memorizing textbook labels—never open with low-level file edits or tactical fixes. Open with this 3-sentence spine before zooming into code:
+
+1. **Concrete Pain / Cost First:** State the failure mode costing reliability, velocity, cloud spend, or user trust.
+2. **Named Structural Pattern + Plain-Language Gloss:** Name the industry pattern (e.g., *Single-Flight Coalescing*, *Capability-Driven Abstraction Boundaries*, *Blast-Radius Containment / ABAC*, *Executable Policy-as-Code*, *Immutable Build-Once Promotion*, *Deterministic Resource Teardown*) followed by one plain-language sentence explaining the invariant.
+3. **Org & Product Leverage:** Quantify how many engineers, platforms, or releases benefited—and how the guardrail survived after you rotated.
+
+*(See [Section 8 of the Executive RFC & Business Impact Guide](../principal-engineering/principal_rfc_and_business_impact_guide.md#8-closing-the-tacit-mastery-gap-intuitive-work--executive-vocabulary) for the complete Intuitive Mechanism → Executive Vocabulary translation playbook and Before/After spoken scripts.)*
+
 ---
 
 ## 5. Filled-In Example Walkthroughs
