@@ -167,7 +167,7 @@ describe("Computational Theory Guide: GitHub Markdown, Mermaid & Cross-File Pari
 
   test("all Mermaid blocks avoid GitHub-breaking directives, raw <b> tags, and quoted inline dotted edges", () => {
     const mermaidBlocks = Array.from(THEORY_TEXT.matchAll(/```mermaid\n([\s\S]*?)```/g), (m) => m[1]);
-    expect(mermaidBlocks.length).toBe(3);
+    expect(mermaidBlocks.length).toBe(4);
 
     for (const block of mermaidBlocks) {
       expect(block).not.toMatch(/%%\{init:/);

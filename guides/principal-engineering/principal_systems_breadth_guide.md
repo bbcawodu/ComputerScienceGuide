@@ -15,6 +15,21 @@
 
 ---
 
+## Quick Symbol & Acronym Decoder (Plain-English Cheat Sheet)
+
+| Term / Symbol | Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example |
+| :--- | :--- | :--- | :--- |
+| `QPS` | *"queries per second"* | Incoming requests hitting a service each second. | `20,000 QPS` during a simulcast drop. |
+| `p95` / `p99` | *"95th / 99th percentile"* | Latency ceiling that 95% (or 99%) of requests beat — catches tail pain averages hide. | `p99 = 450ms` means the slowest 1% wait `> 450ms`. |
+| `OCC` / `ETag` | *"optimistic lock / version tag"* | Check record `version` before writing; reject stale edits with `409`/`412`. | `If-Match: "v12"` prevents two tabs overwriting each other. |
+| `LSN` | *"log sequence number"* | Monotonic database commit counter used to pin read-your-writes. | Route reads to a replica caught up to `LSN >= 9812`. |
+| `⌊N/2⌋ + 1` | *"floor of N/2 plus 1"* | Strict majority quorum needed by Raft/Paxos (`⌊ ⌋` = round down). | For `N = 5` nodes: `⌊5/2⌋ + 1 = 3` nodes must agree. |
+| `PACELC` | *"Partition → A/C, Else → L/C"* | During network splits trade Availability vs. Consistency; normally trade Latency vs. Consistency. | Local replica reads are faster (`L`) than cross-region quorum (`C`). |
+| `RED` / `USE` | *"Rate-Errors-Duration / Util-Sat-Errors"* | Two fast health checklists: `RED` for APIs/services; `USE` for CPU/disk/network hardware. | Watch API Error rate + `p99` Duration (`RED`) and CPU queue (`USE`). |
+| `BFF` | *"Backend for Frontend"* | Thin API aggregator tailored to one client surface (e.g., Smart TV) with strict timeouts. | Living-room BFF merges Catalog + Continue Watching into 1 payload. |
+
+---
+
 ## 16-Week Roadmap at a Glance
 
 | Phase | Weeks | Focus Area | Concrete Output |

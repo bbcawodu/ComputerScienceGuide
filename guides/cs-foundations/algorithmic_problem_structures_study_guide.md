@@ -55,34 +55,50 @@ Before choosing a data structure or writing a loop, we establish a single bottom
 
 ### 1.1 Mathematical Notation — The Symbol-to-Code Cheat Sheet
 
-* **Plain-Word Definition:** *(Colloquially: "symbol-to-code cheat sheet," "reading CS papers," or "translating math into code.")* Formal notation is simply compact shorthand for logic, assertions, and runtime bounds you already write in production code. Every symbol used in Parts 1–10 maps directly to an everyday engineering construct:
+* **Plain-Word Definition:** *(Colloquially: "symbol-to-code cheat sheet," "reading CS papers," or "translating math into code.")* You do **not** need to memorize these symbols up front. Every symbol used in Parts 1–10 is grouped into **4 small families** with how to say it aloud, a 1-line everyday meaning, a tiny concrete example, and its direct code equivalent:
 
-| Symbol / Term | Plain-Word Meaning | Code / Engineering Analogy |
-| :--- | :--- | :--- |
-| `v ∈ S` | "`v` is an element of set `S`." *(`∈` pronounced "in" or "is an element of".)* | `S.has(v)` |
-| `∀ v ∈ S, P(v)` | "For every `v` in set `S`, predicate `P(v)` holds." *(`∀` pronounced "for all".)* | `S.every(v => P(v))` |
-| `∃ v ∈ S, P(v)` | "There exists at least one `v` in `S` where `P(v)` holds." *(`∃` pronounced "there exists".)* | `S.some(v => P(v))` |
-| `A ⇒ B` | "If `A`, then `B`." *(`⇒` pronounced "implies".)* | `if (A) assert(B)` |
-| `A ⇔ B` | "`A` if and only if `B`" (both true or both false). *(`⇔` pronounced "if and only if".)* | `Boolean(A) === Boolean(B)` |
-| `A ⊆ B` | "`A` is a **subset** of `B`" (allows `A = B`). *(`⊆` pronounced "subset of".)* | Every item in `A` is also in `B` (`[...A].every(v => B.has(v))`). |
-| `A ⊂ B` | "`A` is a **strict subset** of `B`" (`A ⊊ B`, *pronounced "proper subset of"*; `A ⊆ B` and `A ≠ B`). | Every item in `A` is in `B`, and `B` has at least one extra item (`A.size < B.size`). |
-| `A ∪ B` | **Union** *(`∪` pronounced "union")*: all items in `A`, in `B`, or in both. | `new Set([...A, ...B])` |
-| `A ∩ B` | **Intersection** *(`∩` pronounced "intersect")*: only items present in both `A` and `B`. | `new Set([...A].filter(v => B.has(v)))` |
-| `∅` | **Empty set** *(`∅` pronounced "empty set", `{}`)*: the unique set with zero elements. | `new Set()` |
-| `A × B` | **Cartesian product** *(`×` pronounced "cross"; colloquially "cross product" or "all ordered pairs")*: the set of all ordered pairs `(a, b)` with `a ∈ A` and `b ∈ B`. *(Distinct from the 3D vector cross product in linear algebra.)* | SQL `CROSS JOIN`, or a nested loop pairing every `a ∈ A` with every `b ∈ B` (`A.flatMap(a => B.map(b => [a, b]))`). |
-| `A ⊔ B` | **Internal disjoint union** *(`⊔` pronounced "disjoint union" or "square cup"; this guide's convention)*: `A ∪ B` **plus an asserted precondition** that `A ∩ B = ∅` (undefined/invalid if they overlap). *(External/type-theory overload: tagged sum `({0} × A) ∪ ({1} × B)`, always defined even if `A ∩ B ≠ ∅`.)* | Internal: partitioning records into non-overlapping shards so counts simply add (`count(A) + count(B)`). External: a TypeScript discriminated union or `Either<A, B>`. |
-| <code>&#124;S&#124;</code> | **Cardinality / length**: number of elements in a set `S`, or length (characters/bits) of a sequence or encoded input `d`. | `S.size` for a `Set`, or `arr.length` / `str.length`. |
-| `N` | **Input size (element count)**: number of items, nodes, or records in algorithm analysis. | `arr.length` |
-| `n` | **Input size (general / bit length)**: input size in runtime formulas (e.g., `T(n)`), or total bit length (<code>n = &#124;d&#124;</code>) in bit-level complexity theory. | `arr.length` in runtime formulas, or `Buffer.byteLength(input) * 8` (encoded bit length) in complexity proofs. |
-| `O(f)` | **Asymptotic upper bound** (`≤ c·f` for large `N`): cost grows *at most* as fast as `f` on any chosen case (worst, average, best, or **amortized** — *worst-case average cost per operation across a sequence of operations, spreading rare spikes like array resizes across cheap calls; formalized in Part 7.1*). | Like `≤` for scaling cost (`O` does *not* mean "worst case"). E.g., Insertion Sort is `O(N)` in its best case (at most linear) and `O(N²)` in its worst case. |
-| `Ω(f)` | **Asymptotic lower bound** (`Ω`, *capital Omega, pronounced "oh-MAY-guh"*; `≥ c·f` for large `N`): cost grows *at least* as fast as `f` on any chosen case. | Like `≥` for scaling cost (`Ω` does *not* mean "best case"). E.g., Insertion Sort is `Ω(N²)` in its worst case (at least quadratic on reversed arrays). |
-| `Θ(f)` | **Asymptotic tight bound** (`Θ`, *capital Theta, pronounced "THAY-tuh"*): both `O(f)` and `Ω(f)`—cost grows at the *exact* same rate as `f` up to constant factors. | Like `=` for scaling rate. E.g., Merge Sort is `Θ(N log N)` in all cases—never faster and never slower than `N log N`. |
-| `o(f)` | **Strictly smaller growth** (`o`, *little-o*; `g / f → 0` as `N → ∞`, *where `→` means "approaches" and `∞` is "infinity"*): cost grows strictly *slower* than `f` (never tight). | Like `<` for scaling cost. E.g., `N` is `o(N²)`, and `o(1)` means a cost that shrinks to `0` as `N` grows (like `1/N`). |
-| `ω(f)` | **Strictly larger growth** (`ω`, *lowercase omega, pronounced "oh-MAY-guh"*; `g / f → ∞` as `N → ∞`): cost grows strictly *faster* than `f` (never tight). | Like `>` for scaling cost. E.g., `N²` is `ω(N)`, and `ω(1)` means a cost that grows without bound as `N` grows (even slowly, like `log N`). |
-| `E[X]` | **Expected value**: weighted average outcome of random variable `X` *(used in Parts 8–9)*. | Mean latency across randomized hash seeds. |
-| `Pr[E]` | **Probability**: likelihood (between `0` and `1`) that event `E` occurs *(used in Parts 8–9)*. | False-positive rate of a Bloom filter. |
-| `A ≤_p B` | Problem `A` **polynomial-time reduces to** problem `B` ("`A` is no harder than `B`") *(used in Part 9)*. | Writing a fast adapter (`O(poly(N))`) that calls an existing solver for `B` to solve `A`. |
-| `α(N)` | Inverse Ackermann function (`α`, *alpha, pronounced "AL-fuh"*; grows unimaginably slowly: `α(N) ≤ 4` for all `N < 10⁸⁰`) *(used in Part 7)*. | Effectively constant (`≤ 4`) in practice, though mathematically `ω(1)`. |
+#### Family 1: Sets & Membership (Collections of Data)
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Read Out Loud / Code Equivalent |
+| :--- | :--- | :--- | :--- |
+| `v ∈ S` — say **"`v` in `S`"** | Item `v` is inside set `S`. | `3 ∈ {1, 3, 5}` | *"3 is in the set `{1, 3, 5}`"* (`S.has(v)`). |
+| `∅` — say **"empty set"** | A set with zero items (`{}`). | `ℱ(d) = ∅` | *"There are zero valid solutions"* (`new Set()`). |
+| `A ⊆ B` — say **"`A` is a subset of `B`"** | Every item in `A` is in `B` (they may be equal). | `{1, 2} ⊆ {1, 2, 3}` | *"All of `A` fits inside `B`"* (`[...A].every(v => B.has(v))`). |
+| `A ⊂ B` — say **"`A` is a strict subset of `B`"** | Every item in `A` is in `B`, and `B` has extras (`A ≠ B`, `⊊`). | `{1, 2} ⊂ {1, 2, 3}` | *"`A` is strictly smaller than `B`"* (`A.size < B.size`). |
+| `A ∪ B` — say **"`A` union `B`"** | Everything in `A`, in `B`, or in both. | `{1, 2} ∪ {2, 3} = {1, 2, 3}` | *"Combine both sets"* (`new Set([...A, ...B])`). |
+| `A ∩ B` — say **"`A` intersect `B`"** | Only items that appear in **both** `A` and `B`. | `{1, 2} ∩ {2, 3} = {2}` | *"Keep only the overlap"* (`[...A].filter(v => B.has(v))`). |
+| `A × B` — say **"`A` cross `B`"** | Every ordered pair `(a, b)` from `A` and `B` (Cartesian product, distinct from 3D vector cross product). | `{a, b} × {1, 2}` | *"All 4 pairs `(a,1), (a,2), (b,1), (b,2)`"* (SQL `CROSS JOIN` / nested loop). |
+| `A ⊔ B` — say **"`A` disjoint union `B`"** *(square cup)* | `A ∪ B` **asserting zero overlap** (`A ∩ B = ∅`) so counts simply add. *(In type theory: tagged sum `Either<A, B>`.)* | `Even ⊔ Odd = ℤ` *(integers)* | *"Split into non-overlapping buckets so `count(A) + count(B)` has zero double-counting."* |
+| <code>&#124;S&#124;</code> — say **"size of `S`"** | Count of items in set `S`, or length of string/array `d`. | <code>&#124;{10, 20, 30}&#124; = 3</code> | *"The set has 3 elements"* (`S.size` or `arr.length`). |
+
+#### Family 2: Logic & Loops (`for`-Loops in One Symbol)
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Read Out Loud / Code Equivalent |
+| :--- | :--- | :--- | :--- |
+| `∀ v ∈ S, P(v)` — say **"for all / for every `v` in `S`, `P(v)`"** | Every single item in `S` passes check `P`. | `∀ x ∈ arr, x > 0` | *"Every element in `arr` is positive"* (`arr.every(x => x > 0)`). |
+| `∃ v ∈ S, P(v)` — say **"there exists `v` in `S` where `P(v)`"** | At least one item in `S` passes check `P`. | `∃ x ∈ arr, x === 0` | *"There is at least one zero in `arr`"* (`arr.some(x => x === 0)`). |
+| `A ⇒ B` — say **"if `A`, then `B`"** | Whenever `A` holds, `B` must hold too. | `sorted ⇒ binarySearchWorks` | *"If the array is sorted, binary search works"* (`if (A) assert(B)`). |
+| `A ⇔ B` — say **"`A` if and only if `B`"** | `A` and `B` are always true or false together. | `n % 2 === 0 ⇔ n is even` | *"Remainder 0 means even, and vice versa"* (`Boolean(A) === Boolean(B)`). |
+
+#### Family 3: Growth Rates & Input Size (How Fast Cost Scales)
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Read Out Loud / Mental Anchor |
+| :--- | :--- | :--- | :--- |
+| `N` / `n` — say **"input size"** | Item count `N` (`arr.length`) or bit length `n = \|d\|` in bit-level proofs. | `N = 100,000` users | *"How big the input is."* |
+| `O(f)` — say **"at most like `f`"** | Upper scaling ceiling (`≤ c·f` for large `N`; pair with worst/avg/best/**amortized** — *average per op across a whole sequence*). | Worst-case `O(N²)` | *"Think `≤` — cost grows at most as fast as `N²` (does NOT mean 'worst case')."* |
+| `Ω(f)` *(capital Omega, "oh-MAY-guh")* — say **"at least like `f`"** | Lower scaling floor (`≥ c·f` for large `N`). | Comparison sort is `Ω(N log N)` | *"Think `≥` — no comparison sort can beat `N log N`."* |
+| `Θ(f)` *(capital Theta, "THAY-tuh")* — say **"tightly like `f`"** | Both `O(f)` and `Ω(f)` — exact scaling rate up to constants. | Merge Sort is `Θ(N log N)` | *"Think `=` — never faster and never slower than `N log N`."* |
+| `o(f)` — say **"strictly slower than `f`"** | `g / f → 0` as `N → ∞` (*`→` = approaches, `∞` = infinity*); never tight. | `N` is `o(N²)` | *"Think `<` — `N` is strictly smaller than `N²` at scale."* |
+| `ω(f)` *(lowercase omega, "oh-MAY-guh")* — say **"strictly faster than `f`"** | `g / f → ∞` as `N → ∞`; never tight. | `N²` is `ω(N)` | *"Think `>` — `N²` grows strictly faster than `N`."* |
+
+#### Family 4: Probability, Reductions & Ultra-Slow Growth (Parts 7–9)
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Read Out Loud / Engineering Analogy |
+| :--- | :--- | :--- | :--- |
+| `E[X]` — say **"expected value of `X`"** | Weighted average outcome of a random variable `X`. | `E[die roll] = 3.5` | *"Mean latency across randomized hash seeds."* |
+| `Pr[E]` — say **"probability of `E`"** | Chance (`0` to `1`) that event `E` happens. | `Pr[falsePositive] ≤ 0.01` | *"At most a 1% Bloom-filter false-positive rate."* |
+| `A ≤_p B` — say **"`A` reduces to `B`"** | Problem `A` is no harder than `B` (convert `A` into `B` in polynomial time). | `3-SAT ≤_p Clique` | *"Write a fast adapter calling a `B`-solver to solve `A`."* |
+| `α(N)` *(alpha, "AL-fuh")* — say **"inverse Ackermann"** | Grows unimaginably slowly (`α(N) ≤ 4` for all `N < 10⁸⁰`, Union-Find). | `O(α(N))` per union | *"Effectively `≤ 4` steps for every dataset in the universe."* |
 
 #### Mathematical Notation Gotchas & Reading Overloaded Shorthand — Avoiding Spec Friction
 *(Colloquially: "why math definitions sometimes look contradictory to engineers," "unwritten notation folklore," or "reading papers without getting blocked.")*
@@ -108,69 +124,53 @@ In software engineering, an ambiguous spec is a bug with one global runtime sema
 
 ### 1.2 Computational Problem Formulation — The Ten Anatomy Components
 
+> [!TIP]
+> **10-Second Concrete Anchor (Two-Sum Decoded Before Any Formal Symbols):**
+> Suppose the prompt is *"Given `nums = [2, 7, 11, 15]` and `target = 9`, return indices of two numbers adding to `target` (or `null`)."* Here is every fancy letter in Section 1.2 mapped to that single example:
+> - **Input (`d ∈ 𝒟`):** `d = ([2, 7, 11, 15], 9)` — one concrete test case from all legal `(number[], number)` inputs `𝒟`.
+> - **Candidates (`w ∈ 𝒞`):** Every pair of indices `[i, j]` (`[0,1]`, `[0,2]`, `[1,3]`, …) — valid and invalid alike.
+> - **Validity Rule (`R`):** `i < j && nums[i] + nums[j] === target`.
+> - **Valid Solutions (`ℱ(d)`):** `{ [0, 1] }` — all index pairs that pass rule `R`.
+> - **Return Type (`𝒴`) & Sentinel (`⊥`):** `[number, number] | null` (where `⊥ = null` if no pair exists).
+> - **Objective (`Φ`):** *"Return any one valid pair"* (`Φ_search`).
+> - **Correct Answers (`A(d)`):** `{ [0, 1] }` — the outputs your function `𝒜(d)` is allowed to return.
+
 Confusing the roles inside a problem specification—for example, mixing up the *feasibility rules* (`R`) with one *concrete candidate* (`w`), conflating the *output type* (`𝒴`) with the *expected answer set* (`A(d)`), or confusing the *specification* (`Π`) with your *implementation* (`𝒜`) or *return value* (`y = 𝒜(d)`)—leads directly to storing unnecessary solutions (`O(N²)` memory when `O(1)` suffices), solving only one test case instead of the general problem, or picking the wrong algorithmic family entirely.
 
 Below, we build the ten components strictly **bottom-up** in four layers with zero forward references: **Layer 1 (Input)**, **Layer 2 (Candidate / Witness World)**, **Layer 3 (Output / Answer World)**, and **Layer 4 (Assembly & Implementation)**.
 
 ```mermaid
-block-beta
-    columns 10
-
-    block:Prob:7
-        columns 5
-        ProbTitle["8. COMPUTATIONAL PROBLEM Π = (𝒟, 𝒴, R, Φ) — Specification"]:5
-        space:2
-        Cand["2. CANDIDATE SPACE (𝒞)<br/>All possible candidates w ∈ 𝒞"]
-        space:2
-        space:5
-        space:2
-        Val["3. FEASIBILITY RELATION (R)<br/>Verifier R(d, w) ⊆ 𝒟 × 𝒞"]
-        space:2
-        space:5
-        space:2
-        WitSet["4. FEASIBLE SET ℱ(d)<br/>All valid solutions w ∈ 𝒞"]
-        space
-        OutType["5. OUTPUT CODOMAIN (𝒴)<br/>All possible outputs &amp; ⊥"]
-        space:5
-        In["1. INPUT DOMAIN (𝒟)<br/>&amp; INPUT (d ∈ 𝒟)"]
-        space:3
-        Query["6. QUERY / OBJECTIVE (Φ)<br/>∃, find, opt c, count, or f"]
-        space:5
-        space:4
-        Ans["7. ANSWER SET A(d) ⊆ 𝒴<br/>All correct outputs Φ(d, ℱ(d))"]
+flowchart LR
+    subgraph Spec["8. PROBLEM SPECIFICATION Pi = (D, Y, R, Phi)"]
+        direction LR
+        In["1. INPUT (d in D) — e.g. nums=[2,7,11], target=9"]
+        subgraph Witness["WITNESS WORLD (Underlying Solution Object)"]
+            direction TB
+            Cand["2. CANDIDATE SPACE (C) — all possible guesses w"]
+            Val["3. VALIDITY RULES (R) — checker V(d, w)"]
+            WitSet["4. FEASIBLE SET F(d) — all valid solutions"]
+            Cand --> Val --> WitSet
+        end
+        subgraph Output["OUTPUT WORLD (What Your Function Returns)"]
+            direction TB
+            OutType["5. RETURN TYPE (Y) + failure sentinel (bottom)"]
+            Query["6. GOAL / QUERY (Phi) — exists, one, best, count, or all"]
+            Ans["7. CORRECT ANSWERS A(d) — legal outputs in Y"]
+            OutType --> Query --> Ans
+        end
+        In --> Val
+        WitSet --> Query
     end
 
-    block:Bridge:1
-        columns 1
-        space
-        ArrFwd<["Takes d ∈ 𝒟<br/>targets 𝒴"]>(right)
-        space
-        ArrVer<["Correct iff<br/>y ∈ A(d)"]>(left)
-        space
+    subgraph Impl["9-10. YOUR ALGORITHM IMPLEMENTATION"]
+        direction TB
+        Algo["9. ALGORITHM A: D -> Y — finite code steps"]
+        AlgoOut["10. RETURN VALUE y = A(d)"]
+        Algo --> AlgoOut
     end
 
-    block:Algo:2
-        columns 1
-        AlgoTitle["9. ALGORITHM 𝒜: 𝒟 → 𝒴<br/>Implementation"]
-        space
-        Proc["Execution / Computation<br/>Finite steps transforming d → y"]
-        space
-        AlgoOut["10. ALGORITHM OUTPUT<br/>y = 𝒜(d) ∈ 𝒴"]
-        space
-    end
-
-    In -- "d ∈ 𝒟" --> Val
-    Cand -- "w ∈ 𝒞" --> Val
-    Val -- "filters 𝒞" --> WitSet
-    WitSet -- "ℱ(d)" --> Query
-    In -- "d (cost c)" --> Query
-    OutType -- "type, ⊥" --> Query
-    Query -- "evaluates" --> Ans
-    Proc -- "returns y" --> AlgoOut
-
-    style ProbTitle fill:none,stroke:none
-    style AlgoTitle fill:none,stroke:none
-    style Bridge fill:none,stroke:none
+    In -->|"takes input d"| Algo
+    AlgoOut -->|"correct iff y in A(d)"| Ans
 ```
 
 **The Core Divide — Witness World vs. Output World:** Notice how the two middle columns of `Π` mirror each other in an identical **`All Possible (Type) → Rule / Operator → Per-Input Subset`** pattern—separating the underlying *solution object* from what your function actually *returns*:
@@ -410,28 +410,32 @@ Think of the recursion as a tree of depth `log_b n` that branches `a` ways at ea
 
 ## Part 2: Input Structural Topologies — How Data Layout & Constraints Shape Solutions
 
-Part 1 established our shared notation, the 10-component anatomy of a computational problem `Π = (𝒟, 𝒴, R, Φ)`, correctness proofs via invariants `I(s)`, and recurrence analysis for recursive runtimes. Now we classify the **first structural axis**: **Input & Decision-Space Topologies**—the **shape, ordering, and dependency rules formed when Problem Instance `d ∈ 𝒟` is paired with Feasibility Relation `R`**. Notice this axis forms a structural spectrum: **Topologies 1–3** (*Sequential, Tree, Graph*) are **explicit input topologies** visible directly in the data layout, whereas **Topologies 4–5** (*Subproblem Directed Acyclic Graphs / DAGs & DP, Combinatorial Search & Constraint Satisfaction / CSP*) are **implicit decision-space topologies** induced by how `R` structures multi-step choices over raw inputs (such as a 1D array `nums`). Together, `(𝒟, R)` shapes the **Feasible Set `ℱ(d)`** and reveals which invariants prune `ℱ(d)` without brute-force enumeration.
+Part 1 established our shared notation, the 10-component anatomy of a computational problem `Π = (𝒟, 𝒴, R, Φ)`, correctness proofs via invariants `I(s)`, and recurrence analysis. Now we classify the **first structural axis**: **Input & Decision-Space Topologies**—the shape, ordering, and dependency rules formed when Problem Instance `d ∈ 𝒟` meets Feasibility Relation `R`:
+
+* **Explicit Input Topologies (Topologies 1–3 — *Sequential, Tree, Graph*):** Visible directly in the raw data layout.
+* **Implicit Decision-Space Topologies (Topologies 4–5 — *Subproblem DAGs / DP, Combinatorial Search / CSP*):** Induced by how `R` structures multi-step choices over raw inputs (such as a 1D array `nums`).
+* **Why This Matters:** Together, `(𝒟, R)` shapes the **Feasible Set `ℱ(d)`** and reveals which invariants prune `ℱ(d)` without brute-force enumeration.
 
 ### Input Topology Hierarchy — Visual Map of the Five Problem Shapes
 
 ```mermaid
 flowchart LR
-    Root["AXIS 1: STRUCTURAL TOPOLOGIES<br/>How (𝒟, R) Shapes the Feasible Set ℱ(d)"]
+    Root["AXIS 1: STRUCTURAL TOPOLOGIES — How (𝒟, R) Shapes the Feasible Set ℱ(d)"]
 
-    Root --> Exp["EXPLICIT INPUT TOPOLOGIES<br/>(Visible in Data Layout)"]
-    Root --> Imp["IMPLICIT DECISION-SPACE TOPOLOGIES<br/>(Induced by Multi-Step Rules R)"]
+    Root --> Exp["EXPLICIT INPUT TOPOLOGIES — (Visible in Data Layout)"]
+    Root --> Imp["IMPLICIT DECISION-SPACE TOPOLOGIES — (Induced by Multi-Step Rules R)"]
 
-    Exp --> T1["1. Sequential / Linear<br/>(Arrays, Strings &amp; Windows)"]
-    Exp --> T2["2. Hierarchical / Tree<br/>(Rooted Branching Subtrees)"]
-    Exp --> T3["3. Graph / Network<br/>(Arbitrary Links &amp; Cycles)"]
-    Imp --> T4["4. Subproblem DAGs &amp; DP<br/>(Overlapping Multi-Step Choices)"]
-    Imp --> T5["5. Combinatorial Search &amp; CSP<br/>(Pruned Decision Trees)"]
+    Exp --> T1["1. Sequential / Linear — (Arrays, Strings & Windows)"]
+    Exp --> T2["2. Hierarchical / Tree — (Rooted Branching Subtrees)"]
+    Exp --> T3["3. Graph / Network — (Arbitrary Links & Cycles)"]
+    Imp --> T4["4. Subproblem DAGs & DP — (Overlapping Multi-Step Choices)"]
+    Imp --> T5["5. Combinatorial Search & CSP — (Pruned Decision Trees)"]
 
-    T1 --> T1_D["Structures: Arrays, Strings, Linked Lists, Sorted Intervals<br/>Order: Strict 1D Index 0 .. N-1<br/>Core Lever: Monotonicity &amp; Prefix Compression"]
-    T2 --> T2_D["Structures: Binary Trees, BSTs, Tries, N-ary Trees<br/>Order: Acyclic Parent-Child Hierarchy<br/>Core Lever: Subtree Independence"]
-    T3 --> T3_D["Structures: Directed/Undirected, Weighted, DAGs, Grids<br/>Order: Arbitrary Many-to-Many with Cycles<br/>Core Lever: Visited State &amp; Frontier Expansion"]
-    T4 --> T4_D["Structures: Sequences, Grids, Interval DP, Knapsacks<br/>Order: Directed State Transition DAG<br/>Core Lever: Overlapping Subproblems &amp; Optimal Substructure"]
-    T5 --> T5_D["Structures: Subsets, Permutations, Partitions, SAT<br/>Order: Implicit Decision Search Tree<br/>Core Lever: Feasibility Pruning &amp; Symmetry Breaking"]
+    T1 --> T1_D["Structures: Arrays, Strings, Linked Lists, Sorted Intervals — Order: Strict 1D Index 0 .. N-1 — Core Lever: Monotonicity & Prefix Compression"]
+    T2 --> T2_D["Structures: Binary Trees, BSTs, Tries, N-ary Trees — Order: Acyclic Parent-Child Hierarchy — Core Lever: Subtree Independence"]
+    T3 --> T3_D["Structures: Directed/Undirected, Weighted, DAGs, Grids — Order: Arbitrary Many-to-Many with Cycles — Core Lever: Visited State & Frontier Expansion"]
+    T4 --> T4_D["Structures: Sequences, Grids, Interval DP, Knapsacks — Order: Directed State Transition DAG — Core Lever: Overlapping Subproblems & Optimal Substructure"]
+    T5 --> T5_D["Structures: Subsets, Permutations, Partitions, SAT — Order: Implicit Decision Search Tree — Core Lever: Feasibility Pruning & Symmetry Breaking"]
 ```
 
 ### Diagram Legend — Reading Structures, Order, and Core Levers
@@ -581,15 +585,15 @@ Part 2 classified the **first axis** `(𝒟, R)`—*what the Feasible Set `ℱ(d
 
 ```mermaid
 flowchart TB
-    Mod["ORTHOGONAL DOMAIN MODIFIER<br/>6. Promise (𝒟_promise ⊂ 𝒟)<br/>Input guarantee paired with any Φ below"]
-    Out["COMPUTATIONAL PROBLEM CLASSES (Φ)<br/>How Query Φ Extracts Output y from ℱ(d)"]
+    Mod["ORTHOGONAL DOMAIN MODIFIER — 6. Promise (𝒟_promise ⊂ 𝒟) — Input guarantee paired with any Φ below"]
+    Out["COMPUTATIONAL PROBLEM CLASSES (Φ) — How Query Φ Extracts Output y from ℱ(d)"]
 
     Mod -.->|"narrows 𝒟 to 𝒟_promise"| Out
-    Out --> O1["1. Decision Problem<br/>Returns boolean (Yes / No)"]
-    Out --> O2["2. Search Problem<br/>Returns 1 feasible solution"]
-    Out --> O3["3. Optimization Problem<br/>Returns min / max score"]
-    Out --> O4["4. Counting Problem<br/>Returns total number of solutions"]
-    Out --> O5["5. Function &amp; Enumeration<br/>Returns transform f(d) or all ℱ(d)"]
+    Out --> O1["1. Decision Problem — Returns boolean (Yes / No)"]
+    Out --> O2["2. Search Problem — Returns 1 feasible solution"]
+    Out --> O3["3. Optimization Problem — Returns min / max score"]
+    Out --> O4["4. Counting Problem — Returns total number of solutions"]
+    Out --> O5["5. Function & Enumeration — Returns transform f(d) or all ℱ(d)"]
 ```
 
 ---
@@ -808,13 +812,13 @@ Parts 2 and 3 established two orthogonal axes: **how Instance (`𝒟`) + Feasibi
 
 ```mermaid
 flowchart LR
-    Step1["STEP 1: PICK INPUT ROW (Part 2)<br/>Instance Domain (𝒟) + Feasibility Relation (R)<br/>Shapes Feasible Set ℱ(d) &amp; Traversal"]
-    Step2["STEP 2: PICK OUTPUT COLUMN (Part 3)<br/>Computational Query (Φ) or Promise (𝒟_promise)<br/>Defines How ℱ(d) Maps to Answer A(d)"]
-    Step3["STEP 3: INTERSECT AT CELL<br/>Synthesize (𝒟, R) × Φ<br/>Resolve Materialization, Stopping, Key &amp; Bound"]
+    Step1["STEP 1: PICK INPUT ROW (Part 2) — Instance Domain (𝒟) + Feasibility Relation (R) — Shapes Feasible Set ℱ(d) & Traversal"]
+    Step2["STEP 2: PICK OUTPUT COLUMN (Part 3) — Computational Query (Φ) or Promise (𝒟_promise) — Defines How ℱ(d) Maps to Answer A(d)"]
+    Step3["STEP 3: INTERSECT AT CELL — Synthesize (𝒟, R) × Φ — Resolve Materialization, Stopping, Key & Bound"]
 
     Step1 --> Step3
     Step2 --> Step3
-    Step3 --> Result["RESULTING ARCHETYPE<br/>Governing Invariant + Algorithm + Time/Space Bound"]
+    Step3 --> Result["RESULTING ARCHETYPE — Governing Invariant + Algorithm + Time/Space Bound"]
 ```
 
 ---
@@ -886,15 +890,15 @@ Part 4 placed every problem `Π₁ = (𝒟, 𝒴, R, Φ)` into a cell of the 2D 
 
 ```mermaid
 flowchart TB
-    Hard["HARD DIRECT MATRIX CELL<br/>Direct search is exponential or boundary logic breaks"]
+    Hard["HARD DIRECT MATRIX CELL — Direct search is exponential or boundary logic breaks"]
 
-    Hard --> R1["1. Optimization → Decision<br/>Ask: Is feasibility monotonic in threshold X?"]
-    Hard --> R2["2. Search → Decision<br/>Ask: Need a concrete certificate from a boolean oracle?"]
-    Hard --> R3["3. Exact Count → Threshold Bound<br/>Ask: Counting exact K breaks sliding window?"]
+    Hard --> R1["1. Optimization → Decision — Ask: Is feasibility monotonic in threshold X?"]
+    Hard --> R2["2. Search → Decision — Ask: Need a concrete certificate from a boolean oracle?"]
+    Hard --> R3["3. Exact Count → Threshold Bound — Ask: Counting exact K breaks sliding window?"]
 
-    R1 --> M1["Parametric Search (Binary Search on Answer)<br/>O(log(Range) * T_check)"]
-    R2 --> M2["Self-Reducibility (Prefix Locking)<br/>O(N * size(Sigma) * T_decide)"]
-    R3 --> M3["Prefix Differencing<br/>AtMost(K) - AtMost(K - 1)"]
+    R1 --> M1["Parametric Search (Binary Search on Answer) — O(log(Range) * T_check)"]
+    R2 --> M2["Self-Reducibility (Prefix Locking) — O(N * size(Sigma) * T_decide)"]
+    R3 --> M3["Prefix Differencing — AtMost(K) - AtMost(K - 1)"]
 ```
 
 ### Reduction Overview — Shifting Across Matrix Columns
@@ -1056,10 +1060,10 @@ Parts 1–5 assembled the complete static problem-solving engine: shared notatio
 
 ```mermaid
 flowchart LR
-    S0["r=0 ('a')<br/>window [0..0] = 'a'<br/>maxLen = 1"]
-    S1["r=1 ('b')<br/>window [0..1] = 'ab'<br/>maxLen = 2"]
-    S2["r=2 ('c')<br/>window [0..2] = 'abc'<br/>maxLen = 3"]
-    S3["r=3 ('a' dup at 0)<br/>jump left = 0+1 = 1<br/>window [1..3] = 'bca'"]
+    S0["r=0 ('a') — window [0..0] = 'a' — maxLen = 1"]
+    S1["r=1 ('b') — window [0..1] = 'ab' — maxLen = 2"]
+    S2["r=2 ('c') — window [0..2] = 'abc' — maxLen = 3"]
+    S3["r=3 ('a' dup at 0) — jump left = 0+1 = 1 — window [1..3] = 'bca'"]
     S0 --> S1 --> S2 -->|"left never moves backward"| S3
 ```
 
@@ -1473,13 +1477,13 @@ function canPartition(nums: number[]): boolean {
 
 ```mermaid
 flowchart TB
-    R0["Row 0: try col = 1<br/>Board: .Q.."]
-    R0 --> P0["Row 1, col 0<br/>PRUNED: diag1 conflict"]
-    R0 --> P1["Row 1, col 1<br/>PRUNED: col conflict"]
-    R0 --> P2["Row 1, col 2<br/>PRUNED: diag2 conflict"]
-    R0 --> V3["Row 1, col 3 (Valid)<br/>Board: .Q.. / ...Q"]
-    V3 --> V0["Row 2, col 0 (Valid)<br/>Board: .Q.. / ...Q / Q..."]
-    V0 --> Sol["Row 3, col 2 (Leaf)<br/>Valid Solution Saved"]
+    R0["Row 0: try col = 1 — Board: .Q.."]
+    R0 --> P0["Row 1, col 0 — PRUNED: diag1 conflict"]
+    R0 --> P1["Row 1, col 1 — PRUNED: col conflict"]
+    R0 --> P2["Row 1, col 2 — PRUNED: diag2 conflict"]
+    R0 --> V3["Row 1, col 3 (Valid) — Board: .Q.. / ...Q"]
+    V3 --> V0["Row 2, col 0 (Valid) — Board: .Q.. / ...Q / Q..."]
+    V0 --> Sol["Row 3, col 2 (Leaf) — Valid Solution Saved"]
 ```
 
 ```typescript
@@ -2006,11 +2010,11 @@ In **Act II (Parts 7–9)**, we systematically **expand our perspective** by rel
 
 ```mermaid
 flowchart TB
-    Core["ACT I (PARTS 1–6): CORE STATIC MODEL<br/>Static d · Pre-written Π · 1-CPU Flat RAM · Exact Output"]
-    L1["PART 7 — PERSPECTIVE EXPANSION I<br/>Time, Mutation &amp; Computational Intractability<br/>Relaxes static d &amp; single-op cost; exposes exact-poly walls"]
-    L2["PART 8 — PERSPECTIVE EXPANSION II<br/>Systems Architecture, Hardware &amp; Production Scale<br/>Relaxes clean Π, flat RAM, benign inputs, 1 core &amp; exact SLAs"]
-    L3["PART 9 — PERSPECTIVE EXPANSION III<br/>Fundamental Limits, Duality &amp; Unifying Theory<br/>Proves walls (Ω, ≤_p), certifies optimality, formalizes escape hatches &amp; proofs"]
-    Loop["ACT III (PART 10): EXECUTABLE VERIFICATION<br/>Grounds invariants &amp; implementations in automated tests"]
+    Core["ACT I (PARTS 1–6): CORE STATIC MODEL — Static d · Pre-written Π · 1-CPU Flat RAM · Exact Output"]
+    L1["PART 7 — PERSPECTIVE EXPANSION I — Time, Mutation & Computational Intractability — Relaxes static d & single-op cost; exposes exact-poly walls"]
+    L2["PART 8 — PERSPECTIVE EXPANSION II — Systems Architecture, Hardware & Production Scale — Relaxes clean Π, flat RAM, benign inputs, 1 core & exact SLAs"]
+    L3["PART 9 — PERSPECTIVE EXPANSION III — Fundamental Limits, Duality & Unifying Theory — Proves walls (Ω, ≤_p), certifies optimality, formalizes escape hatches & proofs"]
+    Loop["ACT III (PART 10): EXECUTABLE VERIFICATION — Grounds invariants & implementations in automated tests"]
 
     Core --> L1
     L1 --> L2
@@ -2059,17 +2063,17 @@ Our first perspective shift relaxes **Assumptions 1 and 2** from Act I: the prob
 
 ```mermaid
 flowchart TB
-    Start["MUTATING STREAM d(t)<br/>Interleaved update() &amp; query() Calls"]
-    Q1{"Track dynamic connectivity<br/>or disjoint sets?"}
-    Q2{"Range queries over a<br/>mutable indexed array?"}
-    Q3{"Is the range operator<br/>invertible (e.g., +, XOR)?"}
-    Q4{"Evict least-recent keys<br/>or track running median?"}
+    Start["MUTATING STREAM d(t) — Interleaved update() & query() Calls"]
+    Q1{"Track dynamic connectivity — or disjoint sets?"}
+    Q2{"Range queries over a — mutable indexed array?"}
+    Q3{"Is the range operator — invertible (e.g., +, XOR)?"}
+    Q4{"Evict least-recent keys — or track running median?"}
 
-    DSU["Disjoint-Set (DSU)<br/>O(α(N)) amortized / O(N) S"]
-    BIT["Fenwick Tree (BIT)<br/>O(log N) / compact O(N) S"]
-    Seg["Iterative Segment Tree<br/>O(log N) / any associative monoid"]
-    LRU["LRU Cache<br/>O(1) get &amp; put / O(C) S"]
-    Med["Two-Heap MedianFinder<br/>O(log N) add / O(1) median"]
+    DSU["Disjoint-Set (DSU) — O(α(N)) amortized / O(N) S"]
+    BIT["Fenwick Tree (BIT) — O(log N) / compact O(N) S"]
+    Seg["Iterative Segment Tree — O(log N) / any associative monoid"]
+    LRU["LRU Cache — O(1) get & put / O(C) S"]
+    Med["Two-Heap MedianFinder — O(log N) add / O(1) median"]
 
     Start --> Q1
     Q1 -->|"Yes"| DSU
@@ -2330,14 +2334,14 @@ class MedianFinder {
 ```mermaid
 flowchart TB
     Start["NEW PROBLEM Π = (𝒟, 𝒴, R, Φ)"]
-    Q1{"Does R couple global choices<br/>without a small poly(N) Markov state key?"}
-    Q2{"Does the DP key depend on a<br/>numeric magnitude W (not length N)?"}
-    Q3{"Is Φ asking to COUNT all<br/>solutions in a cyclic/global R?"}
+    Q1{"Does R couple global choices — without a small poly(N) Markov state key?"}
+    Q2{"Does the DP key depend on a — numeric magnitude W (not length N)?"}
+    Q3{"Is Φ asking to COUNT all — solutions in a cyclic/global R?"}
 
-    Poly["TRACTABLE (P)<br/>Use Matrix Rows 1–4<br/>(Greedy, Graph, Polynomial DP)"]
-    Pseudo["PSEUDO-POLYNOMIAL (Weakly NP-Hard)<br/>O(N * W) works iff W is small;<br/>exponential in bit-length log2(W)"]
-    Strong["STRONGLY NP-HARD<br/>No poly(N, W) exact algo unless P = NP.<br/>Pivot: Renegotiate Π (Part 8), FPT, Approx, or ILP/SAT (Part 9)"]
-    SharpP["#P-COMPLETE<br/>Counting is harder than finding 1 solution.<br/>Pivot: Restrict to DAG, or Monte Carlo / MCMC sampling"]
+    Poly["TRACTABLE (P) — Use Matrix Rows 1–4 — (Greedy, Graph, Polynomial DP)"]
+    Pseudo["PSEUDO-POLYNOMIAL (Weakly NP-Hard) — O(N * W) works iff W is small; — exponential in bit-length log2(W)"]
+    Strong["STRONGLY NP-HARD — No poly(N, W) exact algo unless P = NP. — Pivot: Renegotiate Π (Part 8), FPT, Approx, or ILP/SAT (Part 9)"]
+    SharpP["#P-COMPLETE — Counting is harder than finding 1 solution. — Pivot: Restrict to DAG, or Monte Carlo / MCMC sampling"]
 
     Start --> Q1
     Q1 -->|"No (compact poly state)"| Poly
@@ -2409,10 +2413,10 @@ Part 7 relaxed static inputs and exposed complexity ceilings. Our second perspec
 
 ```mermaid
 flowchart LR
-    L1["L1 / L2 Cache<br/>~1–15 ns (1x–15x)<br/>Lever: Flat Typed Arrays &amp; CSR"]
-    RAM["Main RAM (DRAM)<br/>~100 ns (100x)<br/>Lever: Avoid Pointer Chasing"]
-    SSD["NVMe SSD<br/>~50 µs (50,000x)<br/>Lever: Page-Sized B-Trees &amp; LSM"]
-    NET["Network Round-Trip<br/>~0.5–80 ms (500,000x+)<br/>Lever: Local Shards &amp; Batching"]
+    L1["L1 / L2 Cache — ~1–15 ns (1x–15x) — Lever: Flat Typed Arrays & CSR"]
+    RAM["Main RAM (DRAM) — ~100 ns (100x) — Lever: Avoid Pointer Chasing"]
+    SSD["NVMe SSD — ~50 µs (50,000x) — Lever: Page-Sized B-Trees & LSM"]
+    NET["Network Round-Trip — ~0.5–80 ms (500,000x+) — Lever: Local Shards & Batching"]
 
     L1 -->|"~10x slower"| RAM
     RAM -->|"~500x slower"| SSD
@@ -2614,10 +2618,10 @@ Look back at Part 1.2's **Feasible Solution / Certificate (`w ∈ ℱ(d)`)**. A 
 
 ```mermaid
 flowchart LR
-    Primal["PRIMAL CERTIFICATE w ∈ ℱ(d)<br/>Proves Feasibility<br/>Bound: OPT ≤ cost(w)"]
-    Gap["STRONG DUALITY CHECK<br/>Does cost(w) == bound(λ)?"]
-    Dual["DUAL CERTIFICATE λ<br/>Proves No Better Solution Exists<br/>Bound: bound(λ) ≤ OPT"]
-    Optimal["GLOBAL OPTIMALITY PROVEN<br/>cost(w) = OPT = bound(λ)<br/>Verifiable in Polynomial Time!"]
+    Primal["PRIMAL CERTIFICATE w ∈ ℱ(d) — Proves Feasibility — Bound: OPT ≤ cost(w)"]
+    Gap["STRONG DUALITY CHECK — Does cost(w) == bound(λ)?"]
+    Dual["DUAL CERTIFICATE λ — Proves No Better Solution Exists — Bound: bound(λ) ≤ OPT"]
+    Optimal["GLOBAL OPTIMALITY PROVEN — cost(w) = OPT = bound(λ) — Verifiable in Polynomial Time!"]
 
     Primal --> Gap
     Dual --> Gap

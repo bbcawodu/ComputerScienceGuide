@@ -36,32 +36,44 @@ A tactical, bottom-up operational playbook for staying unstuck across **coding i
 
 ## 0. Quick Notation & Mental-Model Key
 
-Every symbol used in this playbook is defined below (one symbol per row) so this guide reads cleanly standalone and stays 100% aligned with [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet) and [Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components) of the Study Guide:
+You do **not** need to memorize these symbols up front. Every symbol used in this playbook is grouped into **3 small families** with how to say it aloud, a 1-line everyday meaning, and a tiny concrete example (staying 100% aligned with [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet) and [Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)):
 
-| Symbol | Plain-Word Meaning | Tactical Role in Interviews & Specs |
-| :--- | :--- | :--- |
-| `v ∈ S` | "`v` is an element of set `S`." *(`∈` pronounced "in".)* | Membership check (`S.has(v)`). |
-| `∅` | **Empty set** *(`∅` pronounced "empty set")*: set with zero elements. | Impossible instance (`ℱ(d) = ∅`) requiring a failure sentinel. |
-| `A ⊂ B` | **Strict subset** *(`⊂` pronounced "strict subset of")*: every item in `A` is in `B`, and `A ≠ B`. | Promised subdomain `𝒟_promise ⊂ 𝒟` narrowing legal inputs. |
-| `A ∪ B` | **Union** *(`∪` pronounced "union")*: items in `A`, in `B`, or both. | Combining candidate or shard sets. |
-| `A ∩ B` | **Intersection** *(`∩` pronounced "intersect")*: items in both `A` and `B`. | Checking whether two sets overlap (`A ∩ B = ∅`). |
-| `A × B` | **Cartesian product** *(`×` pronounced "cross")*: all ordered pairs `(a, b)`. | Nested-loop search universe (distinct from variable `x`). |
-| `A ⊔ B` | **Internal disjoint union** *(`⊔` pronounced "disjoint union" or "square cup")*: `A ∪ B` asserting `A ∩ B = ∅`. | Counting partitions with zero double-counting (`Part 5`). |
-| `ℕ` | **Natural numbers** *(`ℕ` pronounced "the natural numbers")*: non-negative integers (`0, 1, 2, …`). | Common boundary-convention overload (`0 ∈ ℕ` vs. `1 ∈ ℕ`). |
-| `𝒟` & `d` | **Input Domain (`𝒟`)** & **Input (`d ∈ 𝒟`)** (or promised subdomain `𝒟_promise`). | Clarified in Step 1: input types, scale `N`, magnitude `W`, preconditions. |
-| `𝒞` & `w` | **Candidate Space (`𝒞`)** & **Candidate (`w ∈ 𝒞`)** *(Witness World)*. | All well-formed proposed solutions—valid and invalid alike. |
-| `R` & `V(d, w)` | **Feasibility Relation (`R`)** / **Verifier (`V`)** *(Witness World)*. | The exact validity rules separating valid solutions from invalid guesses. |
-| `ℱ(d)` | **Feasible Set** *(Witness World)*: <code>{w ∈ 𝒞 &#124; R(d, w)}</code> — all valid solutions for `d`. | What brute force enumerates and invariants prune or compress. |
-| `𝒴` & `⊥` | **Output Codomain (`𝒴`)** & **Failure Sentinel (`⊥`, pronounced "bottom")** *(Output World)*. | Legal return type plus explicit sentinel (`null`, `-1`, `[]`) when `ℱ(d) = ∅`. |
-| `Φ` | **Computational Query / Objective** *(`Φ`, capital Phi, pronounced "fye"; Output World)*. | What you return (`Φ_decide`, `Φ_search`, `Φ_opt`, `Φ_count`, `Φ_func` / `Φ_enum`). |
-| `A(d)` | **Ground-Truth Answer Set** (`A(d) ⊆ 𝒴`, *`⊆` pronounced "subset of"*): all correct outputs for `d`. | Target contract your function output `y` must satisfy (`y ∈ A(d)`). |
-| `Π` | **Computational Problem** *(`Π`, capital Pi, pronounced "pie")*: full spec `(𝒟, 𝒴, R, Φ)`. | What you extract in Step 1 (coding) or negotiate upstream (system design). |
-| `I(s)` | **Loop / Structural Invariant**: property preserved on every step `s`. | Guardrail that eliminates brute force and anchors Step 4 recovery. |
-| `O(f)` | **Asymptotic upper bound** (`≤ c·f`, independent of input case). | Always pair with input case (e.g., *"worst-case `O(N log N)`"*). |
-| `Ω(f)` | **Asymptotic lower bound** (`Ω`, *capital Omega, pronounced "oh-MAY-guh"*; `≥ c·f`). | Speed limit (e.g., comparison sorting is `Ω(N log N)`). |
-| `Θ(f)` | **Asymptotic tight bound** (`Θ`, *capital Theta, pronounced "THAY-tuh"*): both `O` and `Ω`. | Exact growth rate up to constants. |
-| `#P` | **Counting complexity class** *(`#P` pronounced "sharp-P")*: counting all witnesses <code>&#124;ℱ(d)&#124;</code>. | Intractability red flag on cyclic graphs (`Part 7.3`). |
-| `T_∞` | **Span / Critical Path** *(`∞` pronounced "infinity")*: longest sequential dependency chain. | Parallel latency floor in Brent's Theorem (`Part 8.4`). |
+#### Family 1: Everyday Sets & Overlap
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Tactical Role in Interviews & Specs |
+| :--- | :--- | :--- | :--- |
+| `v ∈ S` — say **"`v` in `S`"** | Item `v` belongs to set `S` (`S.has(v)`). | `3 ∈ {1, 3, 5}` | Fast membership check. |
+| `∅` — say **"empty set"** | A set with zero elements (`{}`). | `ℱ(d) = ∅` | Impossible input requiring a failure sentinel (`null`/`-1`). |
+| `A ⊂ B` — say **"`A` is a strict subset of `B`"** | Every item in `A` is in `B`, and `A ≠ B`. | `𝒟_promise ⊂ 𝒟` | Extra guarantee (e.g., *"sorted"*) narrowing legal inputs. |
+| `A ∪ B` — say **"`A` union `B`"** | Everything in `A`, in `B`, or both. | `{1, 2} ∪ {2, 3} = {1, 2, 3}` | Combining candidate sets or shards. |
+| `A ∩ B` — say **"`A` intersect `B`"** *(intersection)* | Only items in **both** `A` and `B`. | `{1, 2} ∩ {2, 3} = {2}` | Testing whether two buckets overlap (`A ∩ B = ∅`). |
+| `A × B` — say **"`A` cross `B`"** | Every ordered pair `(a, b)` (distinct from variable `x`). | `{a, b} × {1, 2}` | Nested-loop search universe. |
+| `A ⊔ B` — say **"`A` disjoint union `B`"** *(square cup)* | `A ∪ B` asserting zero overlap (`A ∩ B = ∅`). | `Even ⊔ Odd = ℤ` | Partitioning counts with zero double-counting. |
+| `ℕ` — say **"the natural numbers"** | Whole counting numbers (`0, 1, 2, …`). | `0 ∈ ℕ` vs. `1 ∈ ℕ` | Classic boundary-convention check in specs. |
+
+#### Family 2: The Problem Anatomy (`Π`, capital Pi, "pie") — Anchored on Two-Sum (`nums = [2, 7, 11], target = 9`)
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Two-Sum Concrete Example | Tactical Role in Interviews |
+| :--- | :--- | :--- | :--- |
+| `𝒟` & `d` — say **"input type `𝒟`, input `d`"** | Legal input type and one concrete test case (`d ∈ 𝒟`). | `d = ([2, 7, 11], 9)` | Clarified in Step 1: types, scale `N`, preconditions. |
+| `𝒞` & `w` — say **"all candidates `𝒞`, guess `w`"** | Every well-formed guess, valid or invalid (`w ∈ 𝒞`). | All index pairs `[0,1], [0,2], [1,2]` | Defines the brute-force search universe. |
+| `R` & `V(d, w)` — say **"rules `R` / checker `V`"** | Exact pass/fail rules separating valid from invalid guesses. | `i < j && nums[i] + nums[j] === 9` | What you check in brute force and prune with invariants. |
+| `ℱ(d)` — say **"valid solutions for `d`"** | All candidates that pass rule `R`: <code>{w ∈ 𝒞 &#124; R(d, w)}</code>. | `{ [0, 1] }` | What brute force scans and DP/greedy compresses. |
+| `𝒴` & `⊥` — say **"return type `𝒴`, failure `⊥` (bottom)"** | Legal return type plus explicit "no answer" sentinel. | `[number, number] \| null` (`⊥ = null`) | Prevents undefined crashes when `ℱ(d) = ∅`. |
+| `Φ` *(capital Phi, "fye")* — say **"the goal / query"** | What to return: exists (`Φ_decide`), one (`Φ_search`), best (`Φ_opt`), count (`Φ_count`), or all (`Φ_enum`). | *"Return any one pair"* (`Φ_search`) | Dictates whether you can stop early or must scan all. |
+| `A(d)` — say **"correct answer set"** | All outputs your function is allowed to return (`A(d) ⊆ 𝒴`, *`⊆` = "subset of"*). | `{ [0, 1] }` | Exact contract your output `y` must satisfy (`y ∈ A(d)`). |
+| `Π` *(capital Pi, "pie")* — say **"the whole problem spec"** | Complete 4-part contract `(𝒟, 𝒴, R, Φ)`. | Full Two-Sum specification | Extracted in Step 1 (coding) or negotiated upstream (design). |
+| `I(s)` — say **"invariant at step `s`"** | Rule that stays true after every loop iteration `s`. | *"Map holds all seen values before `i`"* | Guardrail that kills brute force and powers Step 4 recovery. |
+
+#### Family 3: Runtime, Counting & Parallel Speed Limits
+
+| Symbol & Say It Aloud | 1-Line Plain Meaning | Tiny Concrete Example | Tactical Role in Interviews |
+| :--- | :--- | :--- | :--- |
+| `O(f)` — say **"at most like `f`"** | Upper scaling ceiling (`≤ c·f`; pair with worst/avg/best). | Worst-case `O(N log N)` | Think `≤` — always state which input case. |
+| `Ω(f)` *(capital Omega, "oh-MAY-guh")* — say **"at least like `f`"** | Lower scaling floor (`≥ c·f`). | Comparison sort is `Ω(N log N)` | Think `≥` — proves you can't beat this speed limit. |
+| `Θ(f)` *(capital Theta, "THAY-tuh")* — say **"tightly like `f`"** | Both `O(f)` and `Ω(f)` — exact growth rate. | Merge Sort is `Θ(N log N)` | Think `=` — exact scaling rate up to constants. |
+| `#P` — say **"sharp-P"** | Hard class for counting *all* valid solutions <code>&#124;ℱ(d)&#124;</code>. | Counting simple paths on cyclic graph | Intractability red flag — ask for approximation or DAG promise. |
+| `T_∞` *(`∞` = "infinity")* — say **"critical-path span"** | Longest chain of sequential steps that cannot run in parallel. | Serial lock bottleneck = `120ms` | Parallel latency floor even with infinite CPUs (Brent's Theorem). |
 
 ### One 4-Step Engine Across Every High-Pressure Context
 
@@ -81,17 +93,17 @@ Use this strict, time-boxed sequence on every coding prompt to prevent getting t
 
 ```mermaid
 flowchart TB
-    S1["STEP 1: REFINE &amp; BOUND (Max 2m)<br/>Extract Π = (𝒟, 𝒴, R, Φ) + Sentinel ⊥<br/>Run 5s Intractability Smell-Test"]
-    S2["STEP 2: CONCRETE BASELINE (Max 3m)<br/>State Brute Force via V(d, w) over 𝒞<br/>Lock In Worst-Case O(...) Floor"]
-    Check{"Stalled &gt; 60s<br/>on Baseline?"}
-    S2B["STEP 2B: EMERGENCY UNBLOCKER<br/>Shrink d to N = 2..3 -&gt; Trace Out Loud<br/>Define V(d, w) First -&gt; Scan 𝒞"]
-    S3["STEP 3: STRUCTURAL LENSES (1 at a Time)<br/>1. Input / Topology &amp; Dynamic (𝒟, R)<br/>2. Reduction / Greedy Collapse (R, Φ)<br/>3. Witness vs. Output Separation (𝒴, Φ)"]
-    S4["STEP 4: NARRATED RECOVERY<br/>Name Broken Invariant I(s) Neutrally<br/>Update State / Boundary &amp; Keep Moving"]
+    S1["STEP 1: REFINE & BOUND (Max 2m) — Extract Problem Spec (D, Y, R, Phi) + Sentinel | Run 5s Intractability Check"]
+    S2["STEP 2: CONCRETE BASELINE (Max 3m) — State Brute Force Checker V(d, w) over C | Lock Worst-Case O(...) Floor"]
+    Check{"Stalled > 60s on Baseline?"}
+    S2B["STEP 2B: EMERGENCY UNBLOCKER — Shrink Input to N = 2..3 -> Trace Out Loud -> Define V(d, w) First"]
+    S3["STEP 3: STRUCTURAL LENSES (1 at a Time) — 1. Input Topology (D, R) | 2. Reduction / Greedy (R, Phi) | 3. Witness vs Output (Y, Phi)"]
+    S4["STEP 4: NARRATED RECOVERY — Name Broken Invariant I(s) Neutrally -> Update State or Boundary -> Keep Moving"]
 
     S1 --> S2 --> Check
     Check -->|"Yes"| S2B --> S3
     Check -->|"No"| S3
-    S3 -->|"Edge case / bottleneck hit"| S4
+    S3 -->|"Edge case or bottleneck hit"| S4
     S4 --> S3
 ```
 
@@ -187,13 +199,13 @@ Adapt the same 4-step anti-freeze loop to Staff+ architecture rounds—aligning 
 
 ```mermaid
 flowchart LR
-    D1["STEP 1: BOUND &amp; NEGOTIATE Π (4m)<br/>QPS, SLAs &amp; 𝒟_promise Quotas<br/>Lock Safety / Liveness Invariant"]
-    D2["STEP 2: SINGLE-NODE BASELINE (4m)<br/>Functionally Correct End-to-End<br/>Name Exact I/O or p99 Ceiling"]
-    D3["STEP 3: ARCHITECTURAL LENSES<br/>1. Ingestion, Layout &amp; Shards (8.2/8.4)<br/>2. Consistency &amp; Span T_inf (8.1/8.4)<br/>3. Read Models &amp; Sketches (8.5)"]
-    D4["STEP 4: FAILURE-MODE PIVOT<br/>Name Broken Assumption + Blast Radius<br/>Apply One Targeted Mitigation"]
+    D1["STEP 1: BOUND & NEGOTIATE (4m) — QPS, SLAs, Caller Quotas | Lock Safety / Liveness Invariant"]
+    D2["STEP 2: SINGLE-NODE BASELINE (4m) — End-to-End Correct Flow | Name Exact I/O or p99 Ceiling"]
+    D3["STEP 3: ARCHITECTURAL LENSES — 1. Ingestion & Shards | 2. Consistency & Span | 3. Read Models & Sketches"]
+    D4["STEP 4: FAILURE-MODE PIVOT — Name Broken Assumption + Blast Radius | Apply One Targeted Mitigation"]
 
     D1 --> D2 --> D3
-    D3 -->|"Hot shard / outage injected"| D4
+    D3 -->|"Hot shard or outage injected"| D4
     D4 --> D3
 ```
 
@@ -225,11 +237,11 @@ Use this time-boxed protocol whenever a definition, symbol, or prose claim in a 
 
 ```mermaid
 flowchart LR
-    Trig["AMBIGUOUS SYMBOL / CLAIM<br/>Looks partial or contradictory"]
-    R1["1. Scoped Overload<br/>Which namespace is active?"]
-    R2["2. Call Site (&lt;2m Cap)<br/>Jump to first equation / proof"]
-    R3["3. Union Placeholder<br/>Log Term = [A | B], read ahead"]
-    R4["4. Bug Report &amp; Blast Radius<br/>Spot hidden precondition, keep moving"]
+    Trig["AMBIGUOUS SYMBOL / CLAIM — Looks partial or contradictory"]
+    R1["1. Scoped Overload — Which namespace is active?"]
+    R2["2. Call Site (<2m Cap) — Jump to first equation or proof"]
+    R3["3. Union Placeholder — Log Term = [Def A | Def B], read ahead"]
+    R4["4. Bug Report & Blast Radius — Spot hidden precondition, keep moving"]
 
     Trig --> R1 --> R2 --> R3 --> R4
 ```
