@@ -38,7 +38,8 @@ Use conservative numbers. Executives trust a **conservative estimate they can ve
 ### Equation 1: Developer Friction → Reclaimed Headcount (`FTEs` & `$`)
 $$\text{Annual Friction Cost} = N_{\text{engineers}} \times H_{\text{wasted/wk}} \times 50\text{ wks} \times \$150/\text{hr}_{\text{loaded}}$$
 
-*(Note: A fully loaded US Senior/Staff engineer—salary + benefits + payroll tax + overhead—costs roughly `$250K–$350K/yr`, or `~$125–$175/hr`.)*
+* **Read aloud (plain English):** *(Number of affected people) × (hours wasted each week) × (50 work weeks/year) × ($150/hr fully loaded cost).*
+* *(Note: A fully loaded US Senior/Staff engineer—salary + benefits + payroll tax + overhead—costs roughly `$250K–$350K/yr`, or `~$125–$175/hr`; `FTE` = Full-Time Equivalent headcount.)*
 
 * **Worked Example (Build-Once SPA + Automated Live PR Previews):**
   * **Baseline friction:** 15 engineers + 5 QA spend conservatively `3 hrs/week` fighting shared staging environments, waiting on environment-specific rebuilds, or pulling branches locally to verify UI changes.
@@ -49,6 +50,8 @@ $$\text{Annual Friction Cost} = N_{\text{engineers}} \times H_{\text{wasted/wk}}
 ### Equation 2: Playback / Product Reliability → Protected ARR (Retention Math)
 $$\text{Protected ARR} = N_{\text{affected users}} \times \Delta\text{Churn Rate} \times \text{ARPU}_{\text{annual}}$$
 
+* **Read aloud (plain English):** *(Users hitting the bug) × (percentage fewer users who cancel — `Δ` = "change in") × (yearly revenue per user, `ARPU`, giving protected Annual Recurring Revenue `ARR`).*
+
 * **Worked Example (`dash.js` Legacy TV Tuning + Tizen 3 Widevine Fix):**
   * **Baseline cohort:** Suppose legacy TVs represent `8%` of `20M` paid subscribers (`1.6M` subscribers) at `$10/mo` (`$120/yr` ARPU).
   * **Conservative churn impact:** If eliminating playback failures and rebuffer stalls saves just **`0.5%`** of that cohort from canceling over a year (`8,000` retained subscribers):
@@ -58,12 +61,16 @@ $$\text{Protected ARR} = N_{\text{affected users}} \times \Delta\text{Churn Rate
 ### Equation 3: Infrastructure / CDN / Cloud Optimization → Direct OpEx
 $$\text{Annual OpEx Saved} = (\text{Old Unit Cost} - \text{New Unit Cost}) \times \text{Annual Volume}$$
 
+* **Read aloud (plain English):** *(How much cheaper each request/GB becomes) × (how many requests/GB happen per year) = yearly operating expense (`OpEx`) saved.*
+
 * **Worked Example (CDN Cache-Hit Ratio & Origin Shield):**
   * Raising CDN Cache-Hit Ratio from `90%` to `98%` cuts origin traffic by **5×** (`10%` miss rate → `2%` miss rate), reducing S3/origin egress bills and origin compute autoscaling headroom by up to `80%`.
 
 ### Equation 4: Schedule / Scope Risk → Expected Failure Cost *(The Anti-Crunch Memo)*
 Never argue *"this deadline is unfair / impossible"* in isolation. Quantify the **expected cost of each option**:
 $$\text{Expected Cost of Crunch} = P(\text{P0 Outage/Cert Failure}) \times \text{Cost of Delay} + P(\text{Engineer Attrition}) \times \$200\text{K}$$
+
+* **Read aloud (plain English):** *(Chance of a severe outage/certification fail × dollar cost of delay) + (chance an engineer quits × $200K replacement cost).*
 
 * Replacing one experienced Staff Engineer costs `$150K–$250K+` in recruiting, ramp-up time, and lost institutional knowledge—meaning "free" 70-hour weeks are actually the **most expensive** way to hit a date.
 
