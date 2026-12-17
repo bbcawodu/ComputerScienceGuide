@@ -271,6 +271,8 @@ Many elite hands-on engineers solve L6/L7 architectural problems **intuitively**
 
 Fixing this gap does not require hype or buzzword stuffing. It requires pairing **one precise architectural term** with **one plain-language explanation** and **one measurable team/product outcome**.
 
+**Full Playbook:** For the complete 22-pattern Vocabulary Atlas across Client, Distributed Systems, Security/FinOps, Delivery, and AI/LLM Orchestration plus 8 timed active-recall pre-call drills, see **[Principal Intuition-to-Executive Communication Playbook](./principal_intuition_to_executive_communication_guide.md)**.
+
 ### Personal Translation Playbook (Intuitive Mechanism → Executive Framing)
 
 - **Intuitive Mechanism:** Keeping device, browser, or vendor quirks out of UI and core domain logic behind simple capability flags or interfaces.
