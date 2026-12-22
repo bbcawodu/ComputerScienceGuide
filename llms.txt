@@ -1,0 +1,19 @@
+# Computer Science & Principal Engineering Guide
+
+> Strictly isolated, Jest-verified TypeScript algorithms, computer science foundations, computational theory, and Principal systems engineering playbooks.
+
+## Primary Entrypoints
+- [README](./README.md): Repository overview, study tracks, and test command
+- [Documentation Hub](./docs/README.md): Diataxis hub and 60-minute mastery track
+- [Codebase Tour](./CODEBASE_TOUR.md): Directory map of all 14 DSA folders and 6 guides
+- [Focused Agent Setup](./docs/agent-setup.md): Isolation rules, Socratic contract, and Jest gate
+- [Socratic AI Tutor Playbook](./docs/how-to/ai-assisted-development.md): Single-entrypoint workflow, 3-tier routing, teardown, and anti-atrophy habits
+
+## Core Guides & Contracts
+- [Algorithmic Problem Structures](./guides/cs-foundations/algorithmic_problem_structures_study_guide.md)
+- [Computational Theory from First Principles](./guides/cs-foundations/computational_theory_from_first_principles.md)
+- [Anti-Freeze Interview Prep Guide](./guides/cs-foundations/anti-freeze-interview-prep-guide.md)
+- [Principal Systems Breadth](./guides/principal-engineering/principal_systems_breadth_guide.md)
+- [Principal RFC & Business Impact](./guides/principal-engineering/principal_rfc_and_business_impact_guide.md)
+- [Intuition-to-Executive Communication](./guides/principal-engineering/principal_intuition_to_executive_communication_guide.md)
+- [Repository Conventions & Rigor Contract](./docs/reference/repository-conventions-and-rigor-contract.md)

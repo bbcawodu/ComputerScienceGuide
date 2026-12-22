@@ -8,7 +8,7 @@
 [![Jest Tested](https://img.shields.io/badge/Jest-Code%20%26%20Guide%20Tests-22c55e.svg)](#1-local-prerequisites--verification)
 [![Engineering RFCs](https://img.shields.io/badge/Specs-engineering--rfcs-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 
-**Jump to:** &nbsp; [**📖 README →**](./README.md) &nbsp;·&nbsp; [**🧮 CS Foundations →**](./guides/cs-foundations/algorithmic_problem_structures_study_guide.md) &nbsp;·&nbsp; [**♾️ Computational Theory →**](./guides/cs-foundations/computational_theory_from_first_principles.md) &nbsp;·&nbsp; [**🏗️ Principal Systems →**](./guides/principal-engineering/principal_systems_breadth_guide.md) &nbsp;·&nbsp; [**⚙️ Algorithms →**](./algorithms/) &nbsp;·&nbsp; [**📐 Engineering RFCs ↗**](https://github.com/bbcawodu/engineering-rfcs)
+**Jump to:** &nbsp; [**📖 README →**](./README.md) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤖 AI Tutor Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧮 CS Foundations →**](./guides/cs-foundations/algorithmic_problem_structures_study_guide.md) &nbsp;·&nbsp; [**♾️ Computational Theory →**](./guides/cs-foundations/computational_theory_from_first_principles.md) &nbsp;·&nbsp; [**🏗️ Principal Systems →**](./guides/principal-engineering/principal_systems_breadth_guide.md) &nbsp;·&nbsp; [**⚙️ Algorithms →**](./algorithms/) &nbsp;·&nbsp; [**📐 Engineering RFCs ↗**](https://github.com/bbcawodu/engineering-rfcs)
 
 </div>
 
@@ -37,12 +37,16 @@ npm test
 
 ---
 
-## 3. Companion Engineering Orgs (npm Publishing & AWS Onboarding)
+## 3. Companion Engineering Specifications
 
-This repository is strictly a personal study-guide and DSA workspace — it does **not** publish npm packages or provision AWS infrastructure. For npm publishing (`npmjs.org` Org `NPM_TOKEN`) and AWS CDK onboarding across the companion engineering ecosystems, see each repo's `CONTRIBUTING.md`:
+This repository is strictly a self-contained computer science study-guide and TypeScript DSA workspace — it does **not** publish npm packages or provision cloud infrastructure. General software engineering standards and executable RFC workflows live in the standalone companion repository:
 
-- **Engineering RFCs (v2.6 Executable Manifest & FM-5 Parity Gate):** https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md
-- **Build-Once SPA Platform (`@build-once-spa/*`):** https://github.com/build-once-spa/Build-Once-SPA-Platform/blob/main/CONTRIBUTING.md
-- **OpenWebClient Components (`@openwebclient/*`):** https://github.com/openwebclient/openwebclient/blob/main/CONTRIBUTING.md
-- **Media Composer (`best-media-software-system-ever`):** https://github.com/openwebclient/best-media-software-system-ever/blob/main/CONTRIBUTING.md
-- **Security Plane (AWS Serverless IAM & OTT Edge):** https://github.com/openwebclient/openclient-security-plane/blob/main/CONTRIBUTING.md
+- **Engineering RFCs (`CONTRIBUTING.md`):** https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md
+
+---
+
+## Where to Go Next
+
+- **Documentation Hub →** [Diataxis Study & Contributor Hub](./docs/README.md)
+- **Socratic AI Workflow →** [AI-Assisted Study & Development Playbook](./docs/how-to/ai-assisted-development.md)
+- **Codebase Map →** [Codebase Tour](./CODEBASE_TOUR.md)
