@@ -15,7 +15,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.43',
+    rfcRef: 'v2.42',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -72,7 +72,7 @@ export default defineGovernanceConfig({
     coreFile: 'core.md',
     targets: [{ kind: 'agents-md', path: 'AGENTS.md' }],
     budgets: { alwaysLoadedBytes: 8192 },
-    rfc: { ref: 'v2.43' },
+    rfc: { ref: 'v2.42' },
   },
   repoScaffolds: {
     workflows: {
