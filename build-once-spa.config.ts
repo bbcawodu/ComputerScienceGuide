@@ -81,6 +81,7 @@ export default defineGovernanceConfig({
         configPath: 'build-once-spa.config.ts',
         nodeVersionFile: '.nvmrc',
         runInstall: true,
+        typecheckCommand: '',
         lintCommand: 'npm run lint',
         testCommand: 'npm test',
         extraCommand: 'npm run context:check && npm run repo:check && npm run doc:budget',
