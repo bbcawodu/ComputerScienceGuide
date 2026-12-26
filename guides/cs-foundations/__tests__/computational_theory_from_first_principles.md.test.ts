@@ -29,7 +29,13 @@ function collectSlugs(markdown: string): Set<string> {
   return slugs;
 }
 
-function loadTheoryExports(): Record<string, any> {
+interface DynamicModuleValue {
+  (...args: readonly unknown[]): unknown;
+  new (...args: readonly unknown[]): DynamicModuleValue;
+  readonly [key: string]: DynamicModuleValue;
+}
+
+function loadTheoryExports(): Record<string, DynamicModuleValue> {
   const blocks = Array.from(THEORY_TEXT.matchAll(/```typescript\n([\s\S]*?)```/g), (m) => m[1]);
   const combinedSource =
     blocks.join("\n\n") +
@@ -81,9 +87,10 @@ function loadTheoryExports(): Record<string, any> {
     throw new Error("Failed to transpile extracted TypeScript blocks from computational theory guide.");
   }
 
-  const sandbox: Record<string, any> = { module: { exports: {} }, exports: {} };
+  const vmModule: { exports: Record<string, DynamicModuleValue> } = { exports: {} };
+  const sandbox: Record<string, unknown> = { module: vmModule, exports: vmModule.exports };
   vm.runInNewContext(transformed.code, sandbox);
-  return sandbox.module.exports;
+  return vmModule.exports;
 }
 
 function createRng(seed: number): () => number {
