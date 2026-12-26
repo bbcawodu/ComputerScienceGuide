@@ -6,7 +6,13 @@ import { transformSync } from "@babel/core";
 const GUIDE_PATH = path.join(__dirname, "..", "algorithmic_problem_structures_study_guide.md");
 const GUIDE_TEXT = fs.readFileSync(GUIDE_PATH, "utf8");
 
-function loadGuideExports(): Record<string, any> {
+interface DynamicModuleValue {
+  (...args: readonly unknown[]): unknown;
+  new (...args: readonly unknown[]): DynamicModuleValue;
+  readonly [key: string]: DynamicModuleValue;
+}
+
+function loadGuideExports(): Record<string, DynamicModuleValue> {
   const blocks = Array.from(GUIDE_TEXT.matchAll(/```typescript\n([\s\S]*?)```/g), (m) => m[1]);
   const combinedSource =
     blocks.join("\n\n") +
@@ -69,9 +75,10 @@ function loadGuideExports(): Record<string, any> {
     throw new Error("Failed to transpile extracted TypeScript blocks from the study guide.");
   }
 
-  const sandbox: Record<string, any> = { module: { exports: {} }, exports: {} };
+  const vmModule: { exports: Record<string, DynamicModuleValue> } = { exports: {} };
+  const sandbox: Record<string, unknown> = { module: vmModule, exports: vmModule.exports };
   vm.runInNewContext(transformed.code, sandbox);
-  return sandbox.module.exports;
+  return vmModule.exports;
 }
 
 // Deterministic LCG PRNG for reproducible property-based tests
