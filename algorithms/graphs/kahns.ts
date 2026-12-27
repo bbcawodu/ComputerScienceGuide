@@ -5,8 +5,12 @@ export function buildGraph(numCourses: number, prerequisites: number[][]): Recor
         graph[i] = [];
     }
 
-    for (let [course, prerequisite] of prerequisites) {
-        graph[prerequisite].push(course);
+    for (const edge of prerequisites) {
+        const course = edge[0];
+        const prerequisite = edge[1];
+        if (course === undefined || prerequisite === undefined) continue;
+        const adj = (graph[prerequisite] ??= []);
+        adj.push(course);
     }
 
     return graph;
@@ -14,30 +18,32 @@ export function buildGraph(numCourses: number, prerequisites: number[][]): Recor
 
 export function runKahns(courseGraph: Record<number, number[]>): number[] {
     const indegrees: Record<number, number> = {};
-    for (let node in courseGraph) {
+    for (const node in courseGraph) {
         indegrees[node] = 0;
     }
-    for (let node in courseGraph) {
-        for (let neighbor of courseGraph[node]) {
-            indegrees[neighbor]++;
+    for (const node in courseGraph) {
+        for (const neighbor of courseGraph[node] ?? []) {
+            indegrees[neighbor] = (indegrees[neighbor] ?? 0) + 1;
         }
     }
 
     const traversalQueue: number[] = [];
-    for (let node in courseGraph) {
+    for (const node in courseGraph) {
         if (indegrees[node] === 0) {
             traversalQueue.push(Number(node));
         }
     }
 
-    let ordering: number[] = [];
+    const ordering: number[] = [];
     while (traversalQueue.length > 0) {
-        let top = traversalQueue.shift();
-        ordering.push(Number(top));
+        const top = traversalQueue.shift();
+        if (top === undefined) continue;
+        ordering.push(top);
 
-        for (let neighbor of courseGraph[Number(top)]) {
-            indegrees[neighbor]--;
-            if (indegrees[neighbor] === 0) {
+        for (const neighbor of courseGraph[top] ?? []) {
+            const nextIndegree = (indegrees[neighbor] ?? 0) - 1;
+            indegrees[neighbor] = nextIndegree;
+            if (nextIndegree === 0) {
                 traversalQueue.push(neighbor);
             }
         }

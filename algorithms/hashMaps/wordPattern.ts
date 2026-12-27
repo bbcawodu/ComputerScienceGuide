@@ -54,6 +54,9 @@ export const wordPattern = (pattern: string, s: string): boolean => {
     for (let i = 0; i < pattern.length; i++) {
         const patternLetter = pattern[i];
         const matchingWord = stringWords[i];
+        if (patternLetter === undefined || matchingWord === undefined) {
+            return false;
+        }
         const bijectionMapping = bijectionMap[patternLetter];
 
         if (bijectionMapping === undefined) {

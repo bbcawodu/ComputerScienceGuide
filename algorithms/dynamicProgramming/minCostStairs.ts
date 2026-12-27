@@ -51,16 +51,15 @@ const getMinCostClimbingStairs = (cost: number[]): number => {
 };
 
 const getMinCostClimbingStairsIterative = (cost: number[]): number => {
-    const calculatedCosts: (null | number)[] = new Array(cost.length).fill(null);
+    const calculatedCosts: (null | number)[] = new Array<null | number>(cost.length).fill(null);
 
     for (let i = 0; i < cost.length; i++) {
+        const stepCost = cost[i] ?? 0;
         const costFrom1StepBack = (calculatedCosts[i - 1] ?? 0) + (
-            (i === cost.length - 1) ?
-                0 :
-                cost[i]
+            (i === cost.length - 1) ? 0 : stepCost
         );
 
-        const costFrom2StepsBack = cost[i]  + (calculatedCosts[i - 2] ?? 0);
+        const costFrom2StepsBack = stepCost + (calculatedCosts[i - 2] ?? 0);
 
         const minCost = Math.min(
             costFrom1StepBack,
@@ -85,21 +84,21 @@ const getMinCostClimbingStairsRecursive = (
         return 0;
     }
 
-    if (calculatedCosts[currentStep] !== null) {
-        return calculatedCosts[currentStep];
+    const cachedCost = calculatedCosts[currentStep];
+    if (cachedCost !== null && cachedCost !== undefined) {
+        return cachedCost;
     }
 
+    const stepCost = cost[currentStep] ?? 0;
     const costFrom1StepBack = getMinCostClimbingStairsRecursive(
         cost,
         currentStep - 1,
         calculatedCosts
     ) + (
-        (currentStep === cost.length - 1) ?
-            0 :
-            cost[currentStep]
+        (currentStep === cost.length - 1) ? 0 : stepCost
     );
 
-    const costFrom2StepsBack = cost[currentStep] + getMinCostClimbingStairsRecursive(
+    const costFrom2StepsBack = stepCost + getMinCostClimbingStairsRecursive(
         cost,
         currentStep - 2,
         calculatedCosts
@@ -114,6 +113,8 @@ const getMinCostClimbingStairsRecursive = (
 
     return minCost;
 };
+
+void getMinCostClimbingStairsRecursive;
 
 const test = () => {
     let cost = [10,15,20];

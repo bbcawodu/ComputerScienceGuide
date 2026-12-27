@@ -32,16 +32,16 @@ export const getAverageOfLevelsInBinaryTree = (root: TreeNode | null): number[] 
 };
 
 function bfsTreeWithAverages(root: TreeNode): number[] {
-    const averages = [];
-    const traversalQueue = [];
-    traversalQueue.push(root);
+    const averages: number[] = [];
+    const traversalQueue: TreeNode[] = [root];
 
     while (traversalQueue.length > 0) {
         let currentLevelTotal = 0;
-        let currentLevelCount = traversalQueue.length;
+        const currentLevelCount = traversalQueue.length;
 
-        for (let i=0; i < currentLevelCount; i++) {
-            const currentNode = traversalQueue.shift() as TreeNode;
+        for (let i = 0; i < currentLevelCount; i++) {
+            const currentNode = traversalQueue.shift();
+            if (!currentNode) continue;
             currentLevelTotal += currentNode.val;
 
             if (currentNode.left) {
@@ -52,7 +52,7 @@ function bfsTreeWithAverages(root: TreeNode): number[] {
             }
         }
 
-        averages.push(currentLevelTotal/currentLevelCount);
+        averages.push(currentLevelTotal / currentLevelCount);
     }
 
     return averages;

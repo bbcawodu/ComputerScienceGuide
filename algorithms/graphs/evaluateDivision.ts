@@ -1,118 +1,111 @@
-/*
-You are given an array of variable pairs equations and an array of real numbers values, where equations[i] = [Ai, Bi] and values[i] represent the equation Ai / Bi = values[i]. Each Ai or Bi is a string that represents a single variable.
-
-You are also given some queries, where queries[j] = [Cj, Dj] represents the jth query where you must find the answer for Cj / Dj = ?.
-
-Return the answers to all queries. If a single answer cannot be determined, return -1.0.
-
-Note: The input is always valid. You may assume that evaluating the queries will not result in division by zero and that there is no contradiction.
-
-Note: The variables that do not occur in the list of equations are undefined, so the answer cannot be determined for them.
-
- 
-
-Example 1:
-
-Input: equations = [["a","b"],["b","c"]], values = [2.0,3.0], queries = [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]
-Output: [6.00000,0.50000,-1.00000,1.00000,-1.00000]
-Explanation: 
-Given: a / b = 2.0, b / c = 3.0
-queries are: a / c = ?, b / a = ?, a / e = ?, a / a = ?, x / x = ? 
-return: [6.0, 0.5, -1.0, 1.0, -1.0 ]
-note: x is undefined => -1.0
-Example 2:
-
-Input: equations = [["a","b"],["b","c"],["bc","cd"]], values = [1.5,2.5,5.0], queries = [["a","c"],["c","b"],["bc","cd"],["cd","bc"]]
-Output: [3.75000,0.40000,5.00000,0.20000]
-Example 3:
-
-Input: equations = [["a","b"]], values = [0.5], queries = [["a","b"],["b","a"],["a","c"],["x","y"]]
-Output: [0.50000,2.00000,-1.00000,-1.00000]
- 
-
-Constraints:
-
-1 <= equations.length <= 20
-equations[i].length == 2
-1 <= Ai.length, Bi.length <= 5
-values.length == equations.length
-0.0 < values[i] <= 20.0
-1 <= queries.length <= 20
-queries[i].length == 2
-1 <= Cj.length, Dj.length <= 5
-Ai, Bi, Cj, Dj consist of lower case English letters and digits.
-*/
-
-function calcEquation(equations: string[][], values: number[], queries: string[][]): number[] {
-    // Build graph of variable connections
-    // (an edge represents multiplication and the weight is the constant)
-    const variableGraph = buildVariableGraph(equations, values);
-
-    // Use graph to express numerator in terms of denominator
-    // (Follow graph from numerator to denominator)
-    const queryResults = [];
-    for (let query of queries) {
-        queryResults.push(dfs(query[0], query[1], variableGraph));
-    }
-
-    return queryResults;
+interface GraphEdge {
+  readonly node: string;
+  readonly weight: number;
 }
 
-function buildVariableGraph(equations: string[][], values: number[]): Record<any, any> {
-    const variablesGraph: Record<any, any> = {};
+type VariableGraph = Record<string, GraphEdge[]>;
 
-    for (let i = 0; i < equations.length; i++) {
-        const [firstVariable, secondVariable] = equations[i];
-        const value = values[i];
+function calcEquation(
+  equations: readonly (readonly [string, string])[],
+  values: readonly number[],
+  queries: readonly (readonly [string, string])[],
+): number[] {
+  const variableGraph = buildVariableGraph(equations, values);
+  const queryResults: number[] = [];
 
-        const firstVariableNeighbor = {
-            node: secondVariable,
-            weight: value
-        };
-        if (!variablesGraph[firstVariable]) {
-            variablesGraph[firstVariable] = [firstVariableNeighbor];
-        } else {
-            variablesGraph[firstVariable].push(firstVariableNeighbor);
-        }
+  for (const [numerator, denominator] of queries) {
+    queryResults.push(dfs(numerator, denominator, variableGraph));
+  }
 
-        const secondVariableNeighbor = {
-            node: firstVariable,
-            weight: 1/value
-        };
-        if (!variablesGraph[secondVariable]) {
-            variablesGraph[secondVariable] = [secondVariableNeighbor];
-        } else {
-            variablesGraph[secondVariable].push(secondVariableNeighbor);
-        }
-    }
-
-    return variablesGraph;
+  return queryResults;
 }
 
-function dfs(start: string, end: string, variableGraph: Record<any, any>, visited = new Map()): number {
-    if (!variableGraph[start] || !variableGraph[end]) {
-        return -1;
-    }
-    if (start === end) {
-        return 1;
-    }
+function buildVariableGraph(
+  equations: readonly (readonly [string, string])[],
+  values: readonly number[],
+): VariableGraph {
+  const variablesGraph: VariableGraph = {};
 
-    visited.set(start, 1);
-
-    for (let neighbor of variableGraph[start]) {
-        if (!visited.has(neighbor.node)) {
-            const product = dfs(neighbor.node, end, variableGraph, visited);
-            if (product !== -1) {
-                return product * neighbor.weight;
-            }
-        }
+  for (let i = 0; i < equations.length; i++) {
+    const equation = equations[i];
+    const value = values[i];
+    if (!equation || value === undefined) {
+      continue;
     }
 
+    const [firstVariable, secondVariable] = equation;
+    const forwardEdge: GraphEdge = { node: secondVariable, weight: value };
+    const forwardList = variablesGraph[firstVariable];
+    if (forwardList) {
+      forwardList.push(forwardEdge);
+    } else {
+      variablesGraph[firstVariable] = [forwardEdge];
+    }
+
+    const reverseEdge: GraphEdge = { node: firstVariable, weight: 1 / value };
+    const reverseList = variablesGraph[secondVariable];
+    if (reverseList) {
+      reverseList.push(reverseEdge);
+    } else {
+      variablesGraph[secondVariable] = [reverseEdge];
+    }
+  }
+
+  return variablesGraph;
+}
+
+function dfs(
+  start: string,
+  end: string,
+  variableGraph: VariableGraph,
+  visited = new Set<string>(),
+): number {
+  const neighbors = variableGraph[start];
+  if (!neighbors || !variableGraph[end]) {
     return -1;
+  }
+  if (start === end) {
+    return 1;
+  }
+
+  visited.add(start);
+
+  for (const neighbor of neighbors) {
+    if (!visited.has(neighbor.node)) {
+      const product = dfs(neighbor.node, end, variableGraph, visited);
+      if (product !== -1) {
+        return product * neighbor.weight;
+      }
+    }
+  }
+
+  return -1;
 }
 
-let equations = [["a","b"],["b","c"]], values = [2.0,3.0], queries = [["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]];
-console.log(calcEquation(equations, values, queries)); // Output: [6.00000,0.50000,-1.00000,1.00000,-1.00000]
+const equations1: readonly [string, string][] = [
+  ['a', 'b'],
+  ['b', 'c'],
+];
+const values1 = [2.0, 3.0];
+const queries1: readonly [string, string][] = [
+  ['a', 'c'],
+  ['b', 'a'],
+  ['a', 'e'],
+  ['a', 'a'],
+  ['x', 'x'],
+];
+console.log(calcEquation(equations1, values1, queries1));
 
-equations = [["a","b"],["b","c"],["bc","cd"]], values = [1.5,2.5,5.0], queries = [["a","c"],["c","b"],["bc","cd"],["cd","bc"]];
-console.log(calcEquation(equations, values, queries)); // Output: [3.75000,0.40000,5.00000,0.20000]
+const equations2: readonly [string, string][] = [
+  ['a', 'b'],
+  ['b', 'c'],
+  ['bc', 'cd'],
+];
+const values2 = [1.5, 2.5, 5.0];
+const queries2: readonly [string, string][] = [
+  ['a', 'c'],
+  ['c', 'b'],
+  ['bc', 'cd'],
+  ['cd', 'bc'],
+];
+console.log(calcEquation(equations2, values2, queries2));

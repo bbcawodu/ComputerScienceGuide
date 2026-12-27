@@ -22,7 +22,7 @@ function collectSlugs(markdown: string): Set<string> {
   const slugs = new Set<string>();
   for (const line of markdown.split(/\r?\n/)) {
     const m = line.match(/^#{1,6}\s+(.*)$/);
-    if (m) slugs.add(slugify(m[1]));
+    if (m?.[1]) slugs.add(slugify(m[1]));
   }
   return slugs;
 }
@@ -31,6 +31,14 @@ interface DynamicModuleValue {
   (...args: readonly unknown[]): unknown;
   new (...args: readonly unknown[]): DynamicModuleValue;
   readonly [key: string]: DynamicModuleValue;
+}
+
+function getExport(mod: Readonly<Record<string, DynamicModuleValue>>, name: string): DynamicModuleValue {
+  const value = mod[name];
+  if (!value) {
+    throw new Error(`Missing exported symbol: ${name}`);
+  }
+  return value;
 }
 
 function loadAntiFreezeExports(): Record<string, DynamicModuleValue> {
@@ -82,6 +90,7 @@ describe("Anti-Freeze Guide: GitHub Markdown, Mermaid & Cross-File Parity", () =
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      if (line === undefined) continue;
       if (line.trim().startsWith("```")) {
         inCode = !inCode;
         currentTableCols = null;
@@ -113,7 +122,7 @@ describe("Anti-Freeze Guide: GitHub Markdown, Mermaid & Cross-File Parity", () =
     const localSlugs = collectSlugs(ANTI_FREEZE_TEXT);
     const studySlugs = collectSlugs(STUDY_GUIDE_TEXT);
 
-    const localAnchors = Array.from(ANTI_FREEZE_TEXT.matchAll(/\]\(#([^)]+)\)/g), (m) => m[1]);
+    const localAnchors = Array.from(ANTI_FREEZE_TEXT.matchAll(/\]\(#([^)]+)\)/g), (m) => m[1] ?? "");
     expect(localAnchors.length).toBeGreaterThanOrEqual(9);
     for (const anchor of localAnchors) {
       expect({ anchor, exists: localSlugs.has(anchor) }).toEqual({ anchor, exists: true });
@@ -121,7 +130,7 @@ describe("Anti-Freeze Guide: GitHub Markdown, Mermaid & Cross-File Parity", () =
 
     const crossAnchors = Array.from(
       ANTI_FREEZE_TEXT.matchAll(/\]\(\.\/algorithmic_problem_structures_study_guide\.md#([^)]+)\)/g),
-      (m) => m[1]
+      (m) => m[1] ?? ""
     );
     expect(crossAnchors.length).toBeGreaterThanOrEqual(12);
     for (const anchor of crossAnchors) {
@@ -159,11 +168,12 @@ describe("Anti-Freeze Guide: Executable Reference Implementations", () => {
       }
     }
 
-    const res = antiFreeze.solveByVerifierBaseline(
+    const solveByVerifierBaseline = getExport(antiFreeze, "solveByVerifierBaseline");
+    const res = solveByVerifierBaseline(
       { nums, target },
       candidates,
       (d: { nums: number[]; target: number }, [i, j]: [number, number]) =>
-        i !== j && d.nums[i] + d.nums[j] === d.target,
+        i !== j && (d.nums[i] ?? 0) + (d.nums[j] ?? 0) === d.target,
       (_d: unknown, [i, j]: [number, number]) => Math.abs(j - i)
     );
     expect(res).toEqual({
@@ -174,11 +184,11 @@ describe("Anti-Freeze Guide: Executable Reference Implementations", () => {
     });
 
     // Empty feasible set -> explicit null sentinels
-    const impossible = antiFreeze.solveByVerifierBaseline(
+    const impossible = solveByVerifierBaseline(
       { nums, target: 999 },
       candidates,
       (d: { nums: number[]; target: number }, [i, j]: [number, number]) =>
-        d.nums[i] + d.nums[j] === d.target,
+        (d.nums[i] ?? 0) + (d.nums[j] ?? 0) === d.target,
       (_d: unknown, [i, j]: [number, number]) => Math.abs(j - i)
     );
     expect(impossible).toEqual({
@@ -190,16 +200,17 @@ describe("Anti-Freeze Guide: Executable Reference Implementations", () => {
   });
 
   test("minMeetingRooms handles edge cases, preserves caller input, and matches brute-force oracle", () => {
-    expect(antiFreeze.minMeetingRooms([])).toBe(0);
-    expect(antiFreeze.minMeetingRooms([[5, 10]])).toBe(1);
+    const minMeetingRooms = getExport(antiFreeze, "minMeetingRooms");
+    expect(minMeetingRooms([])).toBe(0);
+    expect(minMeetingRooms([[5, 10]])).toBe(1);
     // Touching endpoints [0, 10] and [10, 20] share a room
-    expect(antiFreeze.minMeetingRooms([[10, 20], [0, 10]])).toBe(1);
-    expect(antiFreeze.minMeetingRooms([[0, 30], [5, 10], [15, 20]])).toBe(2);
+    expect(minMeetingRooms([[10, 20], [0, 10]])).toBe(1);
+    expect(minMeetingRooms([[0, 30], [5, 10], [15, 20]])).toBe(2);
 
     // Caller non-mutation check
     const raw: Array<[number, number]> = [[10, 20], [0, 5], [5, 15]];
     const snapshot = raw.map((x) => [...x]);
-    expect(antiFreeze.minMeetingRooms(raw)).toBe(2);
+    expect(minMeetingRooms(raw)).toBe(2);
     expect(raw).toEqual(snapshot);
 
     // Randomized brute-force oracle: check peak overlap at every meeting start time
@@ -224,7 +235,7 @@ describe("Anti-Freeze Guide: Executable Reference Implementations", () => {
         const e = s + randInt(rng, 1, 15);
         intervals.push([s, e]);
       }
-      expect(antiFreeze.minMeetingRooms(intervals)).toBe(brutePeakOverlap(intervals));
+      expect(minMeetingRooms(intervals)).toBe(brutePeakOverlap(intervals));
     }
   });
 });

@@ -32,9 +32,9 @@ function countBits(n: number): number[] {
     }
 
     for (let num = 2; num <= n; num++) {
-        let leastSigBit = num%2;
-        let restOfBits = Math.floor(num/2);
-        let count = leastSigBit + bitCounts[restOfBits];
+        const leastSigBit = num % 2;
+        const restOfBits = Math.floor(num / 2);
+        const count = leastSigBit + (bitCounts[restOfBits] ?? 0);
         bitCounts.push(count);
     }
 
@@ -56,10 +56,10 @@ function countBitsHelper(n: number, bitCounts: number[]): void {
         return;
     }
 
-    countBitsHelper(n-1, bitCounts);
-    let leastSigBit = n%2;
-    let restOfBits = Math.floor(n/2);
-    let count = leastSigBit + bitCounts[restOfBits];
+    countBitsHelper(n - 1, bitCounts);
+    const leastSigBit = n % 2;
+    const restOfBits = Math.floor(n / 2);
+    const count = leastSigBit + (bitCounts[restOfBits] ?? 0);
     bitCounts.push(count);
 }
 

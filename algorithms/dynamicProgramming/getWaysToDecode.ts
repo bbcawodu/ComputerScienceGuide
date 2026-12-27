@@ -29,6 +29,7 @@ function getNumWaysToDecodeIterative(s: string): number {
     for (let subStringLen = 2; subStringLen <= s.length; subStringLen++) {
         let newCurrent = 0;
         const currentDigit = s[subStringLen - 1];
+        if (currentDigit === undefined) continue;
         const canCurrentDigitBeEncodedAlone = currentDigit !== '0';
         if (canCurrentDigitBeEncodedAlone) {
             newCurrent += currentCount;
@@ -54,8 +55,9 @@ function getNumWaysToDecodeRecursive(s: string): number {
 
 function decodeRecursiveHelper(s: string, decodingMap: Map<number, number>, start: number): number {
     // Note: Recursive solution can cause stack overflow for large inputs.
-    if (decodingMap.has(start)) {
-        return decodingMap.get(start)!;
+    const cached = decodingMap.get(start);
+    if (cached !== undefined) {
+        return cached;
     }
     
     
@@ -76,7 +78,10 @@ function decodeRecursiveHelper(s: string, decodingMap: Map<number, number>, star
         total += totalOfRestOfFirstChars;
     }
 
-    const isFirst2CharsValid = start + 1 < s.length && (s[start] === '1' || (s[start] === '2' && s[start+1] <= '6'));
+    const nextChar = s[start + 1];
+    const isFirst2CharsValid =
+        nextChar !== undefined &&
+        (s[start] === '1' || (s[start] === '2' && nextChar <= '6'));
     if (isFirst2CharsValid) {
         const totalOfRestOfFirst2Chars = decodeRecursiveHelper(
             s,
