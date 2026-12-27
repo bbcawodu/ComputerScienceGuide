@@ -1,4 +1,4 @@
-import { RecentCounter, RecentCounterMethods } from "../getNumberOfCalls";
+import { RecentCounter, type RecentCounterMethods } from "../getNumberOfCalls";
 import { describe, it, expect} from "@jest/globals";
 
 const executeCounterTests = (
@@ -7,11 +7,12 @@ const executeCounterTests = (
     let requests = [[],[1],[100],[3001],[3002]];
     let counter = new RecentCounter();
     const resultsMapper = (element: number[], index: number) => {
-        if (index === 0) {
+        const timestamp = element[0];
+        if (index === 0 || timestamp === undefined) {
             return null;
         }
 
-        return counter[method](element[0]);
+        return counter[method](timestamp);
     };
     let results = requests.map(resultsMapper);
     expect(results).toEqual([null,1,2,3,3]);

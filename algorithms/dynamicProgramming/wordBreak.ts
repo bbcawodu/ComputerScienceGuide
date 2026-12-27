@@ -32,18 +32,15 @@ All the strings of wordDict are unique.
  */
 
 function wordBreak(s: string, wordDict: string[]): boolean {
-    let calculatedEndIndices = new Array(s.length + 1).fill(false);
+    const calculatedEndIndices: boolean[] = new Array<boolean>(s.length + 1).fill(false);
     calculatedEndIndices[0] = true;
 
     for (let endIndex = 1; endIndex <= s.length; endIndex++) {
-        for (let word of wordDict) {
-            let start = endIndex - word.length;
+        for (const word of wordDict) {
+            const start = endIndex - word.length;
             if (
-                // start index is within bounds
                 start >= 0 &&
-                // start index has been calculated as true
                 calculatedEndIndices[start] &&
-                // substring from start to end index the same as the word
                 s.substring(start, endIndex) === word
             ) {
                 calculatedEndIndices[endIndex] = true;
@@ -52,17 +49,18 @@ function wordBreak(s: string, wordDict: string[]): boolean {
         }
     }
 
-    // this will return true if and only if the end index of the string has been calculated as true
-    // meaning the entire string can be segmented into words in the dictionary
-    return calculatedEndIndices[s.length];
+    return calculatedEndIndices[s.length] ?? false;
 }
 
 function wordBreakSlow(s: string, wordDict: string[]): boolean {
-    const stringsAlreadyChecked: { [key: string]: number } = {};
-    const stringsToCheck = [s];
+    const stringsAlreadyChecked: Record<string, number> = {};
+    const stringsToCheck: string[] = [s];
 
     while (stringsToCheck.length > 0) {
-        const stringToCheck: string = stringsToCheck.pop() as string;
+        const stringToCheck = stringsToCheck.pop();
+        if (stringToCheck === undefined) {
+            continue;
+        }
 
         if (stringsAlreadyChecked[stringToCheck] === 1) {
             continue;

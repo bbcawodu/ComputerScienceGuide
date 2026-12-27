@@ -1,129 +1,57 @@
 /**
-Given the head of a linked list, return the list after sorting it in ascending order.
-
- 
-
-Example 1:
-
-
-Input: head = [4,2,1,3]
-Output: [1,2,3,4]
-Example 2:
-
-
-Input: head = [-1,5,3,4,0]
-Output: [-1,0,3,4,5]
-Example 3:
-
-Input: head = []
-Output: []
- 
-
-Constraints:
-
-The number of nodes in the list is in the range [0, 5 * 104].
--105 <= Node.val <= 105
- 
-
-Follow up: Can you sort the linked list in O(n logn) time and O(1) memory (i.e. constant space)?
+ * Sort List: sorts a singly linked list in O(n log n) time using top-down merge sort.
  */
 
 class ListNode {
-    val: number
-    next: ListNode | null
-    constructor(val?: number, next?: ListNode | null) {
-        this.val = (val===undefined ? 0 : val)
-        this.next = (next===undefined ? null : next)
-    }
+  val: number;
+  next: ListNode | null;
+  constructor(val = 0, next: ListNode | null = null) {
+    this.val = val;
+    this.next = next;
+  }
 }
 
 function sortList(head: ListNode | null): ListNode | null {
-    //base case
-    if (!head || !head.next) {
-        return head;
-    }
+  if (!head || !head.next) {
+    return head;
+  }
 
-    //divide list in half
-    let slow = head, fast = head, prev = null;
-    while (fast && fast.next) {
-        prev = slow;
-        slow = slow.next as ListNode;
-        fast = fast.next.next as ListNode;
-    }
-    if (prev) {
-        prev.next = null;
-    }
+  let slow: ListNode | null = head;
+  let fast: ListNode | null = head;
+  let prev: ListNode | null = null;
+  while (fast && fast.next && slow) {
+    prev = slow;
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  if (prev) {
+    prev.next = null;
+  }
 
-    //sort each half
-    const sortedFirsthead = sortList(head) as ListNode;
-    const sortedSecondhead = sortList(slow) as ListNode;
-
-    //merge
-    return merge(sortedFirsthead, sortedSecondhead);
-};
-
-function mergeOneLoop(firstHead: ListNode, secondHead: ListNode): ListNode {
-    let currentNode;
-    let mergedHead;
-    if ((firstHead.val < secondHead.val)) {
-        mergedHead = currentNode = firstHead;
-        firstHead = firstHead.next as ListNode;
-    } else {
-        mergedHead = currentNode = secondHead;
-        secondHead = secondHead.next as ListNode;
-    }
-
-    while (firstHead || secondHead) {
-        if (!secondHead || (firstHead && firstHead.val < secondHead.val)) {
-            currentNode.next = firstHead;
-            firstHead = firstHead.next as ListNode;
-        } else {
-            currentNode.next = secondHead;
-            secondHead = secondHead.next as ListNode;
-        }
-
-        currentNode = currentNode.next;
-    }
-
-    return mergedHead
+  const sortedFirstHead = sortList(head);
+  const sortedSecondHead = sortList(slow);
+  return merge(sortedFirstHead, sortedSecondHead);
 }
 
-function merge(firstHead: ListNode, secondHead: ListNode): ListNode {
-    let currentNode;
-    let mergedHead;
-    if (firstHead.val < secondHead.val) {
-        mergedHead = currentNode = firstHead;
-        firstHead = firstHead.next as ListNode;
+function merge(firstHead: ListNode | null, secondHead: ListNode | null): ListNode | null {
+  const dummy = new ListNode();
+  let tail: ListNode = dummy;
+  let left = firstHead;
+  let right = secondHead;
+
+  while (left && right) {
+    if (left.val < right.val) {
+      tail.next = left;
+      left = left.next;
     } else {
-        mergedHead = currentNode = secondHead;
-        secondHead = secondHead.next as ListNode;
+      tail.next = right;
+      right = right.next;
     }
+    tail = tail.next;
+  }
 
-    while (firstHead && secondHead) {
-        if (firstHead.val < secondHead.val) {
-            currentNode.next = firstHead;
-            firstHead = firstHead.next as ListNode;
-        } else {
-            currentNode.next = secondHead;
-            secondHead = secondHead.next as ListNode;
-        }
-
-        currentNode = currentNode.next;
-    }
-    while (firstHead) {
-        currentNode.next = firstHead;
-
-        firstHead = firstHead.next as ListNode;
-        currentNode = currentNode.next;
-    }
-    while (secondHead) {
-        currentNode.next = secondHead;
-        
-        secondHead = secondHead.next as ListNode;
-        currentNode = currentNode.next;
-    }
-
-    return mergedHead
+  tail.next = left ?? right;
+  return dummy.next;
 }
 
 let head: ListNode | null = new ListNode(4, new ListNode(2, new ListNode(1, new ListNode(3))));

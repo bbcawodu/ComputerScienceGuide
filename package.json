@@ -5,6 +5,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "test": "jest",
     "lint": "build-once-gov lint --root . --config build-once-spa.config.ts --compact",
     "quality:check": "build-once-gov check-quality --root . --config build-once-spa.config.ts --compact",
@@ -14,14 +15,14 @@
     "repo:sync": "build-once-gov repo sync --root . --config build-once-spa.config.ts",
     "repo:check": "build-once-gov repo check --root . --config build-once-spa.config.ts",
     "check:pr": "build-once-gov check-changeset --root . --config build-once-spa.config.ts",
-    "verify": "npm run lint && npm run quality:check && npm run repo:check && npm run context:check && npm run doc:budget && npm test"
+    "verify": "npm run typecheck && npm run lint && npm run quality:check && npm run repo:check && npm run context:check && npm run doc:budget && npm test"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-typescript": "^7.29.7",
-    "@build-once-spa/agentic": "0.12.0",
-    "@build-once-spa/governance": "0.15.0",
+    "@build-once-spa/agentic": "0.15.1",
+    "@build-once-spa/governance": "0.21.1",
     "@types/jest": "^30.0.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",

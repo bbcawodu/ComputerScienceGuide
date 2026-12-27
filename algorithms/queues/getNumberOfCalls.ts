@@ -71,6 +71,9 @@ export class RecentCounter {
 
         for (let i = this.requestsArray.length - 1; i >= 0; i--) {
             const currentElement = this.requestsArray[i];
+            if (currentElement === undefined) {
+                break;
+            }
 
             if (currentElement >= requestTimeFloor && currentElement <= t) {
                 totalRequestsInRange += 1;

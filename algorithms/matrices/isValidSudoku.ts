@@ -81,27 +81,33 @@ class SudokuBoard {
         return true;
     }
 
-    private isValidSudokuRow(rowNumber: number) {
-        const row = this.board[rowNumber];
+    private isValidSudokuRow(rowNumber: number): boolean {
+        const row = this.board[rowNumber] ?? [];
 
         return this.doesArrayContainDigitsWithoutRepetition(row);
     }
 
-    private isValidSudokuColumn(columnNumber: number) {
-        const column = [];
+    private isValidSudokuColumn(columnNumber: number): boolean {
+        const column: string[] = [];
         for (let i = 0; i < this.board.length; i++) {
-            column.push(this.board[i][columnNumber]);
+            const cell = this.board[i]?.[columnNumber];
+            if (cell !== undefined) {
+                column.push(cell);
+            }
         }
 
         return this.doesArrayContainDigitsWithoutRepetition(column);
     }
 
-    private isValidSudokuSubBox(subBoxNumber: number) {
-        const subBox = [];
+    private isValidSudokuSubBox(subBoxNumber: number): boolean {
+        const subBox: string[] = [];
         for (let i = 0; i < this.board.length; i++) {
-            subBox.push(
-                this.board[3*Math.floor(subBoxNumber/3)+Math.floor(i/3)][3*(subBoxNumber%3)+(i%3)]
-            );
+            const rowIdx = 3 * Math.floor(subBoxNumber / 3) + Math.floor(i / 3);
+            const colIdx = 3 * (subBoxNumber % 3) + (i % 3);
+            const cell = this.board[rowIdx]?.[colIdx];
+            if (cell !== undefined) {
+                subBox.push(cell);
+            }
         }
 
         return this.doesArrayContainDigitsWithoutRepetition(subBox);

@@ -19,12 +19,12 @@
 
 ## Documentation Map (Diataxis)
 
-| Quadrant | Purpose | Guides |
-| :--- | :--- | :--- |
-| **Tutorials** *(Learning-oriented)* | Guided first-principles exercises | [01 — Implement, Test & Trace an Algorithm](./tutorials/01-implement-test-and-trace-an-algorithm.md) |
-| **How-To Guides** *(Task-oriented)* | Repeatable study and contributor procedures | [Socratic AI Tutor & Operator Playbook](./how-to/ai-assisted-development.md) · [Contributing Guide](../CONTRIBUTING.md) |
-| **Reference** *(Information-oriented)* | Test commands, folder layout, and rigor rules | [Repository Conventions & Rigor Contract](./reference/repository-conventions-and-rigor-contract.md) · [Agent Setup Contract](./agent-setup.md) |
-| **Explanation** *(Understanding-oriented)* | Pedagogical architecture and learning spine | [Architecture & Domain Model](./explanation/architecture-and-domain-model.md) · [Codebase Tour](../CODEBASE_TOUR.md) |
+| Quadrant | Landing Page | Purpose | Guides |
+| :--- | :--- | :--- | :--- |
+| **Tutorials** *(Learning-oriented)* | [**Tutorials Home →**](./tutorials/README.md) | Guided first-principles exercises | [01 — Implement, Test & Trace an Algorithm](./tutorials/01-implement-test-and-trace-an-algorithm.md) |
+| **How-To Guides** *(Task-oriented)* | [**How-To Home →**](./how-to/README.md) | Repeatable study and contributor procedures | [Socratic AI Tutor & Operator Playbook](./how-to/ai-assisted-development.md) · [Contributing Guide](../CONTRIBUTING.md) |
+| **Reference** *(Information-oriented)* | [**Reference Home →**](./reference/README.md) | Test commands, folder layout, and rigor rules | [Repository Conventions & Rigor Contract](./reference/repository-conventions-and-rigor-contract.md) · [Agent Setup Contract](./agent-setup.md) |
+| **Explanation** *(Understanding-oriented)* | [**Explanation Home →**](./explanation/README.md) | Pedagogical architecture and learning spine | [Architecture & Domain Model](./explanation/architecture-and-domain-model.md) · [Codebase Tour](../CODEBASE_TOUR.md) |
 
 ---
 

@@ -58,7 +58,9 @@ function findMid(head: ListNode | null): ListNode | null {
     }
 
     let mid = slow?.next ?? null;
-    slow!.next = null;
+    if (slow) {
+        slow.next = null;
+    }
 
     return mid;
 }

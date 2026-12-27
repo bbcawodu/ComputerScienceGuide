@@ -29,70 +29,68 @@ Output: 28
 function uniquePaths(m: number, n: number): number {
     const maxY = n;
     const maxX = m;
-    
-    const pathCounts = [];
-    for (let i=0; i <maxX; i++) {
-        pathCounts.push(new Array(maxY).fill(0));
+
+    const pathCounts: number[][] = [];
+    for (let i = 0; i < maxX; i++) {
+        pathCounts.push(new Array<number>(maxY).fill(0));
     }
-    pathCounts[0][0] = 1;
+    const firstRow = pathCounts[0];
+    if (firstRow) {
+        firstRow[0] = 1;
+    }
 
     for (let x = 0; x < maxX; x++) {
+        const row = pathCounts[x];
+        if (!row) continue;
         for (let y = 0; y < maxY; y++) {
-            let leftNodeCount = 0;
-            let upNodeCount = 0;
-            
-            if (x-1 >= 0) {
-                leftNodeCount = pathCounts[x-1][y];
-            }
-            if (y-1 >= 0) {
-                upNodeCount = pathCounts[x][y-1];
-            }
-            pathCounts[x][y] = pathCounts[x][y] + leftNodeCount + upNodeCount;
+            const leftNodeCount = x - 1 >= 0 ? (pathCounts[x - 1]?.[y] ?? 0) : 0;
+            const upNodeCount = y - 1 >= 0 ? (row[y - 1] ?? 0) : 0;
+            row[y] = (row[y] ?? 0) + leftNodeCount + upNodeCount;
         }
     }
 
-    return pathCounts[maxX-1][maxY-1];
+    return pathCounts[maxX - 1]?.[maxY - 1] ?? 0;
 }
 
 function uniquePathsRecursive(m: number, n: number): number {
     const maxY = n;
     const maxX = m;
-    
+
     const pathCounts: number[][] = [];
-    for (let i=0; i <maxX; i++) {
-        pathCounts.push(new Array(maxY).fill(0));
+    for (let i = 0; i < maxX; i++) {
+        pathCounts.push(new Array<number>(maxY).fill(0));
     }
 
-    getUniquePathsRecursive(m,n,pathCounts);
+    getUniquePathsRecursive(m, n, pathCounts);
 
-    return pathCounts[maxX-1][maxY-1];
+    return pathCounts[maxX - 1]?.[maxY - 1] ?? 0;
 }
 
 function getUniquePathsRecursive(currentX: number, currentY: number, pathCounts: number[][]): number {
     if (currentX < 1 || currentY < 1) {
         return 0;
     }
-    if (currentX === 1 && currentY === 1) {
-        pathCounts[currentX-1][currentY-1] = 1;
-        return 1;
-    }
-    if (pathCounts[currentX-1][currentY-1] !== 0) {
-        return pathCounts[currentX-1][currentY-1];
+
+    const row = pathCounts[currentX - 1];
+    if (!row) {
+        return 0;
     }
 
-    const upCount = getUniquePathsRecursive(
-        currentX,
-        currentY-1,
-        pathCounts
-    );
-    const leftCount = getUniquePathsRecursive(
-        currentX-1,
-        currentY,
-        pathCounts
-    );
+    if (currentX === 1 && currentY === 1) {
+        row[currentY - 1] = 1;
+        return 1;
+    }
+
+    const cached = row[currentY - 1];
+    if (cached !== undefined && cached !== 0) {
+        return cached;
+    }
+
+    const upCount = getUniquePathsRecursive(currentX, currentY - 1, pathCounts);
+    const leftCount = getUniquePathsRecursive(currentX - 1, currentY, pathCounts);
     const totalCount = upCount + leftCount;
-    
-    pathCounts[currentX-1][currentY-1] = totalCount;
+
+    row[currentY - 1] = totalCount;
     return totalCount;
 }
 

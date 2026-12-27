@@ -45,37 +45,40 @@ The squares labeled 1 and n2 are not the starting points of any snake or ladder.
 function snakesAndLadders(board: number[][]): number {
     const traversalQueue: [number, number][] = [];
     const boardLength = board.length;
-    const visited = Array(boardLength^2 + 1).fill(false);
+    const visited: boolean[] = Array<boolean>(boardLength * boardLength + 1).fill(false);
 
-    traversalQueue.push([1,0]);
+    traversalQueue.push([1, 0]);
     visited[1] = true;
 
     while (traversalQueue.length > 0) {
-        const [currentSquareNumber, numberOfMoves] = traversalQueue.shift()!;
-        if (currentSquareNumber === boardLength*boardLength) {
+        const nextEntry = traversalQueue.shift();
+        if (!nextEntry) continue;
+        const [currentSquareNumber, numberOfMoves] = nextEntry;
+        if (currentSquareNumber === boardLength * boardLength) {
             return numberOfMoves;
         }
 
         for (let diceRoll = 1; diceRoll < 7; diceRoll++) {
-            let nextSquareNumnber = currentSquareNumber + diceRoll;
-            if (nextSquareNumnber > boardLength*boardLength) {
+            let nextSquareNumber = currentSquareNumber + diceRoll;
+            if (nextSquareNumber > boardLength * boardLength) {
                 break;
             }
 
-            const [row, column] = getBoardPosition(boardLength, nextSquareNumnber);
-            if (board[row][column] !== -1) {
-                nextSquareNumnber = board[row][column];
+            const [row, column] = getBoardPosition(boardLength, nextSquareNumber);
+            const cellValue = board[row]?.[column];
+            if (cellValue !== undefined && cellValue !== -1) {
+                nextSquareNumber = cellValue;
             }
 
-            if (!visited[nextSquareNumnber]) {
-                visited[nextSquareNumnber] = true;
-                traversalQueue.push([nextSquareNumnber, numberOfMoves+1]);
+            if (!visited[nextSquareNumber]) {
+                visited[nextSquareNumber] = true;
+                traversalQueue.push([nextSquareNumber, numberOfMoves + 1]);
             }
         }
     }
 
     return -1;
-};
+}
 
 function getBoardPosition(boardLength: number, squareNumber: number):
 [number, number] {

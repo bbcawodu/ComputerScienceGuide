@@ -35,66 +35,64 @@ grid[i][j] is '0' or '1'.
 */
 
 function numIslands(grid: string[][]): number {
-    let visited = new Set();
-    let noOfRows = grid.length;
-    let noOfCols = grid[0].length;
+    const visited = new Set<string>();
+    const noOfRows = grid.length;
+    const noOfCols = grid[0]?.length ?? 0;
     let noOfIslands = 0;
 
-    function landDFS(r: number, c: number) {
-        // base case: if node is out of bounds, visited, or water.
+    function landDFS(r: number, c: number): void {
         if (
             r < 0 ||
             r >= noOfRows ||
             c < 0 ||
-            c >= noOfCols  ||
+            c >= noOfCols ||
             visited.has(`${r}, ${c}`) ||
-            grid[r][c] === '0'
+            grid[r]?.[c] === '0'
         ) {
             return;
         }
 
         visited.add(`${r}, ${c}`);
 
-        const directions = [
-            [1,0],
+        const directions: readonly (readonly [number, number])[] = [
+            [1, 0],
             [-1, 0],
-            [0,1],
-            [0,-1]
+            [0, 1],
+            [0, -1]
         ];
-        for (let direction of directions) {
-            let newR: number = r + direction[0];
-            let newC: number = c + direction[1];
-
-            landDFS(newR, newC);
+        for (const [dr, dc] of directions) {
+            landDFS(r + dr, c + dc);
         }
     }
 
-    function landBFS(r: number, c: number) {
-        const searchQueue = [];
+    function landBFS(r: number, c: number): void {
+        const searchQueue: [number, number][] = [];
 
         visited.add(`${r}, ${c}`);
         searchQueue.push([r, c]);
 
         while (searchQueue.length > 0) {
-            const [searchRow, searchColumn] = searchQueue.shift() as number[];
+            const nextCell = searchQueue.shift();
+            if (!nextCell) continue;
+            const [searchRow, searchColumn] = nextCell;
 
-            const directions = [
-                [1,0],
+            const directions: readonly (readonly [number, number])[] = [
+                [1, 0],
                 [-1, 0],
-                [0,1],
-                [0,-1]
+                [0, 1],
+                [0, -1]
             ];
-            for (let direction of directions) {
-                let newR: number = searchRow + direction[0];
-                let newC: number = searchColumn + direction[1];
+            for (const [dr, dc] of directions) {
+                const newR = searchRow + dr;
+                const newC = searchColumn + dc;
 
                 if (
                     newR >= 0 &&
                     newR < noOfRows &&
-                    newC >=0 &&
-                    newC < noOfCols  &&
+                    newC >= 0 &&
+                    newC < noOfCols &&
                     !visited.has(`${newR}, ${newC}`) &&
-                    grid[newR][newC] === '1'
+                    grid[newR]?.[newC] === '1'
                 ) {
                     visited.add(`${newR}, ${newC}`);
                     searchQueue.push([newR, newC]);
@@ -103,17 +101,18 @@ function numIslands(grid: string[][]): number {
         }
     }
 
-    for (let r=0; r < noOfRows; r++) {
-        for (let c=0; c < noOfCols; c++) {
-            if (!visited.has(`${r}, ${c}`) && grid[r][c] === '1') {
+    for (let r = 0; r < noOfRows; r++) {
+        for (let c = 0; c < noOfCols; c++) {
+            if (!visited.has(`${r}, ${c}`) && grid[r]?.[c] === '1') {
                 noOfIslands = noOfIslands + 1;
                 landDFS(r, c);
             }
         }
     }
 
+    void landBFS;
     return noOfIslands;
-};
+}
 
 let grid =
 [["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]];

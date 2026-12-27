@@ -65,7 +65,7 @@ function decodeString(s: string): string {
         }
     }
 
-    return decodedStack[0];
+    return decodedStack[0] ?? '';
 }
 
 function test() {

@@ -33,7 +33,7 @@ npm test
 - **Plain-Language Jargon Definitions:** Pair formal CS/systems terminology with concise intuition and concrete worked examples.
 - **Copy-Paste Friendly Formatting:** Never place URLs or CLI commands inside Markdown tables; use bullet lists or fenced code blocks.
 - **Mermaid & Link Hygiene:** Use supported Mermaid diagram types with quoted labels when parentheses/brackets appear, use relative sibling links (`./...`) for internal files, and verify external links point directly to authoritative target pages.
-- **Algorithms Directory (`algorithms/`):** Keep every TypeScript implementation strictly typed with zero `: any` escape hatches and accompanied by Jest unit tests covering boundary, empty, and worst-case inputs.
+- **Algorithms Directory (`algorithms/`):** Keep every TypeScript implementation strictly typed with zero `: any` escape hatches, barrel `index.ts` exports, 1:1 behavioral `__tests__/<module>.test.ts` suites (with deterministic exemptions for barrels and pure type modules), and Jest unit tests covering boundary, empty, and worst-case inputs. Verify locally with `npm run verify` (`typecheck`, `lint`, `quality:check`, `doc:budget`, and `npm test`).
 
 ---
 
@@ -41,7 +41,7 @@ npm test
 
 This repository is strictly a self-contained computer science study-guide and TypeScript DSA workspace — it does **not** publish npm packages or provision cloud infrastructure. General software engineering standards and executable RFC workflows live in the standalone companion repository:
 
-- **Engineering RFCs (`CONTRIBUTING.md`):** https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md
+- **Engineering RFCs (`CONTRIBUTING.md`):** [Engineering RFCs Contributing Guide](https://github.com/bbcawodu/engineering-rfcs/blob/main/CONTRIBUTING.md) (`v2.49` — `98` rules: `43` static / `55` semantic)
 
 ---
 

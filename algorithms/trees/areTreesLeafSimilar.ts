@@ -36,7 +36,7 @@ export const areTreesLeafSimilar = (root1: TreeNode | null, root2: TreeNode | nu
     }
 
     for (let i = 0; i < leaves1.length; i++) {
-        if (leaves1[i].val !== leaves2[i].val) {
+        if (leaves1[i]?.val !== leaves2[i]?.val) {
             return false;
         }
     }

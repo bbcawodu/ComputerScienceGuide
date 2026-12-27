@@ -28,25 +28,26 @@ nums contains distinct values sorted in ascending order.
  */
 
 function searchInsert(nums: number[], target: number): number {
-    function binarySearch(start:number, end:number, target: number): number {
+    function binarySearch(start: number, end: number, targetValue: number): number {
         if (end <= start) {
-            if (nums[start] < target) {
+            if ((nums[start] ?? Infinity) < targetValue) {
                 return start + 1;
             }
-            
+
             return start;
         }
 
-        const midPoint = Math.floor((start+end)/2);
+        const midPoint = Math.floor((start + end) / 2);
+        const midVal = nums[midPoint] ?? Infinity;
 
-        if (target === nums[midPoint]) {
+        if (targetValue === midVal) {
             return midPoint;
         }
-        if (target > nums[midPoint]) {
-            return binarySearch(midPoint+1, end, target);
+        if (targetValue > midVal) {
+            return binarySearch(midPoint + 1, end, targetValue);
         }
-        
-        return binarySearch(0, midPoint-1, target);
+
+        return binarySearch(0, midPoint - 1, targetValue);
     }
 
     return binarySearch(0, nums.length-1, target);

@@ -30,22 +30,23 @@ function rob(nums: number[]): number {
 }
 
 function robUsingArray(nums: number[]): number {
-    const maxProfitOfHouses = [];
+    const maxProfitOfHouses: number[] = [];
     if (nums.length >= 1) {
-        maxProfitOfHouses.push(nums[0]);
+        maxProfitOfHouses.push(nums[0] ?? 0);
     }
     if (nums.length >= 2) {
-        maxProfitOfHouses.push(Math.max(nums[0], nums[1]));
+        maxProfitOfHouses.push(Math.max(nums[0] ?? 0, nums[1] ?? 0));
     }
 
     for (let i = 2; i < nums.length; i++) {
         maxProfitOfHouses[i] = Math.max(
-            maxProfitOfHouses[i-1],
-            nums[i] + maxProfitOfHouses[i-2]
+            maxProfitOfHouses[i - 1] ?? 0,
+            (nums[i] ?? 0) + (maxProfitOfHouses[i - 2] ?? 0)
         );
     }
 
-    return maxProfitOfHouses[nums.length-1];
+    void robUsingArray;
+    return maxProfitOfHouses[nums.length - 1] ?? 0;
 }
 
 function robOptimized(nums: number[]): number {

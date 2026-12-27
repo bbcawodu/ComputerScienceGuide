@@ -29,10 +29,10 @@ function addBinaryUsingModulo(a: string, b: string): string {
     while (aIndex >= 0 || bIndex >= 0 || carry) {
         let sum = carry;
         if (aIndex >= 0) {
-            sum += parseInt(a[aIndex]);
+            sum += parseInt(a[aIndex] ?? '0');
         }
         if (bIndex >= 0) {
-            sum += parseInt(b[bIndex]);
+            sum += parseInt(b[bIndex] ?? '0');
         }
 
         result = sum%2 + result;

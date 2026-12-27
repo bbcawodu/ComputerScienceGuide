@@ -3,19 +3,29 @@
  * This self-contained study-guide and algorithms repository has no browser UI, preview deployment,
  * or npm package release target; deploy, preview-testing, and visual-evidence gates are disabled.
  */
-import { defineGovernanceConfig } from '@build-once-spa/governance';
-
-export default defineGovernanceConfig({
+export default {
   presets: ['docs-only'],
   lint: {
-    // Educational algorithm implementations under `algorithms/` are verified by Jest suites, not app lint.
-    skipDirs: ['algorithms', 'node_modules'],
+    skipDirs: ['node_modules'],
     emptyDirs: { enabled: true },
     siblingPaths: { enabled: true },
+    strictHygiene: { mode: 'enforce' },
+    structure: {
+      mode: 'enforce',
+      sourceRoots: ['algorithms'],
+      requireMirroredUnitTests: true,
+      subpathAbsoluteImports: true,
+      compositionRootDefaults: true,
+      livingDocsSync: true,
+      assignAtStart: true,
+      clickableReferences: true,
+      explicitMergeQueues: true,
+      livingVisualDocs: true,
+    },
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.42',
+    rfcRef: 'v2.49',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -47,7 +57,7 @@ export default defineGovernanceConfig({
     diffSizeBudget: {
       warnLines: 300,
       maxLines: 750,
-      excludeGlobs: ['package-lock.json', 'AGENTS.md'],
+      excludeGlobs: ['package-lock.json', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md'],
     },
     operationalChecklist: {
       enabled: true,
@@ -70,9 +80,13 @@ export default defineGovernanceConfig({
   aiContext: {
     sourceDir: '.ai',
     coreFile: 'core.md',
-    targets: [{ kind: 'agents-md', path: 'AGENTS.md' }],
+    targets: [
+      { kind: 'agents-md', path: 'AGENTS.md' },
+      { kind: 'claude-md', path: 'CLAUDE.md' },
+      { kind: 'gemini-md', path: 'GEMINI.md' },
+    ],
     budgets: { alwaysLoadedBytes: 8192 },
-    rfc: { ref: 'v2.42' },
+    rfc: { ref: 'v2.49' },
   },
   repoScaffolds: {
     workflows: {
@@ -81,18 +95,18 @@ export default defineGovernanceConfig({
         configPath: 'build-once-spa.config.ts',
         nodeVersionFile: '.nvmrc',
         runInstall: true,
-        typecheckCommand: '',
+        typecheckCommand: 'npm run typecheck',
         lintCommand: 'npm run lint',
         testCommand: 'npm test',
         extraCommand: 'npm run context:check && npm run repo:check && npm run doc:budget',
         runQualityCheck: true,
         runPrGate: true,
         requireTicket: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.15.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
       },
       ticketSync: {
         enabled: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.15.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
         includeParentRollup: true,
         includePrDelivery: true,
       },
@@ -108,4 +122,4 @@ export default defineGovernanceConfig({
       ],
     },
   },
-});
+};

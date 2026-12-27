@@ -40,7 +40,7 @@ Constraints:
 Node.random is null or is pointing to some node in the linked list.
  */
 
-import { printRandomNodeList, RandomListNode } from "./core/ListNode";
+import { printRandomNodeList, RandomListNode } from "./core/RandomListNode";
 
 function copyRandomList(head: RandomListNode | null): RandomListNode | null {
     if (head === null) {

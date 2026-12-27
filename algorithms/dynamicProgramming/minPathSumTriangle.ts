@@ -33,22 +33,27 @@ Follow up: Could you do this using only O(n) extra space, where n is the total n
 */
 
 function getMinimumPathSum(triangle: number[][]): number {
-    let minPathSums = [];
+    const minPathSums: number[][] = [];
 
-    for (let row of triangle) {
+    for (const row of triangle) {
         minPathSums.push([...row]);
     }
 
     for (let rowIndex = minPathSums.length - 2; rowIndex >= 0; rowIndex--) {
-        for (let columnIndex = 0; columnIndex < minPathSums[rowIndex].length ; columnIndex++) {
-            minPathSums[rowIndex][columnIndex] += Math.min(
-                minPathSums[rowIndex + 1][columnIndex],
-                minPathSums[rowIndex + 1][columnIndex + 1]
+        const currentRow = minPathSums[rowIndex];
+        const nextRow = minPathSums[rowIndex + 1];
+        if (!currentRow || !nextRow) continue;
+
+        for (let columnIndex = 0; columnIndex < currentRow.length; columnIndex++) {
+            const currentVal = currentRow[columnIndex] ?? 0;
+            currentRow[columnIndex] = currentVal + Math.min(
+                nextRow[columnIndex] ?? 0,
+                nextRow[columnIndex + 1] ?? 0
             );
         }
     }
 
-    return minPathSums?.[0]?.[0] ?? 0;
+    return minPathSums[0]?.[0] ?? 0;
 }
 
 function test() {

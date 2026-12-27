@@ -1,58 +1,52 @@
+/**
+ * Singly-linked list node storing an integer value and pointer to the next node.
+ */
 export class ListNode {
-    val: number;
-    next: ListNode | null;
+  val: number;
+  next: ListNode | null;
 
-    constructor(val?: number, next?: ListNode | null) {
-        this.val = (val===undefined ? 0 : val)
-        this.next = (next===undefined ? null : next)
-    }
+  constructor(val = 0, next: ListNode | null = null) {
+    this.val = val;
+    this.next = next;
+  }
 }
 
-export class RandomListNode extends ListNode {
-    random: RandomListNode | null;
-    next: RandomListNode | null;
+/**
+ * Builds a singly-linked list from an array of numbers and returns the head node.
+ */
+export const buildLinkedList = (numbers: readonly number[]): ListNode | null => {
+  const first = numbers[0];
+  if (first === undefined) {
+    return null;
+  }
 
-    constructor(val?: number, next?: RandomListNode, random?: RandomListNode) {
-        super();
+  const head = new ListNode(first, null);
+  let previous = head;
 
-        this.val = (val===undefined ? 0 : val)
-        this.next = (next===undefined ? null : next)
-        this.random = (random===undefined ? null : random)
+  for (let i = 1; i < numbers.length; i++) {
+    const value = numbers[i];
+    if (value === undefined) {
+      break;
     }
-}
+    const current = new ListNode(value, null);
+    previous.next = current;
+    previous = current;
+  }
 
-export const printRandomNodeList = (head: RandomListNode | null): void => {
-    let currentNode: RandomListNode | null = head;
-    while (currentNode !== null) {
-        console.log(`Node value: ${currentNode.val}, Random points to: ${currentNode.random ? currentNode.random.val : 'null'}`);
-        currentNode = currentNode.next;
-    }
+  return head;
 };
 
-export const buildLinkedList = (numbers: number[]) => {
-    let head = numbers[0] ? new ListNode(numbers[0], null) : null;
-    let previous = head;
-    let i = 1;
+/**
+ * Prints the values of a singly-linked list from head to tail.
+ */
+export const printNodes = (head: ListNode | null): void => {
+  let current = head;
+  const nodes: number[] = [];
 
-    while (numbers[i]) {
-        let current = numbers[i] ? new ListNode(numbers[i], null) : null;
-        if (previous) {previous.next = current;}
-        previous = current;
+  while (current) {
+    nodes.push(current.val);
+    current = current.next;
+  }
 
-        i++;
-    }
-
-    return head;
-};
-
-export const printNodes = (head: ListNode | null) => {
-    let current = head;
-    let nodes = [];
-
-    while (current) {
-        nodes.push(current.val);
-        current = current.next;
-    }
-
-    console.log(`Nodes: ${nodes}`);
+  console.log(`Nodes: ${nodes}`);
 };

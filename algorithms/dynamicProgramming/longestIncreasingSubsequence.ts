@@ -28,10 +28,11 @@ Follow up: Can you come up with an algorithm that runs in O(n log(n)) time compl
  */
 
 function lengthOfLIS(nums: number[]): number {
-    const lIS = [];
+    const lIS: number[] = [];
 
     for (const num of nums) {
-        if (!lIS.length || num > lIS[lIS.length - 1]) {
+        const last = lIS[lIS.length - 1];
+        if (last === undefined || num > last) {
             lIS.push(num);
         } else {
             const replaceIndex = binarySearch(lIS, num);
@@ -50,10 +51,11 @@ function binarySearch(nums: number[], target: number): number {
 
     while (left <= right) {
         const mid = Math.floor((left + right) / 2);
+        const midVal = nums[mid] ?? 0;
 
-        if (target === nums[mid]) {
+        if (target === midVal) {
             return mid;
-        } else if (target < nums[mid]) {
+        } else if (target < midVal) {
             right = mid - 1;
         } else {
             left = mid + 1;

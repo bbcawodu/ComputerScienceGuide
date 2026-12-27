@@ -46,52 +46,46 @@ function ladderLength(beginWord: string, endWord: string, wordList: string[]): n
 };
 
 function dijkstra(wordListGraph: Record<string, string[]>, start: string, end: string): Record<string, number> {
-    let distances: Record<string, number> = {};
-    for (let word of Object.keys(wordListGraph)) {
+    const distances: Record<string, number> = {};
+    for (const word of Object.keys(wordListGraph)) {
         distances[word] = Infinity;
     }
 
-    // Distance from source to itself is 0
     distances[start] = 0;
 
-    // Min-heap (priority queue) storing pairs of (distance, node)
-    let priorityQueue: [number, string][] = [];
+    const priorityQueue: [number, string][] = [];
     priorityQueue.push([0, start]);
 
-    // Process the queue until all reachable vertices are finalized
     while (priorityQueue.length > 0) {
-        let [queueDistance, queueVertex] = priorityQueue.shift() as [number, string];
-        const currentDistance = distances[queueVertex];
+        const nextEntry = priorityQueue.shift();
+        if (!nextEntry) continue;
+        const [queueDistance, queueVertex] = nextEntry;
+        const currentDistance = distances[queueVertex] ?? Infinity;
 
-        // If this distance not the latest shortest one, skip it
         if (queueDistance > currentDistance) continue;
 
-        // Explore all neighbors of the current vertex
-        for (let neighbor of wordListGraph[queueVertex]) {
+        for (const neighbor of wordListGraph[queueVertex] ?? []) {
             const newDistance = currentDistance + 1;
 
-            // If we found a shorter path to v through u, update it
-            if (newDistance < distances[neighbor]) {
+            if (newDistance < (distances[neighbor] ?? Infinity)) {
                 distances[neighbor] = newDistance;
 
-                priorityQueue.push([distances[neighbor], neighbor]);
+                priorityQueue.push([newDistance, neighbor]);
                 priorityQueue.sort((a, b) => a[0] - b[0]);
             }
 
-            // If we reached the end word, we can return the distance immediately
             if (neighbor === end) {
                 return distances;
             }
         }
     }
 
-    // Return the final shortest distances from the source
     return distances;
 }
 
 function buildWordListGraph(wordList: string[]): Record<string, string[]> {
     const wordListGraph: Record<string, string[]> = {};
-    for (let word of wordList) {
+    for (const word of wordList) {
         wordListGraph[word] = [];
     }
 
@@ -102,9 +96,11 @@ function buildWordListGraph(wordList: string[]): Record<string, string[]> {
 
             if (
                 i !== j &&
+                firstWord !== undefined &&
+                secondWord !== undefined &&
                 doWordsDifferByOneLetter(firstWord, secondWord)
             ) {
-                wordListGraph[firstWord].push(secondWord)
+                wordListGraph[firstWord]?.push(secondWord);
             }
         }
     }

@@ -47,8 +47,8 @@ function longestValidParentheses(s: string): number {
             if (startPositionStack.length === 0) {
                 startPositionStack.push(end + 1);
             } else {
-                const lastStart = startPositionStack[startPositionStack.length - 1];
-                const currentLength = (end - lastStart + 1);
+                const lastStart = startPositionStack[startPositionStack.length - 1] ?? 0;
+                const currentLength = end - lastStart + 1;
                 
                 if (currentLength > longestString) {
                     longestString = currentLength;

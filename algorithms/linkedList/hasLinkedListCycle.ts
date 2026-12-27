@@ -62,7 +62,7 @@ export const hasCycleConstantSpace = (head: ListNode | null): boolean => {
 
     while (fast !== null && fast.next !== null) {
         slow = slow?.next ?? null;
-        fast = fast?.next?.next ?? null;
+        fast = fast.next.next;
 
         if (fast === slow) {
             return true;
@@ -70,19 +70,4 @@ export const hasCycleConstantSpace = (head: ListNode | null): boolean => {
     }
 
     return false;
-}
-
-function test() {
-    let list = new ListNode(3, new ListNode(2, new ListNode(0, new ListNode(-4))));
-    list.next!.next!.next!.next = list.next;
-    console.log(hasCycleConstantSpace(list)); // true
-
-    list = new ListNode(1, new ListNode(2));
-    list.next!.next = list;
-    console.log(hasCycleConstantSpace(list)); // true
-
-    list = new ListNode(1);
-    console.log(hasCycleConstantSpace(list)); // false
-}
-
-test();
+};

@@ -35,16 +35,20 @@ export const isAnagram = (s: string, t: string): boolean => {
     const tHash: Record<string, number> = {};
 
     for (let i = 0; i < s.length; i++) {
-        if (sHash[s[i]] !== undefined) {
-            sHash[s[i]] += 1;
+        const sChar = s[i];
+        const tChar = t[i];
+        if (sChar === undefined || tChar === undefined) continue;
+
+        if (sHash[sChar] !== undefined) {
+            sHash[sChar] += 1;
         } else {
-            sHash[s[i]] = 0;
+            sHash[sChar] = 0;
         }
 
-        if (tHash[t[i]] !== undefined) {
-            tHash[t[i]] += 1;
+        if (tHash[tChar] !== undefined) {
+            tHash[tChar] += 1;
         } else {
-            tHash[t[i]] = 0;
+            tHash[tChar] = 0;
         }
     }
 
