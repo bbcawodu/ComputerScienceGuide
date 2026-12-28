@@ -1,9 +1,33 @@
 {
   "name": "computer-science-guide",
   "private": true,
+  "description": "Standalone computer science study guides and strict TypeScript algorithms verified with Jest.",
+  "type": "module",
+  "packageManager": "npm@11.4.2",
   "engines": {
     "node": ">=22.18.0"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=10.0.0",
+      "onFail": "warn"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bbcawodu/ComputerScienceGuide.git"
+  },
+  "homepage": "https://github.com/bbcawodu/ComputerScienceGuide#readme",
+  "bugs": {
+    "url": "https://github.com/bbcawodu/ComputerScienceGuide/issues"
+  },
+  "license": "MIT",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "jest",
