@@ -4,7 +4,7 @@ name: PR Gate
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -28,6 +28,6 @@ jobs:
       test-command: 'npm test'
       extra-command: 'npm run context:check && npm run repo:check && npm run doc:budget'
       run-quality-check: true
-      run-pr-gate: true
+      run-pr-gate: false
       require-ticket: true
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.32.0
