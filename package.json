@@ -46,7 +46,7 @@
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-typescript": "^7.29.7",
     "@build-once-spa/agentic": "0.15.1",
-    "@build-once-spa/governance": "^0.24.0",
+    "@build-once-spa/governance": "^0.32.0",
     "@types/jest": "^30.0.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
