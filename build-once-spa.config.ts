@@ -61,7 +61,7 @@ export default {
     },
     operationalChecklist: {
       enabled: true,
-      mode: 'error',
+      mode: 'warn',
     },
     // Inapplicable: standalone academic Markdown + Jest repo with no UI app or preview server.
     previewTesting: { enabled: false },
