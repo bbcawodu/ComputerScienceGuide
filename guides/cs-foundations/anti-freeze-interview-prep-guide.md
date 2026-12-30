@@ -36,7 +36,7 @@ A tactical, bottom-up operational playbook for staying unstuck across **coding i
 
 ## 0. Quick Notation & Mental-Model Key
 
-You do **not** need to memorize these symbols up front. Every symbol used in this playbook is grouped into **3 small families** with how to say it aloud, a 1-line everyday meaning, and a tiny concrete example (staying 100% aligned with [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet) and [Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)):
+You do **not** need to memorize these symbols up front. Every symbol used in this playbook is grouped into **4 small families** with how to say it aloud, a 1-line everyday meaning, and a tiny concrete example (staying 100% aligned with [Section 1.1](./algorithmic_problem_structures_study_guide.md#11-mathematical-notation--the-symbol-to-code-cheat-sheet) and [Section 1.2](./algorithmic_problem_structures_study_guide.md#12-computational-problem-formulation--the-ten-anatomy-components)):
 
 #### Family 1: Everyday Sets & Overlap
 
@@ -74,6 +74,25 @@ You do **not** need to memorize these symbols up front. Every symbol used in thi
 | `Θ(f)` *(capital Theta, "THAY-tuh")* — say **"tightly like `f`"** | Both `O(f)` and `Ω(f)` — exact growth rate. | Merge Sort is `Θ(N log N)` | Think `=` — exact scaling rate up to constants. |
 | `#P` — say **"sharp-P"** | Hard class for counting *all* valid solutions <code>&#124;ℱ(d)&#124;</code>. | Counting simple paths on cyclic graph | Intractability red flag — ask for approximation or DAG promise. |
 | `T_∞` *(`∞` = "infinity")* — say **"critical-path span"** | Longest chain of sequential steps that cannot run in parallel. | Serial lock bottleneck = `120ms` | Parallel latency floor even with infinite CPUs (Brent's Theorem). |
+
+#### Family 4: Proof & Formal Logic Vocabulary → Plain Code Equivalent
+
+| Term / Symbol & Say It Aloud | 1-Line Plain English Meaning | Plain Code / TypeScript Equivalent |
+| :--- | :--- | :--- |
+| `Prop` vs `Bool` — say **"proposition vs boolean"** | `Prop` is a mathematical claim (true/false in logic, not necessarily runnable); `Bool` is a runtime `true`/`false` value. | `type Claim = ...` *(type-level proof)* vs `const ok: boolean = check(x)` |
+| `∀` / `∃` — say **"for all / there exists"** | `∀` means every element passes; `∃` means at least one element passes. | `xs.every(p)` (`∀`) and `xs.some(p)` (`∃`) |
+| `P → Q` / `P ∧ Q` / `P ∨ Q` — say **"implies / and / or"** | Function/contract from `P` to `Q`, both `P` and `Q` hold, or at least one holds. | `(p: P) => Q`, `[P, Q]` (`&&`), `P \| Q` (`\|\|`) |
+| `inductive` — say **"inductive type / definition"** | A finite set of base cases and recursive constructors—nothing else can exist. | `type List<T> = { tag: "nil" } \| { tag: "cons"; head: T; tail: List<T> }` |
+| `totality` — say **"total function"** | Returns a valid output for *every* legal input—never throws, returns `undefined`, or loops forever. | `function f(x: Input): Output` with exhaustive `switch` and guaranteed halt |
+| `Decidable` — say **"decidable property"** | A claim you can turn into a guaranteed-halting `boolean` check at runtime. | `const isValid = (x: T): boolean => ...` *(always terminates)* |
+| `invariant` — say **"loop / state invariant"** | A rule that holds before step 1 and stays true after every step or mutation. | `assert(state.balance >= 0)` before and after every transaction |
+| `monotonic` — say **"monotonic"** | Moves in one direction only—never decreases (or never increases) as inputs grow. | `nextOffset >= prevOffset` *(append-only counter or watermark)* |
+| `idempotent` — say **"idempotent"** | Applying the operation twice produces the exact same result as applying it once. | `f(f(x)) === f(x)` *(e.g., `set.add(k)` or `PUT /items/1`)* |
+| `injective` — say **"injective (one-to-one)"** | Distinct inputs never collide on the same output. | `a !== b` implies `f(a) !== f(b)` *(lossless ID mapping)* |
+| `soundness` — say **"sound"** | If the checker/algorithm says "yes" (or proves `φ`), `φ` is genuinely true (zero false positives). | `check(x) === true` implies `valid(x)` *(no bad input slips through)* |
+| `completeness` — say **"complete"** | Every genuinely true `φ` can be proven or found by the checker (zero false negatives). | `valid(x)` implies `check(x) === true` *(no valid input is rejected)* |
+| `well-founded recursion` — say **"well-founded recursion"** | Every recursive call shrinks a non-negative measure, so infinite recursion is impossible. | `f(n)` only calls `f(k)` where `0 <= k < n` |
+| `induction` — say **"proof by induction"** | Prove the base case, then prove step `k` implies step `k + 1` (or children imply parent). | Base case `n === 0` + inductive step `holds(n) => holds(n + 1)` |
 
 ### One 4-Step Engine Across Every High-Pressure Context
 
@@ -263,6 +282,13 @@ flowchart LR
 5. **Run a 10-Second Blast-Radius Check:**
    * *Boundary-only convention* (e.g., `0 ∈ ℕ` vs. `1 ∈ ℕ`)? Shifts base cases by 1; never breaks core theorems.
    * *Genuine overload mismatch* (e.g., internal vs. external disjoint union)? Surfaces loudly the moment an equation fails to type-check and takes 30 seconds to rebind—with zero permanent damage.
+
+### The 90-Second / 1-Hop Definition-Decoding Rule
+Formal specs and papers often define one unfamiliar term using three more unfamiliar terms, triggering a recursive lookup rabbit hole. Cap every lookup with this strict two-part circuit breaker:
+1. **1-Hop Cap:** Follow at most **1** definition hop from the sentence you are reading. Never chain 2+ nested lookups before returning to the main text.
+2. **90-Second Timer:** Spend at most **90 seconds** decoding a single term. When the timer expires, bind a **working code approximation** from [Family 4](#family-4-proof--formal-logic-vocabulary--plain-code-equivalent) (e.g., `Decidable ≈ "can write a halting boolean check"`) and return to the original sentence.
+3. **Anchor to Type + Return Value:** Translate the term into `(input type, output type, termination guarantee)` rather than chasing philosophical synonyms.
+4. **Defer Edge Nuance:** Log `[term: rough model — refine at proof step]` on your scratchpad and keep reading forward.
 
 | What Triggers the Freeze | What's Actually Happening | Immediate Fix |
 | :--- | :--- | :--- |
