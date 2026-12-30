@@ -25,7 +25,7 @@ export default {
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.55',
+    rfcRef: 'v2.62',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -86,7 +86,7 @@ export default {
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
     budgets: { alwaysLoadedBytes: 8192 },
-    rfc: { ref: 'v2.55' },
+    rfc: { ref: 'v2.62' },
   },
   repoScaffolds: {
     workflows: {

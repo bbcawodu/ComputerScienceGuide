@@ -5,7 +5,7 @@
 **Closing the Tacit-Mastery Gap: Translating Deep Intuitive Systems Engineering Into Staff, Principal (L6/L7), and Head-of-Engineering Vocabulary**
 
 [![Principal Track](https://img.shields.io/badge/Track-Staff%20%E2%86%92%20Principal%20%2F%20Head%20of%20Eng-0ea5e9.svg)](#1-the-tacit-mastery-compression-trap)
-[![Vocabulary Atlas](https://img.shields.io/badge/Atlas-22%20Formal%20Patterns-22c55e.svg)](#2-the-principal-vocabulary-atlas-intuition--formal-term--leverage)
+[![Vocabulary Atlas](https://img.shields.io/badge/Atlas-27%20Formal%20Patterns-22c55e.svg)](#2-the-principal-vocabulary-atlas-intuition--formal-term--leverage)
 [![Active Recall](https://img.shields.io/badge/Practice-8%20Timed%20Drills-6366f1.svg)](#5-five-minute-pre-call-active-recall-drills)
 
 **Jump to:** &nbsp; [**🏠 Guide Hub →**](../../README.md) &nbsp;·&nbsp; [**1. The Trap →**](#1-the-tacit-mastery-compression-trap) &nbsp;·&nbsp; [**2. Vocabulary Atlas →**](#2-the-principal-vocabulary-atlas-intuition--formal-term--leverage) &nbsp;·&nbsp; [**3. 3-Beat Formula →**](#3-the-3-beat-executive-narrative-protocol) &nbsp;·&nbsp; [**4. Worked Scripts →**](#4-worked-before-vs-after-executive-scripts) &nbsp;·&nbsp; [**5. Pre-Call Drills →**](#5-five-minute-pre-call-active-recall-drills) &nbsp;·&nbsp; [**📐 Executive RFC Guide →**](./principal_rfc_and_business_impact_guide.md)
@@ -35,7 +35,7 @@ When asked *"Walk me through a hard system you built"*, they fall into **Tacit-M
 
 - **Your Intuition:** Keeping browser, TV, or vendor quirks out of UI and business logic behind simple capability flags.
   - **Formal Term:** **Hexagonal Architecture / Capability-Driven Abstraction Boundaries (Dependency Inversion)**
-  - **Plain Gloss:** Product surfaces talk to a clean capability contract, never directly to Samsung Tizen, Chrome, or a specific vendor API.
+  - **Plain Gloss:** Product surfaces talk to a clean capability contract, never directly to a specific OEM Smart TV, browser, or vendor API.
   - **Executive Leverage:** Enables one codebase to ship across 10+ surfaces and swap vendors/backends without rewriting UI.
 - **Your Intuition:** Reading app state only through small pure getter functions instead of reaching into nested store objects everywhere.
   - **Formal Term:** **Atomic Selectors & State Encapsulation**
@@ -49,6 +49,18 @@ When asked *"Walk me through a hard system you built"*, they fall into **Tacit-M
   - **Formal Term:** **Viewport Memory Reclamation with Hysteresis, Zero-CLS Dimension Locking & Focus-Pinning**
   - **Plain Gloss:** Reclaims off-screen media memory smoothly without page jumping or kicking the user's remote focus off-screen.
   - **Executive Leverage:** Keeps 10,000-item catalogs smooth on constrained Smart TVs and mobile WebViews.
+- **Your Intuition:** Replacing vague "high-level vs. low-level" debates with what unit actually runs (VM, Pod, function, DOM frame) and who controls it.
+  - **Formal Term:** **Unit of Abstraction & Boundary of Control (L1–L5)**
+  - **Plain Gloss:** Anchor every architecture review on the smallest schedulable unit and the exact boundary between owned logic and abstracted substrate.
+  - **Executive Leverage:** Eliminates cross-team ownership ambiguity and prevents accidental trust or durability leaks across client/edge/backend boundaries.
+- **Your Intuition:** Banning `Reflect.get` type laundering and hand-copied `*Like` interfaces so components import canonical types and use `instanceof` guards.
+  - **Formal Term:** **Platform-Contract & Runtime-API Fidelity**
+  - **Plain Gloss:** Enforce canonical type imports and runtime brand checks instead of structural duck-type clones or reflection escape hatches.
+  - **Executive Leverage:** Prevents silent contract drift and runtime DOM/WebIDL mismatches across multi-package teams.
+- **Your Intuition:** Patching only the changed text/attributes and sharing one cached CSS stylesheet instead of wiping `innerHTML` on every state update.
+  - **Formal Term:** **Constructable / Non-Destructive UI Patching**
+  - **Plain Gloss:** Mount DOM structure once and patch targeted nodes with shared constructable stylesheets instead of rebuilding subtrees.
+  - **Executive Leverage:** Preserves user focus, input carets, and scroll position while eliminating style-recalculation jank on low-power devices.
 
 ### Domain B — Distributed Systems & API Resilience
 
@@ -102,6 +114,10 @@ When asked *"Walk me through a hard system you built"*, they fall into **Tacit-M
   - **Formal Term:** **Acyclic DAG Workspace Topology & Topological Publish-Before-Consume**
   - **Plain Gloss:** Mirror packages 1:1 on disk and publish leaves before dependents so installs never break.
   - **Executive Leverage:** Scales shared component/SDK platforms across multiple repositories and teams cleanly.
+- **Your Intuition:** Having apps declare portable workload and database/cache/secret claims instead of embedding raw Kubernetes YAML or cloud-vendor SDKs.
+  - **Formal Term:** **L4-over-L3 Portable Capability Ports**
+  - **Plain Gloss:** Application manifests target portable workload and stateful-claim ports that compile cleanly onto Kubernetes or managed PaaS adapters.
+  - **Executive Leverage:** Prevents cloud or orchestrator lock-in while catching missing ownership, backup, and least-privilege identity contracts at CI time.
 
 ### Domain E — Org Scaling, Governance & AI / LLM Platforms
 
@@ -113,6 +129,10 @@ When asked *"Walk me through a hard system you built"*, they fall into **Tacit-M
   - **Formal Term:** **RFC 2119 Predicate-Tier Discipline & Anti-Goodhart Governance**
   - **Plain Gloss:** Hard-fail CI only on deterministic safety/contract invariants; keep heuristics advisory.
   - **Executive Leverage:** Keeps CI trusted and fast while preventing checkbox coverage theater.
+- **Your Intuition:** Typing route/handler maps with `Record<UnionId, ...>` and `as const` instead of `Partial` or `Record<string, ...>` so missing cases fail compile.
+  - **Formal Term:** **Exhaustive Typed Registries**
+  - **Plain Gloss:** Make missing route handlers, event keys, or state variants a compile-time error rather than a runtime `undefined` surprise.
+  - **Executive Leverage:** Eliminates silent dead routes and typoed event keys before code ever reaches QA.
 - **Your Intuition:** Wiring reliable backend pipelines around OpenAI/Gemini/Claude/vision APIs (retries, model routing, caching, per-user privacy, cost caps).
   - **Formal Term:** **LLM / Agent Orchestration Control Plane**
   - **Plain Gloss:** The distributed systems engine around AI models that keeps generation fast, private, affordable, and reliable.
@@ -134,6 +154,13 @@ Beat 2 — Named Structural Pattern (+ 1-Line Plain Gloss):
 Beat 3 — Multi-Team & Product Leverage:
 "That let [X engineers / Y platforms] ship [Z measurable outcome] consistently every week,
 and stayed mechanically enforced after I moved onto the next problem."
+```
+
+```mermaid
+flowchart LR
+  B1["Beat 1: Concrete Pain (Retention, Velocity, Spend, Risk)"] --> B2["Beat 2: Formal Pattern + 1-Line Plain Gloss"]
+  B2 --> B3["Beat 3: Multi-Team Leverage + Mechanical Enforcement"]
+  B3 --> Pull["Pause: Let Exec Pull Depth Where Needed"]
 ```
 
 ---
