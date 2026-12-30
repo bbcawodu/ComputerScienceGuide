@@ -230,6 +230,13 @@ When an interviewer injects a constraint (e.g., *"What if a celebrity tenant spi
 * Name the broken assumption, state the blast radius, and propose one targeted mitigation.
 * *Script:* `"That hot partition breaks our uniform hashing assumption because one shard takes all traffic. To isolate the blast radius, I'll introduce key salting for high-volume tenants and trade slightly more complex scatter-gather reads."`
 
+> [!NOTE]
+> **Real-World Production System Analogies (Connecting Step 3 Lenses to Everyday Systems):**
+> - **Monorepo Package-Graph Cycle Detection & Waves:** Build orchestrators run Tarjan's SCCs (`O(V + E)`) to reject dependency cycles, Kahn's topological sort to order releases, and level-order waves bounded by critical-path span `T_∞` for parallel builds.
+> - **Virtualized List Sliding Windows:** UI recyclers maintain a fixed-size viewport window `[start, end]` over `N = 10,000+` catalog items (`O(1)` live DOM nodes), preventing memory exhaustion on constrained TV/mobile devices.
+> - **Adaptive Bitrate Monotonic Search:** Media steering engines evaluate monotonic bandwidth-vs-quality predicates against device capability ceilings so transient throughput dips do not cause oscillatory quality thrashing.
+> - **Refresh-Token Family Revocation State Machines:** Auth services model token rotation as a hash-chained FSM; storing SHA-256 digests enables `O(1)` replay detection that immediately revokes the entire token family.
+
 ---
 
 ## 3. Study & Spec-Reading Anti-Freeze Protocol (Handling Ambiguous or Contradictory Definitions)
