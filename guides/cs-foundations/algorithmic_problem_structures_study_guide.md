@@ -119,6 +119,8 @@ In software engineering, an ambiguous spec is a bug with one global runtime sema
 > 3. **Read like a two-pass compiler:** Don't stall on an ambiguous symbol. Jot down a union placeholder (e.g., `⊔ = [asserted disjoint | tagged sum] — resolve at first use`) and read 2–3 pages ahead.
 > 4. **File a bug report against the text first:** When a definition looks false or partial, ask *"What unstated precondition makes this sentence true?"* before assuming your foundation is broken.
 > 5. **Run a quick blast-radius check:** Boundary conventions (`0 ∈ ℕ` vs. `1 ∈ ℕ`, where `ℕ` is *blackboard-bold N, pronounced "the natural numbers"*) rarely affect core theorems, and genuine overload mismatches surface loudly at the very next equation—taking seconds to update with zero permanent damage.
+>
+> *For proof & verification terms (`Prop` vs `Bool`, `Decidable`, `totality`, `inductive`, `soundness`, `completeness`) and preventing recursive lookup rabbit holes, see [Family 4: Proof & Formal Logic Vocabulary](./anti-freeze-interview-prep-guide.md#family-4-proof--formal-logic-vocabulary--plain-code-equivalent) and the [90-Second / 1-Hop Definition-Decoding Rule](./anti-freeze-interview-prep-guide.md#the-90-second--1-hop-definition-decoding-rule) in the Anti-Freeze Guide.*
 
 ---
 
