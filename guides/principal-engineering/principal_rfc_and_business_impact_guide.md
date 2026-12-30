@@ -2,7 +2,7 @@
 
 # Closing the L6 → L7 Gap: Executive RFCs & Business-Quantified Architecture (From First Principles)
 
-**Jump to:** &nbsp; [**🏠 Guide Hub →**](../../README.md) &nbsp;·&nbsp; [**1. What an RFC Is →**](#1-first-principles-what-an-executive-rfc-actually-is) &nbsp;·&nbsp; [**2. Translation Math →**](#2-the-four-translation-equations-mechanism--dollars--risk) &nbsp;·&nbsp; [**3. 3-Page Anatomy →**](#3-first-principles-anatomy-of-a-3-page-principal-rfc) &nbsp;·&nbsp; [**4. Async Alignment →**](#4-the-async-alignment-algorithm-getting-yes-without-office-politics) &nbsp;·&nbsp; [**5. Worked Examples →**](#5-worked-principal-rfc-examples-before-vs-after) &nbsp;·&nbsp; [**6. 6-Week Plan →**](#6-six-week-deliberate-practice-plan-23-hoursweek) &nbsp;·&nbsp; [**7. Invariant Framing →**](#7-framing-systems-through-invariants-benefits-trade-offs--worked-shift) &nbsp;·&nbsp; [**8. Tacit-to-Executive Vocabulary →**](#8-closing-the-tacit-mastery-gap-intuitive-work--executive-vocabulary)
+**Jump to:** &nbsp; [**🏠 Guide Hub →**](../../README.md) &nbsp;·&nbsp; [**1. What an RFC Is →**](#1-first-principles-what-an-executive-rfc-actually-is) &nbsp;·&nbsp; [**2. Translation Math →**](#2-the-four-translation-equations-mechanism--dollars--risk) &nbsp;·&nbsp; [**3. 3-Page Anatomy →**](#3-first-principles-anatomy-of-a-3-page-principal-rfc) &nbsp;·&nbsp; [**4. Async Alignment →**](#4-the-async-alignment-algorithm-getting-yes-without-office-politics) &nbsp;·&nbsp; [**5. Worked Examples →**](#5-worked-principal-rfc-examples-before-vs-after) &nbsp;·&nbsp; [**6. 6-Week Plan →**](#6-six-week-deliberate-practice-plan-23-hoursweek) &nbsp;·&nbsp; [**7. Invariant Framing →**](#7-framing-systems-through-invariants-benefits-trade-offs--worked-shift) &nbsp;·&nbsp; [**8. Controlled Experiments →**](#8-controlled-engineering-experiments-the-scientific-method-for-architecture) &nbsp;·&nbsp; [**9. Tacit-to-Executive Vocabulary →**](#9-closing-the-tacit-mastery-gap-intuitive-work--executive-vocabulary)
 
 </div>
 
@@ -271,7 +271,59 @@ Merely fixing the broken links in that one file leaves the underlying generator 
 
 ---
 
-## 8. Closing the Tacit-Mastery Gap: Intuitive Work → Executive Vocabulary
+## 8. Controlled Engineering Experiments (The Scientific Method for Architecture)
+
+### 8.1 Why "Big-Bang" Before/After Claims Fail Executive Scrutiny
+A common Principal-level trap is shipping three architectural changes in one release—say, rewriting a dependency graph, upgrading a compiler, and trimming package metadata—and claiming *"our refactor cut CI time by 45%."* Without experimental controls, that claim is **unfalsifiable**:
+* **No control baseline:** If you did not record the exact unmodified state (`T0`) under fixed conditions, post-hoc numbers rely on memory or cherry-picked runs.
+* **Confounded variables:** A **confounder** is an unisolated secondary change that moves the same metric as your primary intervention. When interventions are stacked in one diff, you cannot tell which lever produced the gain—or whether one change actually *hurt* performance while another masked it.
+
+$$\text{Observed }\Delta M = \text{True Intervention Effect} + \text{Confounder Bias} + \text{Measurement Noise}$$
+
+*(Read aloud: "The metric change you observe equals the real effect of your change, plus any hidden bias from other simultaneous changes, plus random measurement noise.")*
+
+### 8.2 The Three-Part Experimental Protocol
+To produce falsifiable, non-confounded proof of architectural benefit, treat every major refactor as a staged experiment with checkpoints `T0 -> T1 -> T2`:
+
+```mermaid
+flowchart LR
+    T0["T0: Pre-Inflection Control Baseline"] --> W1["Wave 1: Single Isolated Intervention"]
+    W1 --> T1["T1: Checkpoint 1 (Measure Delta T0 to T1)"]
+    T1 --> W2["Wave 2: Next Isolated Intervention"]
+    W2 --> T2["T2: Checkpoint 2 (Measure Delta T1 to T2)"]
+    T2 --> R["Attribution + Scope Caveats"]
+```
+
+1. **Freeze a Pre-Inflection Control Baseline (`T0`):**
+   * Record objective metrics *before* any structural edit on a fixed environment (e.g., identical CI runner tier, warm/cold cache state clearly labeled, median of `N >= 5` runs).
+   * Pin the exact commit SHA and input workload so any reviewer can reproduce `T0`.
+2. **Isolate Confounders Across Waves (`Wave 1` vs. `Wave 2`):**
+   * Land one causal mechanism per wave (e.g., separate **dependency-graph cycle removal** from **package metadata/build-flag cleanup**).
+   * Hold unrelated variables constant: do not bump runtime versions, hardware tiers, or test datasets inside the same measurement wave.
+3. **Capture Intermediate Checkpoints (`T0 -> T1 -> T2`):**
+   * Measure the full metric suite at every checkpoint so per-wave attribution stays intact:
+     * **Wave 1 attribution:** $\Delta_1 = M(T_1) - M(T_0)$ *(Read aloud: "Wave 1's effect equals the metric at checkpoint T1 minus the baseline at T0.")*
+     * **Wave 2 attribution:** $\Delta_2 = M(T_2) - M(T_1)$ *(Read aloud: "Wave 2's effect equals the metric at checkpoint T2 minus checkpoint T1.")*
+
+### 8.3 Worked Example: Two-Wave Monorepo Build-Graph Refactor
+Suppose a 12-package TypeScript service monorepo suffers from slow CI builds (`142s` cold build) and frequent cross-package merge conflicts:
+
+| Checkpoint | Isolated Change Applied | Cold Build (`median, N=5`) | Cyclic Edges (`count`) | Attribution & Conclusion |
+| :--- | :--- | :---: | :---: | :--- |
+| **`T0` (Baseline)** | Unmodified `main` at pinned commit | `142s` | `7` | Pre-inflection control baseline |
+| **`T1` (Wave 1)** | Break dependency cycles; enforce acyclic package boundaries | `68s` (`-52%`) | `0` (`-7`) | **Primary driver:** Acyclic graph unlocked parallel build caching (`-74s`) |
+| **`T2` (Wave 2)** | Standardize `tsconfig` flags & prune unused package metadata | `64s` (`-6%` vs. `T1`) | `0` | **Secondary hygiene:** Minor incremental gain (`-4s`); easy to revert independently |
+
+Without `T1`, an engineer might credit `tsconfig` cleanup for a `78s` win—or ship unnecessary metadata churn on future repos expecting a `50%` speedup.
+
+### 8.4 Mechanical Invariants vs. Goodhart Proxies & Honest Scope Caveats
+* **Mechanical invariants (hard truth):** Falsifiable properties enforced by tooling—such as `0` dependency cycles, `0` contract-test failures, or `p95` latency under a fixed synthetic load profile.
+* **Goodhart / vanity proxies (gameable):** Metrics that look impressive on slides but can improve while system health degrades—such as raw lines of code deleted, file count split, or test-line coverage `%` achieved with assertion-free tests.
+* **State scope caveats explicitly:** Every experimental summary in an RFC must declare what it **did not** test (e.g., *"Measured on 4-core Linux CI runners with warm dependency cache; cold-network install time and production tail latency under burst traffic remain out of scope until Canary Day 7"*).
+
+---
+
+## 9. Closing the Tacit-Mastery Gap: Intuitive Work → Executive Vocabulary
 
 Deep builders often get under-leveled in spoken reviews when they describe **implementation verbs** instead of **architectural leverage**. Pair every pattern with **1 Formal Term + 1 Plain-Language Gloss + 1 Org/Business Outcome** using the 3-Beat Executive Narrative Protocol.
 
