@@ -2563,6 +2563,13 @@ class BloomFilter {
 }
 ```
 
+> [!NOTE]
+> **Real-World Production System Analogies (Parts 1–8 in Practice):**
+> - **Monorepo Package-Graph Cycle Detection & Wave Scheduling:** Dependency analyzers run Tarjan's strongly connected components (`O(V + E)`) to reject cycles and Kahn's topological sort to schedule parallel build waves bounded by critical-path span `T_∞`.
+> - **Virtualized List Sliding Windows:** High-scale UI rails maintain a bounded sliding window `[startIndex, endIndex]` (`O(1)` allocated DOM nodes for `N = 10,000+` items), keeping memory and frame times flat on constrained hardware.
+> - **Adaptive Bitrate Monotonic Search & Backpressure:** Streaming clients evaluate monotonic bitrate-ladder predicates against device capability ceilings, while live-event chat pipelines use bounded ring buffers / token buckets to absorb bursty frames without starving the main thread.
+> - **Refresh-Token Family Revocation & TTL Leases:** Zero-trust auth planes model token rotation as a hash-chained finite state machine (SHA-256 replay detection revoking the whole token family in `O(1)`) and bound concurrent sessions via Time-To-Live (TTL) leases that self-heal without background sweepers.
+
 ---
 
 ## Part 9: Expanding the Perspective III — Fundamental Limits, Duality & Unifying Theory (Reasoning About Computation Itself)
