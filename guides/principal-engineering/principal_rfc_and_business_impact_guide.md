@@ -215,7 +215,7 @@ A **system invariant** is a falsifiable predicate $P(s)$ that **must hold across
 ```mermaid
 flowchart LR
     F["Recurring Defect / User Correction"] --> C["Classify Failure Class"]
-    C --> D{"Cross-Cutting or\nHigh-Leverage?"}
+    C --> D{"Cross-Cutting or High-Leverage?"}
     D -- "No (One-Off)" --> P["Local Fix Only"]
     D -- "Yes (Systemic)" --> I["Promote to Explicit Invariant"]
     I --> R["Update RFC / Spec"]

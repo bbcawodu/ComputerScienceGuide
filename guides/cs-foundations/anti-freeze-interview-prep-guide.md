@@ -112,12 +112,12 @@ Use this strict, time-boxed sequence on every coding prompt to prevent getting t
 
 ```mermaid
 flowchart TB
-    S1["STEP 1: REFINE & BOUND (Max 2m) — Extract Problem Spec (D, Y, R, Phi) + Sentinel | Run 5s Intractability Check"]
-    S2["STEP 2: CONCRETE BASELINE (Max 3m) — State Brute Force Checker V(d, w) over C | Lock Worst-Case O(...) Floor"]
+    S1["STEP 1: REFINE & BOUND (Max 2m) - Extract Problem Spec (D, Y, R, Phi) + Sentinel | Run 5s Intractability Check"]
+    S2["STEP 2: CONCRETE BASELINE (Max 3m) - State Brute Force Checker V(d, w) over C | Lock Worst-Case O(...) Floor"]
     Check{"Stalled > 60s on Baseline?"}
-    S2B["STEP 2B: EMERGENCY UNBLOCKER — Shrink Input to N = 2..3 -> Trace Out Loud -> Define V(d, w) First"]
-    S3["STEP 3: STRUCTURAL LENSES (1 at a Time) — 1. Input Topology (D, R) | 2. Reduction / Greedy (R, Phi) | 3. Witness vs Output (Y, Phi)"]
-    S4["STEP 4: NARRATED RECOVERY — Name Broken Invariant I(s) Neutrally -> Update State or Boundary -> Keep Moving"]
+    S2B["STEP 2B: EMERGENCY UNBLOCKER - Shrink Input to N = 2..3 -> Trace Out Loud -> Define V(d, w) First"]
+    S3["STEP 3: STRUCTURAL LENSES (1 at a Time) - 1. Input Topology (D, R) | 2. Reduction / Greedy (R, Phi) | 3. Witness vs Output (Y, Phi)"]
+    S4["STEP 4: NARRATED RECOVERY - Name Broken Invariant I(s) Neutrally -> Update State or Boundary -> Keep Moving"]
 
     S1 --> S2 --> Check
     Check -->|"Yes"| S2B --> S3
@@ -218,10 +218,10 @@ Adapt the same 4-step anti-freeze loop to Staff+ architecture rounds—aligning 
 
 ```mermaid
 flowchart LR
-    D1["STEP 1: BOUND & NEGOTIATE (4m) — QPS, SLAs, Caller Quotas | Lock Safety / Liveness Invariant"]
-    D2["STEP 2: SINGLE-NODE BASELINE (4m) — End-to-End Correct Flow | Name Exact I/O or p99 Ceiling"]
-    D3["STEP 3: ARCHITECTURAL LENSES — 1. Ingestion & Shards | 2. Consistency & Span | 3. Read Models & Sketches"]
-    D4["STEP 4: FAILURE-MODE PIVOT — Name Broken Assumption + Blast Radius | Apply One Targeted Mitigation"]
+    D1["STEP 1: BOUND & NEGOTIATE (4m) - QPS, SLAs, Caller Quotas | Lock Safety / Liveness Invariant"]
+    D2["STEP 2: SINGLE-NODE BASELINE (4m) - End-to-End Correct Flow | Name Exact I/O or p99 Ceiling"]
+    D3["STEP 3: ARCHITECTURAL LENSES - 1. Ingestion & Shards | 2. Consistency & Span | 3. Read Models & Sketches"]
+    D4["STEP 4: FAILURE-MODE PIVOT - Name Broken Assumption + Blast Radius | Apply One Targeted Mitigation"]
 
     D1 --> D2 --> D3
     D3 -->|"Hot shard or outage injected"| D4
@@ -263,11 +263,11 @@ Use this time-boxed protocol whenever a definition, symbol, or prose claim in a 
 
 ```mermaid
 flowchart LR
-    Trig["AMBIGUOUS SYMBOL / CLAIM — Looks partial or contradictory"]
-    R1["1. Scoped Overload — Which namespace is active?"]
-    R2["2. Call Site (<2m Cap) — Jump to first equation or proof"]
-    R3["3. Union Placeholder — Log Term = [Def A | Def B], read ahead"]
-    R4["4. Bug Report & Blast Radius — Spot hidden precondition, keep moving"]
+    Trig["AMBIGUOUS SYMBOL / CLAIM - Looks partial or contradictory"]
+    R1["1. Scoped Overload - Which namespace is active?"]
+    R2["2. Call Site (<2m Cap) - Jump to first equation or proof"]
+    R3["3. Union Placeholder - Log Term = [Def A | Def B], read ahead"]
+    R4["4. Bug Report & Blast Radius - Spot hidden precondition, keep moving"]
 
     Trig --> R1 --> R2 --> R3 --> R4
 ```
