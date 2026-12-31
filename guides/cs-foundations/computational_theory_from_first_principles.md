@@ -911,6 +911,130 @@ function appendVec<T, N, M>(xs: Vec<T, N>, ys: Vec<T, M>): Vec<T, Add<N, M>> {
 }
 ```
 
+#### Level 8b: Total Coupled Registries — Spans vs. Cospans/Pullbacks & Closed-World Domain Closure (Lean 4 Bridge)
+
+* **Plain-Word Definition:** *(Colloquially: "one shared key ring for every paired table.")* Suppose a system maintains two lookup tables that must stay in lockstep—for example, a table of `routes` and a table of `loaders`, or a table of `errorCodes` and a table of `httpStatuses`. Instead of letting each table invent its own string keys independently (which lets keys drift apart), you lock **both** tables to one sealed, finite key type `K` so every key is guaranteed to have an entry on both sides.
+* **Concrete Anchor First:** Imagine 3 API error codes (`"AUTH_EXPIRED"`, `"NOT_FOUND"`, `"RATE_LIMITED"`).
+  * **Separate String Maps (Drift Risk):** `httpStatusMap` has 3 entries, while `retryPolicyMap` has only 2 entries (`"RATE_LIMITED"` was forgotten). A runtime lookup for `"RATE_LIMITED"` in `retryPolicyMap` returns `undefined` and crashes in production.
+  * **Total Coupled Registry (Zero Drift):** Both tables are total functions from the exact same finite union `K = "AUTH_EXPIRED" | "NOT_FOUND" | "RATE_LIMITED"`. Forgetting `"RATE_LIMITED"` in either table is a compile-time error.
+
+##### Spans vs. Cospans & Pullbacks (Why Arrow Direction Matters)
+
+* **Span (`A ← K → B`) — The Coupled-Registry Pattern:**
+  * **Formal Definition:** A **span** over objects `A` and `B` is a single apex object `K` equipped with two total projection functions `a : K → A` and `b : K → B`.
+  * *(Read aloud: "One central key set `K` points outward into `A` and outward into `B`, giving every key `k` in `K` both an `a(k)` and a `b(k)`.")*
+  * Because `a` and `b` are **total** functions on `K`, there is no such thing as a key in `K` with a missing `A` or a missing `B`.
+* **Cospan (`A → K ← B`) & Pullback (`A ×_K B`) — The Drift-Repair Pattern:**
+  * **Formal Definition:** A **cospan** is two independent morphisms `f : A → K` and `g : B → K` pointing *into* a shared key space `K`. Its **pullback** is the fibered product `A ×_K B = { (x, y) ∈ A × B | f(x) = g(y) }` (where `∈`, pronounced *"in"*, marks set membership and `×`, pronounced *"cross"*, forms ordered pairs).
+  * *(Read aloud: "Two separate tables `A` and `B` each tag their rows with keys in `K`; the pullback joins only the pairs `(x, y)` whose keys match, dropping or exposing unmatched orphans.")*
+  * In practice, two separate `Map<string, ...>` registries form a cospan: you only discover missing handlers when a runtime lookup fails or a CI script computes the pullback join `O(|A| + |B|)` to flag orphans.
+
+```mermaid
+flowchart LR
+  subgraph Span["Span (Total Coupled Registry): Missing Handlers Unrepresentable"]
+    direction LR
+    SA["Table A (e.g., Routes)"]
+    SK["Closed Key Type K"]
+    SB["Table B (e.g., Loaders)"]
+    SK -->|"a : K -> A (total)"| SA
+    SK -->|"b : K -> B (total)"| SB
+  end
+
+  subgraph Cospan["Cospan + Pullback: Independent Tables Can Drift"]
+    direction LR
+    CA["Table A (f : A -> K)"]
+    CK["Open Key Space K (strings)"]
+    CB["Table B (g : B -> K)"]
+    CA -->|"f (may miss keys)"| CK
+    CB -->|"g (may miss keys)"| CK
+  end
+```
+
+##### Closed-World Domain Closure (CWA vs. OWA)
+
+* **Open-World Assumption (OWA):** Unlisted keys mean *"unknown / might exist elsewhere."* A `Map<string, Handler>` is open-world—the type system cannot tell whether `"BILLING_TIMEOUT"` is intentionally omitted or accidentally forgotten.
+* **Closed-World Domain Closure (CWA):** The key type `K` is **sealed and exhaustive**—every legal key in the domain is enumerated in `K`, and every coupled table must cover `100%` of `K`.
+* **Quantitative Payoff:** Replacing `O(|A| + |B|)` runtime/CI pullback reconciliation with a closed-world span shifts missing-handler detection from **post-deploy incident debugging** to **`O(1)` compile-time type-checking**, reducing unhandled-key production failures for registered variants to **0**.
+
+##### Cross-Domain Software Engineering Map
+
+| Domain | Coupled Pair (`A <-> B`) | Closed Key `K` | Failure Prevented by Span + Closure |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | `routes <-> loaders` | `RouteId` union | Navigating to a route whose data loader was never registered |
+| **Frontend** | `nav <-> routes` | `NavItemId` / `RouteId` | Dead sidebar links pointing to removed or renamed routes |
+| **Backend / Distributed** | `error codes <-> recovery/HTTP` | `DomainErrorCode` enum | Returning `500` or guessing retryability on an unmapped error |
+| **Backend / Distributed** | `events <-> decoders` | `EventType` tag union | Dropping or crashing on wire events lacking a schema decoder |
+| **Backend / Distributed** | `IAM actions <-> scopes` | `ActionId` enum | Deploying an endpoint action without a least-privilege scope |
+| **Databases** | `child.fk <-> parent.pk` | Referenced primary key set | Orphaned foreign-key rows violating referential integrity |
+| **CLIs** | `subcommands <-> parsers & handlers` | `CommandName` union | Help text advertising a subcommand with no parser or handler |
+| **State Machines** | `(state, event) <-> transition & view` | `State × Event` pairs | Reachable state `q ∈ Q` with no `δ` handler or UI renderer |
+
+##### Dependent-Type Lean 4 Bridge (Making Missing Handlers Unrepresentable)
+
+In **Level 8 Dependent Type Theory** (such as Lean 4), we pair a finite closed-world key type `K` (witnessed by `[Fintype K]`) with two total functions `(a : K → A)` and `(b : K → B)` inside a single dependent record:
+
+```lean
+-- Level 8 Lean 4 Bridge: Total Coupled Registry as a Span over Fintype K
+-- Locking both tables to one closed key type K makes missing handlers unrepresentable.
+structure CoupledRegistry (K A B : Type) [Fintype K] where
+  a : K → A
+  b : K → B
+
+-- Equivalence of domains holds by construction: every k : K has both (a k) and (b k).
+def lookupPair {K A B : Type} [Fintype K]
+    (reg : CoupledRegistry K A B) (k : K) : A × B :=
+  (reg.a k, reg.b k)
+```
+
+* *(Read aloud: "Given a finite type `K` (`[Fintype K]`) and total maps `a : K -> A` and `b : K -> B`, every key `k` of type `K` produces a guaranteed `(A, B)` pair—so omitting any key in either table fails type-checking.")*
+* **TypeScript Approximation (`Record<K, A>` + `Record<K, B>`):** While TypeScript lacks full dependent `[Fintype K]` witnesses, locking both tables to a finite string-literal union `K` via `Record<K, A>` and `Record<K, B>` enforces the same **span** invariant at compile time, whereas `Map<string, A>` and `Map<string, B>` fall back to a **cospan** requiring runtime pullback reconciliation:
+
+```typescript
+// ============================================================================
+// LEVEL 8b: Total Coupled Registry (Span) vs. Cospan Pullback Reconciliation
+// ============================================================================
+
+type CoupledSpan<K extends string, A, B> = {
+  readonly a: Readonly<Record<K, A>>;
+  readonly b: Readonly<Record<K, B>>;
+};
+
+function lookupSpanPair<K extends string, A, B>(
+  span: CoupledSpan<K, A, B>,
+  key: K
+): readonly [A, B] {
+  return [span.a[key], span.b[key]];
+}
+
+function reconcileCospanPullback<A, B>(
+  tableA: ReadonlyMap<string, A>,
+  tableB: ReadonlyMap<string, B>
+): {
+  readonly matched: ReadonlyMap<string, readonly [A, B]>;
+  readonly missingInB: readonly string[];
+  readonly missingInA: readonly string[];
+} {
+  const matched = new Map<string, readonly [A, B]>();
+  const missingInB: string[] = [];
+  const missingInA: string[] = [];
+
+  for (const [key, valA] of tableA.entries()) {
+    const valB = tableB.get(key);
+    if (valB !== undefined) {
+      matched.set(key, [valA, valB]);
+    } else {
+      missingInB.push(key);
+    }
+  }
+  for (const key of tableB.keys()) {
+    if (!tableA.has(key)) {
+      missingInA.push(key);
+    }
+  }
+  return { matched, missingInB, missingInA };
+}
+```
+
 ---
 
 ### Level 9: Unrestricted Computation (Turing-Complete Languages)
