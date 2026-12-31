@@ -218,7 +218,6 @@ In multi-team distributed systems, outages frequently come not from bad algorith
 ```mermaid
 flowchart LR
   subgraph Span["Span (Total Coupled Registry): Compile-Time Closure"]
-    direction LR
     SA["HTTP Status Table A"]
     SK["Closed Key Union K"]
     SB["Retry Policy Table B"]
@@ -227,7 +226,6 @@ flowchart LR
   end
 
   subgraph Cospan["Cospan (Separate Maps): Runtime Pullback Needed"]
-    direction LR
     CA["Status Map (A -> K)"]
     CK["Open String Keys K"]
     CB["Retry Map (B -> K)"]

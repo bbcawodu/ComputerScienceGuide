@@ -139,14 +139,12 @@ Think of computational theory as a **10-story building**:
 ```mermaid
 flowchart LR
     subgraph Form["X-AXIS: FORM (Symbols on Paper)"]
-        direction TB
         OF["OBJECT x FORM (Passive Data): The string '3 + 4' or an AST node"]
         MF["META x FORM (Mechanical Rules): Parser and Type-Checker (Gamma |- e : Int)"]
         OF -->|"checked / rewritten by"| MF
     end
 
     subgraph Meaning["X-AXIS: MEANING (What It Stands For)"]
-        direction TB
         OM["OBJECT x MEANING (Actual Value): The number 7 in math / RAM"]
         MM["META x MEANING (Execution / Truth): CPU or Evaluator turning '3 + 4' into 7 (|=)"]
         OM -->|"computed / verified by"| MM
@@ -160,9 +158,9 @@ flowchart LR
 
 ```mermaid
 flowchart BT
-    L0["FLOOR 0 (Ground): Frozen State at t=0 — 100% Decidable O(1) — Holds one fixed snapshot"]
-    L3["FLOORS 1-5 (Middle): Regex, SQL Filters, Context-Free Grammars — Decidable — Matches and parses, cannot loop forever"]
-    L9["FLOOR 9 (Penthouse): Turing-Complete (C, TypeScript, Lambda + fix) — Undecidable — Computes anything, cannot decide Halting"]
+    L0["FLOOR 0 (Ground): Frozen State at t=0 - 100% Decidable O(1) - Holds one fixed snapshot"]
+    L3["FLOORS 1-5 (Middle): Regex, SQL Filters, Context-Free Grammars - Decidable - Matches and parses, cannot loop forever"]
+    L9["FLOOR 9 (Penthouse): Turing-Complete (C, TypeScript, Lambda + fix) - Undecidable - Computes anything, cannot decide Halting"]
 
     L0 -->|"Add transitions, memory, recursion"| L3
     L3 -->|"Add unbounded loops / self-reference (fix)"| L9
@@ -204,8 +202,8 @@ The Tortoise accepts **A** and **B** as object-level facts, yet refuses to execu
 ```mermaid
 flowchart LR
     S0["START: State S0 = {A, B} (Z is missing)"]
-    T1["TORTOISE (Object-Level Only): S1 = {A, B, C} — writes passive sentence '(A and B) -> Z'"]
-    T2["INFINITE REGRESS: S2 = {A, B, C, D}, ... — Z is NEVER produced"]
+    T1["TORTOISE (Object-Level Only): S1 = {A, B, C} - writes passive sentence '(A and B) -> Z'"]
+    T2["INFINITE REGRESS: S2 = {A, B, C, D}, ... - Z is NEVER produced"]
     Ach["ACHILLES (Meta-Level Rule |-): Fires Modus Ponens -> New State {A, B, Z}"]
 
     S0 -->|"Refuses to run rule"| T1 -->|"Appends more passive text"| T2
@@ -411,10 +409,10 @@ Now we climb the **Z-Axis (Expression)** one rung at a time. Each level upgrades
 
 ```mermaid
 flowchart BT
-    R1["FLOOR 0-6a — FAST DECIDABLE (O(1) to Poly): L0 State · L1 DFAs · L3 Horn-SAT · L5a 2-SAT · L6a Diff-Logic"]
-    R2["FLOOR 2-6b — INTRACTABLE DECIDABLE (NP / PSPACE / 2-EXP): L2 Simply Typed Lambda · L4 Intuitionistic · L5b 3-SAT · L6b Full Presburger"]
-    R3["FLOOR 7 — SEMI-DECIDABLE (Halts iff Valid): First-Order Predicate Logic (Goedel Completeness; Church-Turing Undecidable)"]
-    R4["FLOOR 8-9 — UNDECIDABLE & INCOMPLETE: L8 Peano Arithmetic (Goedel Incompleteness) · L9 Turing-Complete + fix (Halting / Rice)"]
+    R1["FLOOR 0-6a - FAST DECIDABLE (O(1) to Poly): L0 State | L1 DFAs | L3 Horn-SAT | L5a 2-SAT | L6a Diff-Logic"]
+    R2["FLOOR 2-6b - INTRACTABLE DECIDABLE (NP / PSPACE / 2-EXP): L2 Simply Typed Lambda | L4 Intuitionistic | L5b 3-SAT | L6b Full Presburger"]
+    R3["FLOOR 7 - SEMI-DECIDABLE (Halts iff Valid): First-Order Predicate Logic (Goedel Completeness; Church-Turing Undecidable)"]
+    R4["FLOOR 8-9 - UNDECIDABLE & INCOMPLETE: L8 Peano Arithmetic (Goedel Incompleteness) | L9 Turing-Complete + fix (Halting / Rice)"]
 
     R1 -->|"Add branching / higher-order / full negation"| R2
     R2 -->|"Add For-All / There-Exists over infinite domains"| R3
@@ -932,7 +930,6 @@ function appendVec<T, N, M>(xs: Vec<T, N>, ys: Vec<T, M>): Vec<T, Add<N, M>> {
 ```mermaid
 flowchart LR
   subgraph Span["Span (Total Coupled Registry): Missing Handlers Unrepresentable"]
-    direction LR
     SA["Table A (e.g., Routes)"]
     SK["Closed Key Type K"]
     SB["Table B (e.g., Loaders)"]
@@ -941,7 +938,6 @@ flowchart LR
   end
 
   subgraph Cospan["Cospan + Pullback: Independent Tables Can Drift"]
-    direction LR
     CA["Table A (f : A -> K)"]
     CK["Open Key Space K (strings)"]
     CB["Table B (g : B -> K)"]

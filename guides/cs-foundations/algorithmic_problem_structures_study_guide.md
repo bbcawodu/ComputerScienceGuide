@@ -144,20 +144,17 @@ Below, we build the ten components strictly **bottom-up** in four layers with ze
 ```mermaid
 flowchart LR
     subgraph Spec["8. PROBLEM SPECIFICATION Pi = (D, Y, R, Phi)"]
-        direction LR
-        In["1. INPUT (d in D) — e.g. nums=[2,7,11], target=9"]
+        In["1. INPUT (d in D) - e.g. nums=[2,7,11], target=9"]
         subgraph Witness["WITNESS WORLD (Underlying Solution Object)"]
-            direction TB
-            Cand["2. CANDIDATE SPACE (C) — all possible guesses w"]
-            Val["3. VALIDITY RULES (R) — checker V(d, w)"]
-            WitSet["4. FEASIBLE SET F(d) — all valid solutions"]
+            Cand["2. CANDIDATE SPACE (C) - all possible guesses w"]
+            Val["3. VALIDITY RULES (R) - checker V(d, w)"]
+            WitSet["4. FEASIBLE SET F(d) - all valid solutions"]
             Cand --> Val --> WitSet
         end
         subgraph Output["OUTPUT WORLD (What Your Function Returns)"]
-            direction TB
             OutType["5. RETURN TYPE (Y) + failure sentinel (bottom)"]
-            Query["6. GOAL / QUERY (Phi) — exists, one, best, count, or all"]
-            Ans["7. CORRECT ANSWERS A(d) — legal outputs in Y"]
+            Query["6. GOAL / QUERY (Phi) - exists, one, best, count, or all"]
+            Ans["7. CORRECT ANSWERS A(d) - legal outputs in Y"]
             OutType --> Query --> Ans
         end
         In --> Val
@@ -165,8 +162,7 @@ flowchart LR
     end
 
     subgraph Impl["9-10. YOUR ALGORITHM IMPLEMENTATION"]
-        direction TB
-        Algo["9. ALGORITHM A: D -> Y — finite code steps"]
+        Algo["9. ALGORITHM A: D -> Y - finite code steps"]
         AlgoOut["10. RETURN VALUE y = A(d)"]
         Algo --> AlgoOut
     end
@@ -422,22 +418,22 @@ Part 1 established our shared notation, the 10-component anatomy of a computatio
 
 ```mermaid
 flowchart LR
-    Root["AXIS 1: STRUCTURAL TOPOLOGIES — How (𝒟, R) Shapes the Feasible Set ℱ(d)"]
+    Root["AXIS 1: STRUCTURAL TOPOLOGIES - How (D, R) Shapes the Feasible Set F(d)"]
 
-    Root --> Exp["EXPLICIT INPUT TOPOLOGIES — (Visible in Data Layout)"]
-    Root --> Imp["IMPLICIT DECISION-SPACE TOPOLOGIES — (Induced by Multi-Step Rules R)"]
+    Root --> Exp["EXPLICIT INPUT TOPOLOGIES - (Visible in Data Layout)"]
+    Root --> Imp["IMPLICIT DECISION-SPACE TOPOLOGIES - (Induced by Multi-Step Rules R)"]
 
-    Exp --> T1["1. Sequential / Linear — (Arrays, Strings & Windows)"]
-    Exp --> T2["2. Hierarchical / Tree — (Rooted Branching Subtrees)"]
-    Exp --> T3["3. Graph / Network — (Arbitrary Links & Cycles)"]
-    Imp --> T4["4. Subproblem DAGs & DP — (Overlapping Multi-Step Choices)"]
-    Imp --> T5["5. Combinatorial Search & CSP — (Pruned Decision Trees)"]
+    Exp --> T1["1. Sequential / Linear - (Arrays, Strings & Windows)"]
+    Exp --> T2["2. Hierarchical / Tree - (Rooted Branching Subtrees)"]
+    Exp --> T3["3. Graph / Network - (Arbitrary Links & Cycles)"]
+    Imp --> T4["4. Subproblem DAGs & DP - (Overlapping Multi-Step Choices)"]
+    Imp --> T5["5. Combinatorial Search & CSP - (Pruned Decision Trees)"]
 
-    T1 --> T1_D["Structures: Arrays, Strings, Linked Lists, Sorted Intervals — Order: Strict 1D Index 0 .. N-1 — Core Lever: Monotonicity & Prefix Compression"]
-    T2 --> T2_D["Structures: Binary Trees, BSTs, Tries, N-ary Trees — Order: Acyclic Parent-Child Hierarchy — Core Lever: Subtree Independence"]
-    T3 --> T3_D["Structures: Directed/Undirected, Weighted, DAGs, Grids — Order: Arbitrary Many-to-Many with Cycles — Core Lever: Visited State & Frontier Expansion"]
-    T4 --> T4_D["Structures: Sequences, Grids, Interval DP, Knapsacks — Order: Directed State Transition DAG — Core Lever: Overlapping Subproblems & Optimal Substructure"]
-    T5 --> T5_D["Structures: Subsets, Permutations, Partitions, SAT — Order: Implicit Decision Search Tree — Core Lever: Feasibility Pruning & Symmetry Breaking"]
+    T1 --> T1_D["Structures: Arrays, Strings, Linked Lists, Sorted Intervals - Order: Strict 1D Index 0 .. N-1 - Core Lever: Monotonicity & Prefix Compression"]
+    T2 --> T2_D["Structures: Binary Trees, BSTs, Tries, N-ary Trees - Order: Acyclic Parent-Child Hierarchy - Core Lever: Subtree Independence"]
+    T3 --> T3_D["Structures: Directed/Undirected, Weighted, DAGs, Grids - Order: Arbitrary Many-to-Many with Cycles - Core Lever: Visited State & Frontier Expansion"]
+    T4 --> T4_D["Structures: Sequences, Grids, Interval DP, Knapsacks - Order: Directed State Transition DAG - Core Lever: Overlapping Subproblems & Optimal Substructure"]
+    T5 --> T5_D["Structures: Subsets, Permutations, Partitions, SAT - Order: Implicit Decision Search Tree - Core Lever: Feasibility Pruning & Symmetry Breaking"]
 ```
 
 ### Diagram Legend — Reading Structures, Order, and Core Levers
@@ -587,15 +583,15 @@ Part 2 classified the **first axis** `(𝒟, R)`—*what the Feasible Set `ℱ(d
 
 ```mermaid
 flowchart TB
-    Mod["ORTHOGONAL DOMAIN MODIFIER — 6. Promise (𝒟_promise ⊂ 𝒟) — Input guarantee paired with any Φ below"]
-    Out["COMPUTATIONAL PROBLEM CLASSES (Φ) — How Query Φ Extracts Output y from ℱ(d)"]
+    Mod["ORTHOGONAL DOMAIN MODIFIER - 6. Promise (D_promise subset of D) - Input guarantee paired with any Phi below"]
+    Out["COMPUTATIONAL PROBLEM CLASSES (Phi) - How Query Phi Extracts Output y from F(d)"]
 
-    Mod -.->|"narrows 𝒟 to 𝒟_promise"| Out
-    Out --> O1["1. Decision Problem — Returns boolean (Yes / No)"]
-    Out --> O2["2. Search Problem — Returns 1 feasible solution"]
-    Out --> O3["3. Optimization Problem — Returns min / max score"]
-    Out --> O4["4. Counting Problem — Returns total number of solutions"]
-    Out --> O5["5. Function & Enumeration — Returns transform f(d) or all ℱ(d)"]
+    Mod -.->|"narrows D to D_promise"| Out
+    Out --> O1["1. Decision Problem - Returns boolean (Yes / No)"]
+    Out --> O2["2. Search Problem - Returns 1 feasible solution"]
+    Out --> O3["3. Optimization Problem - Returns min / max score"]
+    Out --> O4["4. Counting Problem - Returns total number of solutions"]
+    Out --> O5["5. Function & Enumeration - Returns transform f(d) or all F(d)"]
 ```
 
 ---
@@ -814,13 +810,13 @@ Parts 2 and 3 established two orthogonal axes: **how Instance (`𝒟`) + Feasibi
 
 ```mermaid
 flowchart LR
-    Step1["STEP 1: PICK INPUT ROW (Part 2) — Instance Domain (𝒟) + Feasibility Relation (R) — Shapes Feasible Set ℱ(d) & Traversal"]
-    Step2["STEP 2: PICK OUTPUT COLUMN (Part 3) — Computational Query (Φ) or Promise (𝒟_promise) — Defines How ℱ(d) Maps to Answer A(d)"]
-    Step3["STEP 3: INTERSECT AT CELL — Synthesize (𝒟, R) × Φ — Resolve Materialization, Stopping, Key & Bound"]
+    Step1["STEP 1: PICK INPUT ROW (Part 2) - Instance Domain (D) + Feasibility Relation (R) - Shapes Feasible Set F(d) & Traversal"]
+    Step2["STEP 2: PICK OUTPUT COLUMN (Part 3) - Computational Query (Phi) or Promise (D_promise) - Defines How F(d) Maps to Answer A(d)"]
+    Step3["STEP 3: INTERSECT AT CELL - Synthesize (D, R) x Phi - Resolve Materialization, Stopping, Key & Bound"]
 
     Step1 --> Step3
     Step2 --> Step3
-    Step3 --> Result["RESULTING ARCHETYPE — Governing Invariant + Algorithm + Time/Space Bound"]
+    Step3 --> Result["RESULTING ARCHETYPE - Governing Invariant + Algorithm + Time/Space Bound"]
 ```
 
 ---
@@ -892,15 +888,15 @@ Part 4 placed every problem `Π₁ = (𝒟, 𝒴, R, Φ)` into a cell of the 2D 
 
 ```mermaid
 flowchart TB
-    Hard["HARD DIRECT MATRIX CELL — Direct search is exponential or boundary logic breaks"]
+    Hard["HARD DIRECT MATRIX CELL - Direct search is exponential or boundary logic breaks"]
 
-    Hard --> R1["1. Optimization → Decision — Ask: Is feasibility monotonic in threshold X?"]
-    Hard --> R2["2. Search → Decision — Ask: Need a concrete certificate from a boolean oracle?"]
-    Hard --> R3["3. Exact Count → Threshold Bound — Ask: Counting exact K breaks sliding window?"]
+    Hard --> R1["1. Optimization -> Decision - Ask: Is feasibility monotonic in threshold X?"]
+    Hard --> R2["2. Search -> Decision - Ask: Need a concrete certificate from a boolean oracle?"]
+    Hard --> R3["3. Exact Count -> Threshold Bound - Ask: Counting exact K breaks sliding window?"]
 
-    R1 --> M1["Parametric Search (Binary Search on Answer) — O(log(Range) * T_check)"]
-    R2 --> M2["Self-Reducibility (Prefix Locking) — O(N * size(Sigma) * T_decide)"]
-    R3 --> M3["Prefix Differencing — AtMost(K) - AtMost(K - 1)"]
+    R1 --> M1["Parametric Search (Binary Search on Answer) - O(log(Range) * T_check)"]
+    R2 --> M2["Self-Reducibility (Prefix Locking) - O(N * size(Sigma) * T_decide)"]
+    R3 --> M3["Prefix Differencing - AtMost(K) - AtMost(K - 1)"]
 ```
 
 ### Reduction Overview — Shifting Across Matrix Columns
@@ -1062,10 +1058,10 @@ Parts 1–5 assembled the complete static problem-solving engine: shared notatio
 
 ```mermaid
 flowchart LR
-    S0["r=0 ('a') — window [0..0] = 'a' — maxLen = 1"]
-    S1["r=1 ('b') — window [0..1] = 'ab' — maxLen = 2"]
-    S2["r=2 ('c') — window [0..2] = 'abc' — maxLen = 3"]
-    S3["r=3 ('a' dup at 0) — jump left = 0+1 = 1 — window [1..3] = 'bca'"]
+    S0["r=0 ('a') - window [0..0] = 'a' - maxLen = 1"]
+    S1["r=1 ('b') - window [0..1] = 'ab' - maxLen = 2"]
+    S2["r=2 ('c') - window [0..2] = 'abc' - maxLen = 3"]
+    S3["r=3 ('a' dup at 0) - jump left = 0+1 = 1 - window [1..3] = 'bca'"]
     S0 --> S1 --> S2 -->|"left never moves backward"| S3
 ```
 
@@ -1367,15 +1363,13 @@ function findDuplicate(nums: number[]): number {
 ```mermaid
 flowchart LR
     subgraph Tree["Naive Recursion Tree (Repeats Work)"]
-        direction TB
         T3["f(3)"] --> T2["f(2)"]
-        T3 --> T1a["f(1) — computed twice!"]
-        T2 --> T1b["f(1) — repeated"]
+        T3 --> T1a["f(1) - computed twice!"]
+        T2 --> T1b["f(1) - repeated"]
         T2 --> T0a["f(0)"]
     end
 
     subgraph DAG["Collapsed DP State DAG (coins = 1, 2)"]
-        direction LR
         D0["dp[0] = 0"] -->|"+1"| D1["dp[1] = 1"]
         D0 -->|"+2"| D2["dp[2] = 1"]
         D1 -->|"+1"| D2
@@ -1479,13 +1473,13 @@ function canPartition(nums: number[]): boolean {
 
 ```mermaid
 flowchart TB
-    R0["Row 0: try col = 1 — Board: .Q.."]
-    R0 --> P0["Row 1, col 0 — PRUNED: diag1 conflict"]
-    R0 --> P1["Row 1, col 1 — PRUNED: col conflict"]
-    R0 --> P2["Row 1, col 2 — PRUNED: diag2 conflict"]
-    R0 --> V3["Row 1, col 3 (Valid) — Board: .Q.. / ...Q"]
-    V3 --> V0["Row 2, col 0 (Valid) — Board: .Q.. / ...Q / Q..."]
-    V0 --> Sol["Row 3, col 2 (Leaf) — Valid Solution Saved"]
+    R0["Row 0: try col = 1 - Board: .Q.."]
+    R0 --> P0["Row 1, col 0 - PRUNED: diag1 conflict"]
+    R0 --> P1["Row 1, col 1 - PRUNED: col conflict"]
+    R0 --> P2["Row 1, col 2 - PRUNED: diag2 conflict"]
+    R0 --> V3["Row 1, col 3 (Valid) - Board: .Q.. / ...Q"]
+    V3 --> V0["Row 2, col 0 (Valid) - Board: .Q.. / ...Q / Q..."]
+    V0 --> Sol["Row 3, col 2 (Leaf) - Valid Solution Saved"]
 ```
 
 ```typescript
@@ -2012,11 +2006,11 @@ In **Act II (Parts 7–9)**, we systematically **expand our perspective** by rel
 
 ```mermaid
 flowchart TB
-    Core["ACT I (PARTS 1–6): CORE STATIC MODEL — Static d · Pre-written Π · 1-CPU Flat RAM · Exact Output"]
-    L1["PART 7 — PERSPECTIVE EXPANSION I — Time, Mutation & Computational Intractability — Relaxes static d & single-op cost; exposes exact-poly walls"]
-    L2["PART 8 — PERSPECTIVE EXPANSION II — Systems Architecture, Hardware & Production Scale — Relaxes clean Π, flat RAM, benign inputs, 1 core & exact SLAs"]
-    L3["PART 9 — PERSPECTIVE EXPANSION III — Fundamental Limits, Duality & Unifying Theory — Proves walls (Ω, ≤_p), certifies optimality, formalizes escape hatches & proofs"]
-    Loop["ACT III (PART 10): EXECUTABLE VERIFICATION — Grounds invariants & implementations in automated tests"]
+    Core["ACT I (PARTS 1-6): CORE STATIC MODEL - Static d | Pre-written Pi | 1-CPU Flat RAM | Exact Output"]
+    L1["PART 7 - PERSPECTIVE EXPANSION I - Time, Mutation & Computational Intractability - Relaxes static d & single-op cost; exposes exact-poly walls"]
+    L2["PART 8 - PERSPECTIVE EXPANSION II - Systems Architecture, Hardware & Production Scale - Relaxes clean Pi, flat RAM, benign inputs, 1 core & exact SLAs"]
+    L3["PART 9 - PERSPECTIVE EXPANSION III - Fundamental Limits, Duality & Unifying Theory - Proves walls (Omega, <=_p), certifies optimality, formalizes escape hatches & proofs"]
+    Loop["ACT III (PART 10): EXECUTABLE VERIFICATION - Grounds invariants & implementations in automated tests"]
 
     Core --> L1
     L1 --> L2
@@ -2065,17 +2059,17 @@ Our first perspective shift relaxes **Assumptions 1 and 2** from Act I: the prob
 
 ```mermaid
 flowchart TB
-    Start["MUTATING STREAM d(t) — Interleaved update() & query() Calls"]
-    Q1{"Track dynamic connectivity — or disjoint sets?"}
-    Q2{"Range queries over a — mutable indexed array?"}
-    Q3{"Is the range operator — invertible (e.g., +, XOR)?"}
-    Q4{"Evict least-recent keys — or track running median?"}
+    Start["MUTATING STREAM d(t) - Interleaved update() & query() Calls"]
+    Q1{"Track dynamic connectivity - or disjoint sets?"}
+    Q2{"Range queries over a - mutable indexed array?"}
+    Q3{"Is the range operator - invertible (e.g., +, XOR)?"}
+    Q4{"Evict least-recent keys - or track running median?"}
 
-    DSU["Disjoint-Set (DSU) — O(α(N)) amortized / O(N) S"]
-    BIT["Fenwick Tree (BIT) — O(log N) / compact O(N) S"]
-    Seg["Iterative Segment Tree — O(log N) / any associative monoid"]
-    LRU["LRU Cache — O(1) get & put / O(C) S"]
-    Med["Two-Heap MedianFinder — O(log N) add / O(1) median"]
+    DSU["Disjoint-Set (DSU) - O(alpha(N)) amortized / O(N) S"]
+    BIT["Fenwick Tree (BIT) - O(log N) / compact O(N) S"]
+    Seg["Iterative Segment Tree - O(log N) / any associative monoid"]
+    LRU["LRU Cache - O(1) get & put / O(C) S"]
+    Med["Two-Heap MedianFinder - O(log N) add / O(1) median"]
 
     Start --> Q1
     Q1 -->|"Yes"| DSU
@@ -2335,15 +2329,15 @@ class MedianFinder {
 
 ```mermaid
 flowchart TB
-    Start["NEW PROBLEM Π = (𝒟, 𝒴, R, Φ)"]
-    Q1{"Does R couple global choices — without a small poly(N) Markov state key?"}
-    Q2{"Does the DP key depend on a — numeric magnitude W (not length N)?"}
-    Q3{"Is Φ asking to COUNT all — solutions in a cyclic/global R?"}
+    Start["NEW PROBLEM Pi = (D, Y, R, Phi)"]
+    Q1{"Does R couple global choices - without a small poly(N) Markov state key?"}
+    Q2{"Does the DP key depend on a - numeric magnitude W (not length N)?"}
+    Q3{"Is Phi asking to COUNT all - solutions in a cyclic/global R?"}
 
-    Poly["TRACTABLE (P) — Use Matrix Rows 1–4 — (Greedy, Graph, Polynomial DP)"]
-    Pseudo["PSEUDO-POLYNOMIAL (Weakly NP-Hard) — O(N * W) works iff W is small; — exponential in bit-length log2(W)"]
-    Strong["STRONGLY NP-HARD — No poly(N, W) exact algo unless P = NP. — Pivot: Renegotiate Π (Part 8), FPT, Approx, or ILP/SAT (Part 9)"]
-    SharpP["#P-COMPLETE — Counting is harder than finding 1 solution. — Pivot: Restrict to DAG, or Monte Carlo / MCMC sampling"]
+    Poly["TRACTABLE (P) - Use Matrix Rows 1-4 - (Greedy, Graph, Polynomial DP)"]
+    Pseudo["PSEUDO-POLYNOMIAL (Weakly NP-Hard) - O(N * W) works iff W is small; - exponential in bit-length log2(W)"]
+    Strong["STRONGLY NP-HARD - No poly(N, W) exact algo unless P = NP. - Pivot: Renegotiate Pi (Part 8), FPT, Approx, or ILP/SAT (Part 9)"]
+    SharpP["#P-COMPLETE - Counting is harder than finding 1 solution. - Pivot: Restrict to DAG, or Monte Carlo / MCMC sampling"]
 
     Start --> Q1
     Q1 -->|"No (compact poly state)"| Poly
@@ -2415,14 +2409,14 @@ Part 7 relaxed static inputs and exposed complexity ceilings. Our second perspec
 
 ```mermaid
 flowchart LR
-    L1["L1 / L2 Cache — ~1–15 ns (1x–15x) — Lever: Flat Typed Arrays & CSR"]
-    RAM["Main RAM (DRAM) — ~100 ns (100x) — Lever: Avoid Pointer Chasing"]
-    SSD["NVMe SSD — ~50 µs (50,000x) — Lever: Page-Sized B-Trees & LSM"]
-    NET["Network Round-Trip — ~0.5–80 ms (500,000x+) — Lever: Local Shards & Batching"]
+    L1["L1 / L2 Cache - ~1-15 ns (1x-15x) - Lever: Flat Typed Arrays & CSR"]
+    RAM["Main RAM (DRAM) - ~100 ns (100x) - Lever: Avoid Pointer Chasing"]
+    SSD["NVMe SSD - ~50 us (50,000x) - Lever: Page-Sized B-Trees & LSM"]
+    NET["Network Round-Trip - ~0.5-80 ms (500,000x+) - Lever: Local Shards & Batching"]
 
     L1 -->|"~10x slower"| RAM
     RAM -->|"~500x slower"| SSD
-    SSD -->|"~10x–1,000x slower"| NET
+    SSD -->|"~10x-1,000x slower"| NET
 ```
 
 #### Three Hardware-Aware Rules — When Memory Layout Beats Naive Big-O
@@ -2470,12 +2464,10 @@ When a single core or single machine is no longer enough, the computational mode
 ```mermaid
 flowchart LR
     subgraph Seq["Sequential Chain (High Span: T_1 = O(N), T_inf = O(N))"]
-        direction LR
         A0["a0"] --> A1["a0+a1"] --> A2["+a2"] --> A3["+a3 (Cannot Parallelize)"]
     end
 
     subgraph Par["Tree Reduction (Low Span: T_1 = O(N), T_inf = O(log N))"]
-        direction TB
         P0["a0"] --> S01["a0+a1"]
         P1["a1"] --> S01
         P2["a2"] --> S23["a2+a3"]
@@ -2627,10 +2619,10 @@ Look back at Part 1.2's **Feasible Solution / Certificate (`w ∈ ℱ(d)`)**. A 
 
 ```mermaid
 flowchart LR
-    Primal["PRIMAL CERTIFICATE w ∈ ℱ(d) — Proves Feasibility — Bound: OPT ≤ cost(w)"]
-    Gap["STRONG DUALITY CHECK — Does cost(w) == bound(λ)?"]
-    Dual["DUAL CERTIFICATE λ — Proves No Better Solution Exists — Bound: bound(λ) ≤ OPT"]
-    Optimal["GLOBAL OPTIMALITY PROVEN — cost(w) = OPT = bound(λ) — Verifiable in Polynomial Time!"]
+    Primal["PRIMAL CERTIFICATE w in F(d) - Proves Feasibility - Bound: OPT <= cost(w)"]
+    Gap["STRONG DUALITY CHECK - Does cost(w) == bound(lambda)?"]
+    Dual["DUAL CERTIFICATE lambda - Proves No Better Solution Exists - Bound: bound(lambda) <= OPT"]
+    Optimal["GLOBAL OPTIMALITY PROVEN - cost(w) = OPT = bound(lambda) - Verifiable in Polynomial Time!"]
 
     Primal --> Gap
     Dual --> Gap
