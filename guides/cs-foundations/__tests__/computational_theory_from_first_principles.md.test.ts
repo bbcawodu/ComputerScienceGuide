@@ -82,6 +82,8 @@ function loadTheoryExports(): Record<string, DynamicModuleValue> {
       Succ,
       natInduction,
       appendVec,
+      lookupSpanPair,
+      reconcileCospanPullback,
       fix,
       factorial,
       runTuringMachine,
@@ -187,7 +189,7 @@ describe("Computational Theory Guide: GitHub Markdown, Mermaid & Cross-File Pari
 
   test("all Mermaid blocks avoid GitHub-breaking directives, raw <b> tags, and quoted inline dotted edges", () => {
     const mermaidBlocks = Array.from(THEORY_TEXT.matchAll(/```mermaid\n([\s\S]*?)```/g), (m) => m[1] ?? "");
-    expect(mermaidBlocks.length).toBe(4);
+    expect(mermaidBlocks.length).toBe(5);
 
     for (const block of mermaidBlocks) {
       expect(block).not.toMatch(/%%\{init:/);
@@ -452,6 +454,32 @@ describe("Part 2: Climbing the Expression Axis (Levels 0–9)", () => {
     const toNumber = natInduction(0, (_n: unknown, ih: number) => ih + 1, three);
     expect(toNumber).toBe(3);
     expect(appendVec(["a", "b"], ["c"])).toEqual(["a", "b", "c"]);
+  });
+
+  test("Level 8b: CoupledSpan preserves total key pairs while Cospan pullback detects drift", () => {
+    const lookupSpanPair = getExport(theory, "lookupSpanPair");
+    const reconcileCospanPullback = getExport(theory, "reconcileCospanPullback");
+
+    const span = {
+      a: { AUTH_EXPIRED: 401, NOT_FOUND: 404 },
+      b: { AUTH_EXPIRED: false, NOT_FOUND: false },
+    };
+    expect(lookupSpanPair(span, "AUTH_EXPIRED")).toEqual([401, false]);
+    expect(lookupSpanPair(span, "NOT_FOUND")).toEqual([404, false]);
+
+    const tableA = new Map<string, number>([
+      ["AUTH_EXPIRED", 401],
+      ["RATE_LIMITED", 429],
+    ]);
+    const tableB = new Map<string, boolean>([
+      ["AUTH_EXPIRED", false],
+      ["STALE_KEY", true],
+    ]);
+    const pullback = reconcileCospanPullback(tableA, tableB);
+    expect(pullback["matched"]?.["get"]?.("AUTH_EXPIRED")).toEqual([401, false]);
+    expect(pullback["matched"]?.["size"]).toBe(1);
+    expect(pullback["missingInB"]).toEqual(["RATE_LIMITED"]);
+    expect(pullback["missingInA"]).toEqual(["STALE_KEY"]);
   });
 
   test("Level 9: Z-combinator fix and Turing Machine simulator (binary increment + step bound)", () => {

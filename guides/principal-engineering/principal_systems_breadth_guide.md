@@ -181,6 +181,57 @@ A Principal BFF owns **partial degradation** and **structured error contracts**,
 * **Partial Degradation:** Suppose `GET /tv/home` calls 4 downstream services: `Catalog` (120ms budget), `ContinueWatching` (150ms), `Recommendations` (200ms), `PromoHero` (100ms). Run independent calls in parallel with per-dependency timeouts (`Promise.allSettled` + `AbortSignal.timeout`). If `Recommendations` times out, return `200 OK` with `Catalog` + `ContinueWatching` + a `degradedSections: ['recommendations']` flag—**never fail the entire Smart TV Home screen because one non-critical service hiccuped.**
 * **Distinguishable Error Taxonomy (`RFC 9457` Problem Details — Connecting Client UX to Backend Telemetry):** Extend your Smart TV distinguishable-error architecture across the full stack so every API error carries a stable machine-readable `code` (e.g., `AUTH_SESSION_EXPIRED`, `DRM_LICENSE_UNAVAILABLE`, `ENTITLEMENT_REQUIRED`, `UPSTREAM_TIMEOUT`), `retryable: boolean`, `retry_after_ms`, and `trace_id`. Clients render exact actionable states and obey retry rules without guessing, while Datadog/QoE pipelines slice `VPF` (playback failures) by exact root cause automatically.
 
+### 2.5 Total Coupled Registries, Spans vs. Cospans & Closed-World Domain Closure
+In multi-team distributed systems, outages frequently come not from bad algorithms, but from **paired lookup tables drifting out of sync**: an error code added in the domain layer without an HTTP/retry mapping in the BFF, an IAM action added without a scope, or an event schema shipped without a consumer decoder.
+
+* **Cospan + Pullback (`A → K ← B`) — Why Independent Tables Drift:** When two teams maintain separate string-keyed maps (`Map<string, HttpStatus>` and `Map<string, RetryPolicy>`), both point *into* an open string key space `K`. Because `K` is open-world, neither table knows if the other forgot a key. Reconciling them requires a runtime or CI **pullback** (`A ×_K B` — joining matching keys and scanning `O(|A| + |B|)` for orphans), which often catches drift only *after* a production `500`.
+* **Span (`A ← K → B`) + Closed-World Domain Closure — Making Drift Unrepresentable:** Invert the arrows. Define **one** closed, finite key type `K` (Closed-World Assumption: `K` is the entire universe of valid keys) and lock both tables as total functions out of `K` (`a : K → A`, `b : K → B`). Missing handlers become a **`O(1)` compile-time type error** instead of a post-deploy incident.
+
+```mermaid
+flowchart LR
+  subgraph Span["Span (Total Coupled Registry): Compile-Time Closure"]
+    direction LR
+    SA["HTTP Status Table A"]
+    SK["Closed Key Union K"]
+    SB["Retry Policy Table B"]
+    SK -->|"a : K -> A (total)"| SA
+    SK -->|"b : K -> B (total)"| SB
+  end
+
+  subgraph Cospan["Cospan (Separate Maps): Runtime Pullback Needed"]
+    direction LR
+    CA["Status Map (A -> K)"]
+    CK["Open String Keys K"]
+    CB["Retry Map (B -> K)"]
+    CA -->|"may omit keys"| CK
+    CB -->|"may omit keys"| CK
+  end
+```
+
+* **Cross-Domain Coupled Registry Reference:**
+
+| Domain | Coupled Pair (`A <-> B`) | Closed Key `K` | Production Failure Eliminated |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | `routes <-> loaders` | `RouteId` union | Blank screen when navigating to a route missing its data loader |
+| **Frontend** | `nav <-> routes` | `NavItemId` / `RouteId` | Broken navigation links pointing to deleted or renamed routes |
+| **Backend / Distributed** | `error codes <-> recovery/HTTP` | `DomainErrorCode` enum | Unmapped error collapsing into generic `500` or unsafe retries |
+| **Backend / Distributed** | `events <-> decoders` | `EventType` tag union | Poison-pill consumer crashes on unrecognized event schemas |
+| **Backend / Distributed** | `IAM actions <-> scopes` | `ActionId` enum | Privilege gaps or runtime `403`s from unmapped action permissions |
+| **Databases** | `child.fk <-> parent.pk` | Referenced primary keys | Orphaned rows breaking referential integrity across services |
+| **CLIs** | `subcommands <-> parsers & handlers` | `CommandName` union | Advertised CLI subcommands that fail with "command not found" |
+| **State Machines** | `(state, event) <-> transition & view` | `State × Event` pairs | Stuck workflows where a valid event has no transition handler |
+
+* **Dependent-Type Lean 4 Bridge (`(K : Type) [Fintype K] (a : K -> A) (b : K -> B)`):**
+  In a dependent type system like Lean 4, locking two tables to a single finite key type `K` with `[Fintype K]` proves domain closure at type-check time—missing handlers are mathematically **unrepresentable**:
+
+```lean
+structure CoupledRegistry (K A B : Type) [Fintype K] where
+  a : K → A
+  b : K → B
+```
+
+  In production TypeScript/OpenAPI codebases, achieve the same invariant by generating a single closed string-literal union `K` from your contract schema and typing every downstream table as `Record<K, A>` and `Record<K, B>` (with `switch` exhaustiveness checks) instead of open `Map<string, ...>` registries.
+
 ### Lab 2 (Hands-On Build — 3–4 Hours)
 Build a TypeScript **Smart TV Home BFF** (`GET /v1/tv/home`) with:
 1. Parallel fan-out to 3 mocked downstream services (injecting artificial latency/500s on one).
