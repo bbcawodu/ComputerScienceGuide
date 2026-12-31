@@ -84,6 +84,7 @@ function loadTheoryExports(): Record<string, DynamicModuleValue> {
       appendVec,
       lookupSpanPair,
       reconcileCospanPullback,
+      verifyStage2Bootstrap,
       fix,
       factorial,
       runTuringMachine,
@@ -189,7 +190,7 @@ describe("Computational Theory Guide: GitHub Markdown, Mermaid & Cross-File Pari
 
   test("all Mermaid blocks avoid GitHub-breaking directives, raw <b> tags, and quoted inline dotted edges", () => {
     const mermaidBlocks = Array.from(THEORY_TEXT.matchAll(/```mermaid\n([\s\S]*?)```/g), (m) => m[1] ?? "");
-    expect(mermaidBlocks.length).toBe(5);
+    expect(mermaidBlocks.length).toBe(6);
 
     for (const block of mermaidBlocks) {
       expect(block).not.toMatch(/%%\{init:/);
@@ -480,6 +481,41 @@ describe("Part 2: Climbing the Expression Axis (Levels 0–9)", () => {
     expect(pullback["matched"]?.["size"]).toBe(1);
     expect(pullback["missingInB"]).toEqual(["RATE_LIMITED"]);
     expect(pullback["missingInA"]).toEqual(["STALE_KEY"]);
+  });
+
+  test("Level 8c: verifyStage2Bootstrap confirms Check_new(Source_new) = PASS and Validate(Generate(x)) = PASS", () => {
+    const verifyStage2Bootstrap = getExport(theory, "verifyStage2Bootstrap");
+
+    const checkOld = (src: string) => src.includes("schema:v1") || src.includes("schema:v2");
+    const buildTool = (src: string) => {
+      const schemaVersion = src.includes("schema:v2") ? "v2" : "v1";
+      return {
+        version: schemaVersion,
+        check: (s: string) => s.includes(`schema:${schemaVersion}`),
+        generate: (x: string) => `${schemaVersion}:${x}`,
+        validate: (artifact: string) => artifact.startsWith(`${schemaVersion}:`),
+      };
+    };
+
+    const passReport = verifyStage2Bootstrap(checkOld, "schema:v2", buildTool, "route-table");
+    expect(passReport).toEqual({
+      stage0Passed: true,
+      stage1CheckPassed: true,
+      stage2GenerateValidated: true,
+      fixedPointReached: true,
+    });
+
+    const brokenBuildTool = () => ({
+      version: "v2",
+      check: () => false, // Fails Check_new(Source_new)
+      generate: (x: string) => `v1:${x}`,
+      validate: (artifact: string) => artifact.startsWith("v2:"), // Fails Validate(Generate(x))
+    });
+
+    const failReport = verifyStage2Bootstrap(checkOld, "schema:v2", brokenBuildTool, "route-table");
+    expect(failReport["fixedPointReached"]).toBe(false);
+    expect(failReport["stage1CheckPassed"]).toBe(false);
+    expect(failReport["stage2GenerateValidated"]).toBe(false);
   });
 
   test("Level 9: Z-combinator fix and Turing Machine simulator (binary increment + step bound)", () => {

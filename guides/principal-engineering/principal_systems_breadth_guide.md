@@ -82,6 +82,34 @@ flowchart TB
   OV34 -.->|"Hard Trust and Durability Boundary"| BE3
 ```
 
+### 0.1 Acyclic Governance Stratification (L0/L1/L2) & Stage-2 Bootstrapping Gates
+
+* **Plain-Word Definition:** *(Colloquially: "a rulebook cannot grade itself, and a new generator must pass its own validator before shipping.")* Just as **Tarski's object/metalanguage hierarchy** and **Lean 4's universe tower (`Type 0 : Type 1 : Type 2`)** forbid circular self-reference, multi-repo engineering governance must form an **acyclic DAG (`L0 → L1 → L2`)**. When upgrading a compiler, schema generator, or policy engine, **Stage-2 dogfooding gates** prove the new tool validates both its own source and its own outputs.
+* **Acyclic L0 / L1 / L2 Governance Stratification:**
+  * **`L0` (Core Invariants & Schemas):** Pure, vendor-neutral rules, type contracts, and base schemas. `L0` never imports `L1` or `L2`.
+  * **`L1` (Shared Platform & Toolchain):** Linters, code generators, and shared runtime adapters that implement `L0` invariants.
+  * **`L2` (Service & Application Composition):** Product services, BFFs, and UI apps that consume `L0` contracts and `L1` tools.
+  * **Why Acyclicity Matters:** If `L0` depends on `L1` or `L2`, a breaking change in an app repo can deadlock the core validator—creating a Russell-style circular dependency where no layer can be verified independently.
+
+```lean
+-- Lean 4 Universe Stratification Analogy: Type 0 : Type 1 : Type 2
+-- Lower layers (L0) never depend on higher layers (L1, L2).
+def l0Contract : Type 0 := Nat          -- Base data/contract universe
+def l1Tooling  : Type 1 := Type 0       -- Tooling that checks L0 contracts
+def l2MetaGate : Type 2 := Type 1       -- Meta-gate that verifies L1 tooling
+```
+
+* **Stage-0 / Stage-1 / Stage-2 Dogfooding Gates:**
+  * **Stage 0 (Seed):** The previous stable release (`Check_old`) builds and checks `Source_new`, producing `Check_new` / `Generate`.
+  * **Stage 1 (Self-Host):** `Check_new` runs against `Source_new` (`Check_new(Source_new) = PASS`).
+  * **Stage 2 (Output Dogfooding):** Every generated artifact (OpenAPI client, IAM policy, or config bundle) must pass the new validator (`Validate(Generate(x)) = PASS`) before the release is promoted.
+
+```mermaid
+flowchart LR
+  L0["L0: Core Invariants and Schemas"] -->|"Checked by"| L1["L1: Toolchain and Generators"] -->|"Consumed by"| L2["L2: Services and Apps"]
+  S0["Stage 0: Check_old(Source_new)"] --> S1["Stage 1: Check_new(Source_new) = PASS"] --> S2["Stage 2: Validate(Generate(x)) = PASS"]
+```
+
 ---
 
 ## 16-Week Roadmap at a Glance
