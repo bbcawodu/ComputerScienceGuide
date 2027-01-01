@@ -17,9 +17,10 @@
 - [ ] No secrets or private career files committed
 
 ## Operational Readiness Checklist
-- [ ] **Compatibility & Rollback:** Additive/backwards-compatible change; reverting this PR restores prior behavior cleanly.
-- [ ] **Monitoring & Verification:** Required CI workflows and automated checks pass after the final edit.
-- [ ] **Safety & Privacy (`RFC-004 §3.2`):** Zero secrets, raw tokens, `.env` files, or private workstation paths committed.
+- [ ] **Rollback / Revert Path:** Rollback: revert PR or roll back deployment/version cleanly without data loss
+- [ ] **Compatibility & SemVer:** Backward compatibility: additive evolution, SemVer/changeset, or planned sunset verified
+- [ ] **Monitoring & Post-Merge Verification:** Monitoring: post-merge CI, live verification, or smoke checks green after merge
+- [ ] **Deterministic Gates & Safety:** Safety: deterministic gates, publish safety, post-edit verification, release notes, and AI-assisted review completed
 - [ ] Academic isolation verified (no external product or platform references in guides or docs)
 - [ ] All Jest suites pass (`npm test`)
 - [ ] Zero forward references and consistent symbol tables
