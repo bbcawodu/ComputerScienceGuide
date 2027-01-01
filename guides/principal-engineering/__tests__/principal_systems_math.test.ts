@@ -38,6 +38,25 @@ const annualFrictionCostUsd = (engineers: number, wastedHoursPerWeek: number, lo
 const protectedArrUsd = (affectedUsers: number, churnReductionRate: number, annualArpuUsd: number): number =>
   affectedUsers * churnReductionRate * annualArpuUsd;
 
+const CircuitState = Object.freeze({
+  Closed: 'CLOSED',
+  Open: 'OPEN',
+  HalfOpen: 'HALF_OPEN',
+} as const);
+
+type CircuitStateKey = (typeof CircuitState)[keyof typeof CircuitState];
+
+const CIRCUIT_STATES: ReadonlySet<string> = new Set(Object.values(CircuitState));
+
+const isCircuitState = (value: string): value is CircuitStateKey =>
+  CIRCUIT_STATES.has(value);
+
+const CIRCUIT_ALLOWS_TRAFFIC: Readonly<Record<CircuitStateKey, boolean>> = Object.freeze({
+  [CircuitState.Closed]: true,
+  [CircuitState.Open]: false,
+  [CircuitState.HalfOpen]: true,
+});
+
 describe('Principal Systems & RFC Math Invariants', () => {
   it('bounds full-jitter exponential backoff within [0, min(cap, base * 2^attempt)]', () => {
     const base = 100;
@@ -83,5 +102,15 @@ describe('Principal Systems & RFC Math Invariants', () => {
     expect(annualFrictionCostUsd(20, 3, 150)).toBe(450000);
     // 1.6M affected users * 0.5% churn reduction * $120/yr ARPU = $960,000/yr
     expect(protectedArrUsd(1_600_000, 0.005, 120)).toBe(960000);
+  });
+
+  it('validates frozen L0 finite-domain enum-objects, 1-line guard, and exhaustive Record dispatch', () => {
+    expect(Object.isFrozen(CircuitState)).toBe(true);
+    expect(Object.isFrozen(CIRCUIT_ALLOWS_TRAFFIC)).toBe(true);
+    expect(isCircuitState('CLOSED')).toBe(true);
+    expect(isCircuitState('HALF_OPEN')).toBe(true);
+    expect(isCircuitState('HALF-OPEN')).toBe(false);
+    expect(CIRCUIT_ALLOWS_TRAFFIC[CircuitState.Open]).toBe(false);
+    expect(CIRCUIT_ALLOWS_TRAFFIC[CircuitState.Closed]).toBe(true);
   });
 });

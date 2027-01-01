@@ -110,6 +110,56 @@ flowchart LR
   S0["Stage 0: Check_old(Source_new)"] --> S1["Stage 1: Check_new(Source_new) = PASS"] --> S2["Stage 2: Validate(Generate(x)) = PASS"]
 ```
 
+### 0.2 Finite-Domain L0 Lifting & the Anti-Over-Abstraction Boundary
+
+* **Plain-Word Definition:** *(Colloquially: "give shared closed choices one locked dictionary at the bottom of the dependency tree, and leave local prose alone.")* When the same finite set of modes, statuses, or routing keys appears in two or more modules—or crosses a network, storage, or DOM boundary—lift it into a frozen `L0` `as const` enum-object with a one-line type guard and an exhaustive `Record<ClosedKey, V>` dispatch table. Conversely, **do not lift** standard platform tokens, one-off UI copy, test-only fixtures, or pedagogical inline literals—over-lifting turns readable local code into an indirection maze.
+* **Formal Boundary (`Lift` vs. `Leave Unlifted`):**
+  * **Lift to `L0` (`ClosedKey`):** A **closed-world discriminant** (a small, enumerable set of states, error codes, or protocol modes) or **duplicated dispatch/config object** that either (a) is referenced in `>= 2` files or (b) crosses a module, network, or DOM boundary.
+  * **Leave Unlifted (`Local`):** Standard platform/DOM tokens (`'click'`, `'GET'`, `'utf-8'`, `'application/json'`), one-off UI prose or labels, test-only fixtures, and inline pedagogical literals in examples.
+  * **Bottom-Up DAG Sweep Order (`L0 -> L1 -> L2`):** Always lift `L0` contracts first, then update `L1` shared adapters/validators to import from `L0`, and finally wire `L2` services/apps. Sweeping top-down (`L2 -> L0`) risks inventing duplicate local definitions before the canonical `L0` key exists.
+
+| Candidate Literal or Object | Crosses Boundary or `>= 2` Files? | Action | Rationale |
+| :--- | :---: | :--- | :--- |
+| **Closed-world discriminant** (e.g. `'OPEN' \| 'HALF_OPEN' \| 'CLOSED'`) | Yes | **Lift to `L0`** | Prevents typo drift (`'HALF-OPEN'`) and enables exhaustive `Record` dispatch |
+| **Duplicated dispatch / config map** (same retry or tier table in 2+ services) | Yes | **Lift to `L0`** | Single source of truth; prevents silent divergence across callers |
+| **Standard platform / DOM token** (`'GET'`, `'POST'`, `'click'`, `'utf-8'`) | N/A (Platform) | **Leave unlifted** | Already standardized by the runtime/DOM spec; wrapping adds zero safety |
+| **One-off UI prose, test fixture, or pedagogical example literal** | No (`1` file / local) | **Leave unlifted** | Lifting local strings destroys locality and inflates `L0` with churn |
+
+```mermaid
+flowchart TD
+  Start["Literal or Config Object Found"] --> Q1{"Standard platform token, UI prose, or test fixture?"}
+  Q1 -->|"Yes"| Keep["Leave Unlifted (Local)"]
+  Q1 -->|"No"| Q2{"Closed-world discriminant or duplicated config in >= 2 files or across boundary?"}
+  Q2 -->|"No"| Keep
+  Q2 -->|"Yes"| Lift["Lift to L0 (as const + guard + Record) via L0 -> L1 -> L2 sweep"]
+```
+
+* **Concrete `L0` Pattern (Frozen `as const` Enum-Object + 1-Line Guard + Exhaustive `Record`):**
+
+```ts
+// L0: Pure, zero-dependency contract (never imports L1 or L2)
+export const CircuitState = Object.freeze({
+  Closed: 'CLOSED',
+  Open: 'OPEN',
+  HalfOpen: 'HALF_OPEN',
+} as const);
+
+export type CircuitStateKey = (typeof CircuitState)[keyof typeof CircuitState];
+
+const CIRCUIT_STATES: ReadonlySet<string> = new Set(Object.values(CircuitState));
+
+// 1-line boundary guard for untrusted wire/storage input
+export const isCircuitState = (value: string): value is CircuitStateKey =>
+  CIRCUIT_STATES.has(value);
+
+// L1/L2: Exhaustive Record<ClosedKey, V> prevents missing-branch bugs at compile time
+export const CIRCUIT_ALLOWS_TRAFFIC: Readonly<Record<CircuitStateKey, boolean>> = Object.freeze({
+  [CircuitState.Closed]: true,
+  [CircuitState.Open]: false,
+  [CircuitState.HalfOpen]: true,
+});
+```
+
 ---
 
 ## 16-Week Roadmap at a Glance
