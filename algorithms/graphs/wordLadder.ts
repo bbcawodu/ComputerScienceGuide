@@ -39,19 +39,19 @@ function ladderLength(beginWord: string, endWord: string, wordList: string[]): n
 
     // find shortest path in wordListGraph from beginWord to endWord
     const distances = dijkstra(wordListGraph, beginWord, endWord);
-    const endWordDistance = distances[endWord];
+    const endWordDistance = distances.get(endWord);
 
     // return path length as noOfWords
     return (endWordDistance === Infinity || !endWordDistance) ? 0 : endWordDistance + 1;
 };
 
-function dijkstra(wordListGraph: Record<string, string[]>, start: string, end: string): Record<string, number> {
-    const distances: Record<string, number> = {};
-    for (const word of Object.keys(wordListGraph)) {
-        distances[word] = Infinity;
+function dijkstra(wordListGraph: ReadonlyMap<string, readonly string[]>, start: string, end: string): Map<string, number> {
+    const distances = new Map<string, number>();
+    for (const word of wordListGraph.keys()) {
+        distances.set(word, Infinity);
     }
 
-    distances[start] = 0;
+    distances.set(start, 0);
 
     const priorityQueue: [number, string][] = [];
     priorityQueue.push([0, start]);
@@ -60,15 +60,15 @@ function dijkstra(wordListGraph: Record<string, string[]>, start: string, end: s
         const nextEntry = priorityQueue.shift();
         if (!nextEntry) continue;
         const [queueDistance, queueVertex] = nextEntry;
-        const currentDistance = distances[queueVertex] ?? Infinity;
+        const currentDistance = distances.get(queueVertex) ?? Infinity;
 
         if (queueDistance > currentDistance) continue;
 
-        for (const neighbor of wordListGraph[queueVertex] ?? []) {
+        for (const neighbor of wordListGraph.get(queueVertex) ?? []) {
             const newDistance = currentDistance + 1;
 
-            if (newDistance < (distances[neighbor] ?? Infinity)) {
-                distances[neighbor] = newDistance;
+            if (newDistance < (distances.get(neighbor) ?? Infinity)) {
+                distances.set(neighbor, newDistance);
 
                 priorityQueue.push([newDistance, neighbor]);
                 priorityQueue.sort((a, b) => a[0] - b[0]);
@@ -83,10 +83,10 @@ function dijkstra(wordListGraph: Record<string, string[]>, start: string, end: s
     return distances;
 }
 
-function buildWordListGraph(wordList: string[]): Record<string, string[]> {
-    const wordListGraph: Record<string, string[]> = {};
+function buildWordListGraph(wordList: string[]): Map<string, string[]> {
+    const wordListGraph = new Map<string, string[]>();
     for (const word of wordList) {
-        wordListGraph[word] = [];
+        wordListGraph.set(word, []);
     }
 
     for (let i = 0; i < wordList.length; i++) {
@@ -100,7 +100,7 @@ function buildWordListGraph(wordList: string[]): Record<string, string[]> {
                 secondWord !== undefined &&
                 doWordsDifferByOneLetter(firstWord, secondWord)
             ) {
-                wordListGraph[firstWord]?.push(secondWord);
+                wordListGraph.get(firstWord)?.push(secondWord);
             }
         }
     }
