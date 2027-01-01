@@ -121,9 +121,15 @@ flowchart LR
 | Candidate Literal or Object | Crosses Boundary or `>= 2` Files? | Action | Rationale |
 | :--- | :---: | :--- | :--- |
 | **Closed-world discriminant** (e.g. `'OPEN' \| 'HALF_OPEN' \| 'CLOSED'`) | Yes | **Lift to `L0`** | Prevents typo drift (`'HALF-OPEN'`) and enables exhaustive `Record` dispatch |
-| **Duplicated dispatch / config map** (same retry or tier table in 2+ services) | Yes | **Lift to `L0`** | Single source of truth; prevents silent divergence across callers |
+| **Duplicated dispatch / config map or `*_DEFAULTS`** (e.g. `HttpDefaults.TimeoutMs`, retry tables in 2+ services) | Yes | **Lift to `L0`** | Single source of truth; prevents silent divergence across callers |
+| **Domain-scoped `i18n`-ready UI copy catalog** (e.g. `RouteLabelKey.Home` resolved via `t`) | Yes | **Lift to `L0`** | Enforces canonical keyset and localization completeness across views |
 | **Standard platform / DOM token** (`'GET'`, `'POST'`, `'click'`, `'utf-8'`) | N/A (Platform) | **Leave unlifted** | Already standardized by the runtime/DOM spec; wrapping adds zero safety |
-| **One-off UI prose, test fixture, or pedagogical example literal** | No (`1` file / local) | **Leave unlifted** | Lifting local strings destroys locality and inflates `L0` with churn |
+| **One-off local UI prose, test fixture, or pedagogical example literal** | No (`1` file / local) | **Leave unlifted** | Lifting local strings destroys locality and inflates `L0` with churn |
+
+* **Callsite Semantic Provenance (Second-Order Comprehension Payoff):**
+  * **Context-free raw literals vs. closed-world callsite references:** Raw literals (`'local'`, `10000`, `'Home'`) carry only a bare value—zero domain identity, zero finite cardinality, and zero canonicality—forcing human readers and AI agents to stop and grep across files to infer meaning or valid siblings. By contrast, closed-world callsite references (`StorageScope.Local`, `HttpDefaults.TimeoutMs`, `resolveRouteLabel(RouteLabelKey.Home, t)`) embed their namespace, finite vocabulary, and single-source canonicality inline at the point of use.
+  * **Human comprehension payoff:** Lower working-memory and context-switching cost during cold reads, incident triage, and code reviews—readers see the owning contract and closed domain without leaving the callsite.
+  * **Agentic coding payoff:** Fewer exploratory search/read turns before the first edit and lower value-drift hallucinations, because the reference itself points to the canonical `L0` definition.
 
 ```mermaid
 flowchart TD
