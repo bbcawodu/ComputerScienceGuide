@@ -53,7 +53,7 @@ function wordBreak(s: string, wordDict: string[]): boolean {
 }
 
 function wordBreakSlow(s: string, wordDict: string[]): boolean {
-    const stringsAlreadyChecked: Record<string, number> = {};
+    const stringsAlreadyChecked = new Map<string, number>();
     const stringsToCheck: string[] = [s];
 
     while (stringsToCheck.length > 0) {
@@ -62,10 +62,10 @@ function wordBreakSlow(s: string, wordDict: string[]): boolean {
             continue;
         }
 
-        if (stringsAlreadyChecked[stringToCheck] === 1) {
+        if (stringsAlreadyChecked.get(stringToCheck) === 1) {
             continue;
         }
-        stringsAlreadyChecked[stringToCheck] = 1;
+        stringsAlreadyChecked.set(stringToCheck, 1);
 
         for (const word of wordDict) {
             if (!stringToCheck.includes(word)) {
@@ -77,7 +77,7 @@ function wordBreakSlow(s: string, wordDict: string[]): boolean {
             if (reducedString.trim().length === 0) {
                 return true;
             }
-            if (stringsAlreadyChecked[reducedString] === undefined) {
+            if (!stringsAlreadyChecked.has(reducedString)) {
                 stringsToCheck.push(reducedString);
             }
         }

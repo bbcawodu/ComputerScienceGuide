@@ -31,29 +31,23 @@ export const isAnagram = (s: string, t: string): boolean => {
         return false;
     }
 
-    const sHash: Record<string, number> = {};
-    const tHash: Record<string, number> = {};
+    const sHash = new Map<string, number>();
+    const tHash = new Map<string, number>();
 
     for (let i = 0; i < s.length; i++) {
         const sChar = s[i];
         const tChar = t[i];
         if (sChar === undefined || tChar === undefined) continue;
 
-        if (sHash[sChar] !== undefined) {
-            sHash[sChar] += 1;
-        } else {
-            sHash[sChar] = 0;
-        }
+        const sCount = sHash.get(sChar);
+        sHash.set(sChar, sCount !== undefined ? sCount + 1 : 0);
 
-        if (tHash[tChar] !== undefined) {
-            tHash[tChar] += 1;
-        } else {
-            tHash[tChar] = 0;
-        }
+        const tCount = tHash.get(tChar);
+        tHash.set(tChar, tCount !== undefined ? tCount + 1 : 0);
     }
 
-    for (let letter of Object.keys(sHash)) {
-        if (sHash[letter] !== tHash[letter]) {
+    for (const [letter, count] of sHash) {
+        if (count !== tHash.get(letter)) {
             return false;
         }
     }

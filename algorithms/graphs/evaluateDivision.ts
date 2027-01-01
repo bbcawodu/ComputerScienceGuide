@@ -3,7 +3,7 @@ interface GraphEdge {
   readonly weight: number;
 }
 
-type VariableGraph = Record<string, GraphEdge[]>;
+type VariableGraph = Map<string, GraphEdge[]>;
 
 function calcEquation(
   equations: readonly (readonly [string, string])[],
@@ -24,7 +24,7 @@ function buildVariableGraph(
   equations: readonly (readonly [string, string])[],
   values: readonly number[],
 ): VariableGraph {
-  const variablesGraph: VariableGraph = {};
+  const variablesGraph: VariableGraph = new Map();
 
   for (let i = 0; i < equations.length; i++) {
     const equation = equations[i];
@@ -35,19 +35,19 @@ function buildVariableGraph(
 
     const [firstVariable, secondVariable] = equation;
     const forwardEdge: GraphEdge = { node: secondVariable, weight: value };
-    const forwardList = variablesGraph[firstVariable];
+    const forwardList = variablesGraph.get(firstVariable);
     if (forwardList) {
       forwardList.push(forwardEdge);
     } else {
-      variablesGraph[firstVariable] = [forwardEdge];
+      variablesGraph.set(firstVariable, [forwardEdge]);
     }
 
     const reverseEdge: GraphEdge = { node: firstVariable, weight: 1 / value };
-    const reverseList = variablesGraph[secondVariable];
+    const reverseList = variablesGraph.get(secondVariable);
     if (reverseList) {
       reverseList.push(reverseEdge);
     } else {
-      variablesGraph[secondVariable] = [reverseEdge];
+      variablesGraph.set(secondVariable, [reverseEdge]);
     }
   }
 
@@ -60,8 +60,8 @@ function dfs(
   variableGraph: VariableGraph,
   visited = new Set<string>(),
 ): number {
-  const neighbors = variableGraph[start];
-  if (!neighbors || !variableGraph[end]) {
+  const neighbors = variableGraph.get(start);
+  if (!neighbors || !variableGraph.has(end)) {
     return -1;
   }
   if (start === end) {

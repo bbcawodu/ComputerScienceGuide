@@ -8,16 +8,20 @@ function minMutation(startGene: string, endGene: string, bank: readonly string[]
   const mutationsGraph = buildMutationGraphFromBank([startGene, ...bank]);
   const parents = bfsMutations(startGene, endGene, mutationsGraph);
 
-  return parents[endGene] !== undefined ? traceParents(startGene, endGene, parents) : -1;
+  return parents.has(endGene) ? traceParents(startGene, endGene, parents) : -1;
 }
 
-function buildMutationGraphFromBank(bank: readonly string[]): Record<string, string[]> {
-  const mutationGraph: Record<string, string[]> = {};
+function buildMutationGraphFromBank(bank: readonly string[]): Map<string, string[]> {
+  const mutationGraph = new Map<string, string[]>();
 
   for (let i = 0; i < bank.length; i++) {
     const firstGene = bank[i];
     if (firstGene === undefined) continue;
-    const adj = (mutationGraph[firstGene] ??= []);
+    let adj = mutationGraph.get(firstGene);
+    if (adj === undefined) {
+      adj = [];
+      mutationGraph.set(firstGene, adj);
+    }
 
     for (let j = 0; j < bank.length; j++) {
       const secondGene = bank[j];
@@ -47,9 +51,9 @@ function findNucleotideDifference(startGene: string, endGene: string): number {
 function bfsMutations(
   startGene: string,
   endGene: string,
-  mutationsGraph: Readonly<Record<string, readonly string[]>>,
-): Record<string, string> {
-  const parents: Record<string, string> = { [startGene]: startGene };
+  mutationsGraph: ReadonlyMap<string, readonly string[]>,
+): Map<string, string> {
+  const parents = new Map<string, string>([[startGene, startGene]]);
   const traversalQueue: string[] = [startGene];
 
   while (traversalQueue.length > 0) {
@@ -59,10 +63,10 @@ function bfsMutations(
       return parents;
     }
 
-    const neighbors = mutationsGraph[currentGene] ?? [];
+    const neighbors = mutationsGraph.get(currentGene) ?? [];
     for (const mutatedGene of neighbors) {
-      if (parents[mutatedGene] === undefined) {
-        parents[mutatedGene] = currentGene;
+      if (!parents.has(mutatedGene)) {
+        parents.set(mutatedGene, currentGene);
         traversalQueue.push(mutatedGene);
       }
     }
@@ -74,13 +78,13 @@ function bfsMutations(
 function traceParents(
   startGene: string,
   endGene: string,
-  parents: Readonly<Record<string, string>>,
+  parents: ReadonlyMap<string, string>,
 ): number {
   let mutationCount = 0;
   let currentGene = endGene;
 
   while (currentGene !== startGene) {
-    const nextGene = parents[currentGene];
+    const nextGene = parents.get(currentGene);
     if (nextGene === undefined) {
       return -1;
     }
