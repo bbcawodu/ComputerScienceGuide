@@ -102,11 +102,11 @@ export default {
         runQualityCheck: true,
         runPrGate: true,
         requireTicket: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.48.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.50.0',
       },
       ticketSync: {
         enabled: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.48.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.50.0',
         includeParentRollup: true,
         includePrDelivery: true,
       },
