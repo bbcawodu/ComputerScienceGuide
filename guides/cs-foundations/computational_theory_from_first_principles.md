@@ -951,6 +951,7 @@ flowchart LR
 * **Open-World Assumption (OWA):** Unlisted keys mean *"unknown / might exist elsewhere."* A `Map<string, Handler>` is open-world—the type system cannot tell whether `"BILLING_TIMEOUT"` is intentionally omitted or accidentally forgotten.
 * **Closed-World Domain Closure (CWA):** The key type `K` is **sealed and exhaustive**—every legal key in the domain is enumerated in `K`, and every coupled table must cover `100%` of `K`.
 * **Quantitative Payoff:** Replacing `O(|A| + |B|)` runtime/CI pullback reconciliation with a closed-world span shifts missing-handler detection from **post-deploy incident debugging** to **`O(1)` compile-time type-checking**, reducing unhandled-key production failures for registered variants to **0**.
+* **Callsite Semantic Provenance:** Sealing key domain `K` and referencing members through `K` (rather than raw literals) embeds domain membership, closed cardinality, and canonical provenance directly at every callsite, eliminating cross-module symbol lookup for both human readers and automated agents.
 
 ##### Cross-Domain Software Engineering Map
 
