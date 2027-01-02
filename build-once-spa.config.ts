@@ -25,7 +25,7 @@ export default {
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.88',
+    rfcRef: 'v2.91',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -86,7 +86,7 @@ export default {
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
     budgets: { alwaysLoadedBytes: 8192 },
-    rfc: { ref: 'v2.88' },
+    rfc: { ref: 'v2.91' },
   },
   repoScaffolds: {
     workflows: {
@@ -102,11 +102,11 @@ export default {
         runQualityCheck: true,
         runPrGate: true,
         requireTicket: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.53.1',
+        govCli: 'npx --yes @build-once-spa/governance@0.57.1',
       },
       ticketSync: {
         enabled: true,
-        govCli: 'npx --yes @build-once-spa/governance@0.53.1',
+        govCli: 'npx --yes @build-once-spa/governance@0.57.1',
         includeParentRollup: true,
         includePrDelivery: true,
       },
