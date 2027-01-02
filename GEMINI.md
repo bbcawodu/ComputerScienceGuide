@@ -17,5 +17,5 @@ Run `npm run verify` before opening or updating a PR.
 
 ## Pinned org invariants (L1)
 
-<!-- rfc-pin: manifest=v2.88 -->
-Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.88`. Read them at that tag; they are never copied here.
+<!-- rfc-pin: manifest=v2.91 -->
+Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.91`. Read them at that tag; they are never copied here.
