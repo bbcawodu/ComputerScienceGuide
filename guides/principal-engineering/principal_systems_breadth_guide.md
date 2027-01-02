@@ -166,6 +166,28 @@ export const CIRCUIT_ALLOWS_TRAFFIC: Readonly<Record<CircuitStateKey, boolean>> 
 });
 ```
 
+### 0.3 Map–Reduce Convergence & Conway's Law Seam Discipline
+
+* **Plain-Word Definition:** *(Colloquially: "splitting a large refactor across parallel workers prevents merge conflicts, but each worker only sees its own slice—so duplicates and drift always hide along the seams until one final whole-repo pass cleans them up.")*
+* **Conway's Law Applied to Parallelized Transformations:** **Conway's Law** states that systems mirror the communication boundaries of the teams that build them; the **Inverse Conway Maneuver** deliberately shapes boundaries to match the desired architecture. When a large-scale codebase transformation (e.g., lifting shared constants, enforcing type contracts, or migrating APIs) is sharded across `k` parallel Map workers `M_1, ..., M_k` with **disjoint write sets** (`W_i ∩ W_j = ∅` for `i ≠ j` — *Read aloud: "the write set of shard i and shard j have an empty intersection whenever i is not equal to j"*), git merge conflicts vanish—but **shard boundaries become Conway seams** where global invariants fail to converge:
+  * **Cross-Seam `1+1` Duplicates:** Worker `M_1` and Worker `M_2` each see `1` local occurrence of a helper or literal in their own shard (below a `>= 2` deduplication threshold), so neither lifts it—leaving `1 + 1 = 2` unmerged copies across the seam.
+  * **Excluded Pockets:** Files omitted from every shard's write set (e.g., shared fixtures, build configs, or cross-cutting adapters) remain unmigrated even when all `k` shards report `100%` local completion.
+  * **Heterogeneous-Lens Residuals:** If `M_1` and `M_2` run against slightly different linter versions, rule manifests, or context snapshots, each shard converges to a different local fixed point, leaving schema or style drift at every boundary.
+* **Mandatory Whole-Graph Reduce Sweep (`R`) & Uniform-Lens Pin:** Disjoint Map sharding only guarantees *conflict-free parallelism*, not *global invariant convergence*. Closed-world convergence requires a two-phase **Map–Reduce** pipeline:
+  1. **Map Phase (`M_1, ..., M_k`):** Partition the repository into disjoint write sets under a **Uniform-Lens Pin**—every worker executes with the exact same rule manifest, static-analysis scanner, and context cohort.
+  2. **Reduce Phase (`R`):** After merging all Map outputs, run a single **whole-graph Reduce sweep (`R`)** over the unified state (`S_final = R(M_1(S_1) ∪ ... ∪ M_k(S_k))` — *Read aloud: "the final state equals the Reduce pass applied to the union of all merged Map shard outputs"*). `R` resolves cross-seam `1+1` duplicates, sweeps excluded pockets, and verifies global acyclicity (`L0 -> L1 -> L2`) before closing the migration.
+* **Quantitative Contrast (`k = 4` Shards, `100` Modules):** In a `100`-module migration split across `k = 4` disjoint `25`-module shards, Map parallelism cuts wall-clock execution time by `~4x`, yet typically leaves `5%–15%` of cross-boundary duplicates and excluded-pocket residuals unresolved. Adding `1` whole-graph Reduce sweep (`R`) adds only `~10%–15%` total time while raising invariant convergence from `~85%–95%` to `100%`.
+
+```mermaid
+flowchart LR
+  Pin["Uniform-Lens Pin (Same Rules + Scanner + Context)"] --> M1["Map M_1 (Disjoint Write Set W_1)"]
+  Pin --> Mk["Map M_k (Disjoint Write Set W_k)"]
+  M1 -->|"Cross-Seam 1+1 and Excluded Pockets Remain"| Merge["Merged State (Union of Shards)"]
+  Mk -->|"Cross-Seam 1+1 and Excluded Pockets Remain"| Merge
+  Merge --> Reduce["Whole-Graph Reduce Sweep R"]
+  Reduce --> Done["100% Closed-World Convergence"]
+```
+
 ---
 
 ## 16-Week Roadmap at a Glance
