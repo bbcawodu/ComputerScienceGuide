@@ -188,6 +188,75 @@ flowchart LR
   Reduce --> Done["100% Closed-World Convergence"]
 ```
 
+### 0.4 Coupled Error-Code Registries (Zero Status/Message Drift)
+
+* **Plain-Word Definition:** *(Colloquially: "never split an error's ID, HTTP/exit status, and message template across three separate files—lock them together in one frozen dictionary row.")*
+* **Problem-First Motivation (The Decoupled Switch Trap):** When error codes live in an `L0` enum, HTTP or CLI exit statuses live in a `switch` inside `L2` route handlers, and human-readable messages live in scattered `throw new Error(...)` strings, every new failure mode creates a silent drift surface. A handler can easily emit HTTP `500` with a `"Not found"` message, or rename a code in one file while leaving stale copy in another.
+* **Formal Invariant (Single Frozen `Record<ErrorCode, ErrorDescriptor>`):** Bind **error code**, **transport/exit status**, and **canonical message template or factory** inside a single frozen `Record<ErrorCode, ErrorDescriptor>` registry at `L0` (`Object.freeze`). Call sites pass only the `ErrorCode` and typed context parameters—never raw status codes or ad-hoc message strings.
+* **Quantitative Contrast (`N = 40` Error Codes, `M = 4` Consumers):** Splitting status mapping and message formatting across `4` consumers (REST handler, CLI runner, background worker, audit logger) creates `N * M = 160` manual synchronization points (`O(N * M)` drift surface). Consolidating into one exhaustive `Record<ErrorCode, ErrorDescriptor>` reduces synchronization to `N = 40` co-located rows (`O(N)`) enforced at compile time by TypeScript's exhaustive `Record` check—yielding `0` status/message mismatches.
+
+```ts
+// L0: Coupled Error-Code Registry — one row owns code, status, and canonical message
+export const ErrorCode = Object.freeze({
+  InvalidToken: 'ERR_INVALID_TOKEN',
+  RateLimited: 'ERR_RATE_LIMITED',
+  ResourceConflict: 'ERR_RESOURCE_CONFLICT',
+} as const);
+
+export type ErrorCodeKey = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+export interface ErrorDescriptor {
+  readonly httpStatus: number;
+  readonly exitCode: number;
+  readonly formatMessage: (detail?: string) => string;
+}
+
+export const ERROR_REGISTRY: Readonly<Record<ErrorCodeKey, ErrorDescriptor>> = Object.freeze({
+  [ErrorCode.InvalidToken]: Object.freeze({
+    httpStatus: 401,
+    exitCode: 2,
+    formatMessage: (detail = 'expired or malformed') => `Authentication token invalid (${detail}).`,
+  }),
+  [ErrorCode.RateLimited]: Object.freeze({
+    httpStatus: 429,
+    exitCode: 3,
+    formatMessage: (detail = 'retry later') => `Rate limit exceeded (${detail}).`,
+  }),
+  [ErrorCode.ResourceConflict]: Object.freeze({
+    httpStatus: 409,
+    exitCode: 4,
+    formatMessage: (detail = 'stale version') => `Optimistic concurrency conflict (${detail}).`,
+  }),
+});
+```
+
+### 0.5 Stateless Regex Constants & `lastIndex` Mutation Hazards
+
+* **Plain-Word Definition:** *(Colloquially: "name your domain regexes once, and never put `/g` or `/y` on a shared module-level regex because JavaScript mutates its cursor position on every call.")*
+* **Problem-First Motivation (Why Shared `/g` and `/y` Regexes Cause Heisenbugs):**
+  * **Inline regex duplication:** Scattering raw literals like `/^[a-z0-9][a-z0-9-]{1,62}$/` across multiple validators invites silent rule drift when one copy is patched and another is missed.
+  * **Stateful `lastIndex` mutation:** In JavaScript/TypeScript, a `RegExp` compiled with the global (`/g`) or sticky (`/y`) flag is **mutable state**. Calling `.test()` or `.exec()` advances `regex.lastIndex` to the end of the match; the next call on a *completely different string* starts searching from that stale `lastIndex` instead of index `0`, producing alternating `true` / `false` failures on identical valid inputs.
+* **Formal Design Rules (Stateless Constants + Scoped Iteration):**
+  1. **Named Stateless Domain Constants:** Lift shared validation patterns to frozen/const `L0` constants **without** `/g` or `/y` flags (e.g., `SLUG_PATTERN = /^[a-z0-9-]+$/`). Stateless `.test()` calls are pure and re-entrant.
+  2. **Scoped Fresh Instances for Global Iteration:** When global matching or tokenization is required, never share a `/g` literal at module scope. Store the stateless base pattern and construct a fresh `new RegExp(TOKEN_PATTERN.source, 'g')` (or use `str.matchAll(new RegExp(TOKEN_PATTERN.source, 'g'))`) inside the function body so no `lastIndex` state escapes the call.
+* **Quantitative Contrast (Sequential Validation Failure Rate):** A module-scoped `/^[a-z]+$/g` validator tested against a stream of `1,000` valid lowercase tokens fails on **~50% (`500` of `1,000`)** of calls because every odd call advances `lastIndex` past `0` and every even call fails and resets `lastIndex` back to `0`. Removing `/g` restores **`100%` (`1,000` of `1,000`)** deterministic accuracy with zero allocation overhead.
+
+```ts
+// Anti-pattern: shared /g RegExp mutates lastIndex across calls
+const UNSAFE_ID_RE = /^[a-z0-9-]+$/g;
+UNSAFE_ID_RE.test('node-1'); // true  (lastIndex becomes 6)
+UNSAFE_ID_RE.test('node-2'); // false (starts at index 6 -> silent bug!)
+
+// Safe L0 pattern: stateless constant (no /g or /y) + scoped fresh instance when iterating
+export const RESOURCE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,62}$/;
+export const TOKEN_SOURCE_PATTERN = /[a-z0-9-]+/;
+
+export const isValidResourceId = (id: string): boolean => RESOURCE_ID_PATTERN.test(id);
+
+export const extractTokens = (input: string): string[] =>
+  Array.from(input.matchAll(new RegExp(TOKEN_SOURCE_PATTERN.source, 'g')), (m) => m[0]);
+```
+
 ---
 
 ## 16-Week Roadmap at a Glance
